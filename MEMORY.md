@@ -24,8 +24,9 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
-2. Auth en la app (Supabase SSR) + pantalla de crear espacio con `flowpilot.create_workspace`.
+1. Vidal prueba login + crear espacio en local.
+2. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
+3. Invitar miembros y consentimiento de IA por espacio.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
@@ -42,6 +43,14 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261029233316 | `fk_indexes.sql` | Índices de FK (Performance Advisor) |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
+
+## Auth (sesión 6)
+- Supabase Auth email + contraseña con `@supabase/ssr` 0.12.7; `proxy.ts` (Next 16) refresca la sesión y protege `/panel`.
+- `lib/auth.ts` es la capa de acceso (`getClaims()`); cada Server Action vuelve a llamar a `requireUser()`.
+- Rutas: `/login`, `/panel`, `/auth/confirm` (PKCE), `/api/health`.
+- Clave pública usada: legacy `anon` del proyecto. Pendiente: crear una publishable key propia `flowpilot` en el Dashboard y sustituirla.
+- `auth.users` es compartido con las otras apps del proyecto: cualquier cuenta existente puede entrar (solo ve sus espacios de FlowPilot).
+- UI en español de momento; next-intl DE/EN/ES pendiente.
 
 ## Puertos
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.

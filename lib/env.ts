@@ -1,10 +1,36 @@
 // © 2026 VIDAL ECOSYSTEM
 import { z } from "zod";
 
-/** Variables de entorno del servidor. Nunca importar desde componentes de cliente. */
-export const serverEnvSchema = z.object({
+function parseWith<T extends z.ZodType>(schema: T, source: Record<string, string | undefined>): z.infer<T> {
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const keys = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
+    throw new Error(`Variables de entorno inválidas o ausentes: ${keys.join(", ")}`);
+  }
+  return result.data;
+}
+
+/** Variables públicas (van al navegador). Next.js solo las inyecta si se leen por nombre literal. */
+export const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+});
+
+export type PublicEnv = z.infer<typeof publicEnvSchema>;
+
+export function parsePublicEnv(source: Record<string, string | undefined>): PublicEnv {
+  return parseWith(publicEnvSchema, source);
+}
+
+export function getPublicEnv(): PublicEnv {
+  return parsePublicEnv({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  });
+}
+
+/** Variables del servidor. Nunca importar desde componentes de cliente. */
+export const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   AI_DEFAULT_PROVIDER: z.enum(["openai", "anthropic"]).default("openai"),
   OPENAI_API_KEY: z.string().min(1).optional(),
@@ -19,12 +45,7 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 /** Valida el entorno; lanza un error con los nombres de las variables que fallan, nunca sus valores. */
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
-  const result = serverEnvSchema.safeParse(source);
-  if (!result.success) {
-    const keys = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
-    throw new Error(`Variables de entorno inválidas o ausentes: ${keys.join(", ")}`);
-  }
-  return result.data;
+  return parseWith(serverEnvSchema, source);
 }
 
 let cached: ServerEnv | undefined;

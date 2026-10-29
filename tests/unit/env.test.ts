@@ -31,3 +31,11 @@ describe("parseServerEnv", () => {
     }
   });
 });
+
+describe("parsePublicEnv", () => {
+  it("exige URL y clave publicable", async () => {
+    const { parsePublicEnv } = await import("@/lib/env");
+    expect(() => parsePublicEnv({})).toThrow(/NEXT_PUBLIC_SUPABASE_URL/);
+    expect(parsePublicEnv({ NEXT_PUBLIC_SUPABASE_URL: valid.NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "k" }).NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).toBe("k");
+  });
+});
