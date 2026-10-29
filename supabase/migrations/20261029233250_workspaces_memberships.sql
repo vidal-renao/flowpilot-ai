@@ -8,7 +8,7 @@
 -- RLS activada y FORZADA en cada tabla (constitución §3.2).
 -- Las funciones auxiliares son SECURITY DEFINER propiedad de `postgres`
 -- (rolbypassrls = true en Supabase), con search_path vacío.
--- Estado: NO APLICADA en remoto. Aplicar solo con OK de Vidal.
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-10-29 23:32 UTC (OK de Vidal).
 -- ============================================================
 
 -- ---------- Tipos ----------

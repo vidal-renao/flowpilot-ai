@@ -3,7 +3,7 @@
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
 ## Estado actual (2026-10-29)
-- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migración 0002 (espacios y miembros) escrita y probada en local; **sin aplicar** en Supabase.
+- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0003 **aplicadas** en Supabase Zúrich (2026-10-29 23:32 UTC).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -19,11 +19,12 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 8 | Dev con docker compose (`n8nio/n8n`) + Postgres local para n8n | ADR-0006 |
 
 ## Abierto
-- Migraciones `0001` y `0002` escritas, **no aplicadas**: pendiente de revisión y OK de Vidal. Al aplicar: exponer `flowpilot` en la Data API.
+- Exponer `flowpilot` en la Data API (Dashboard → Project Settings → Data API → Exposed schemas): lo hace Vidal; no hay herramienta para ello desde aquí.
+- Aviso esperado al exponerlo: `authenticated_security_definer_function_executable` para `is_member`, `has_role` y `create_workspace`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. Vidal revisa la migración 0002 y da OK para aplicar 0001 + 0002 en Zúrich.
+1. Vidal expone `flowpilot` en la Data API.
 2. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
 3. Auth en la app (Supabase SSR) + pantalla de crear espacio con `flowpilot.create_workspace`.
 
@@ -33,6 +34,15 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Consentimiento de IA externa (`ai_external_consent_at/by`) lo sella un trigger con `now()` y `auth.uid()`.
 - Helpers `is_member` / `has_role` son SECURITY DEFINER de `postgres` (BYPASSRLS en Supabase, verificado 2026-10-29).
 - Tests: `npm run test:rls` contra Postgres desechable (18 tests; prueba de control con política rota: fallan 3).
+
+## Migraciones aplicadas (versión = nombre de archivo)
+| Versión | Archivo | Contenido |
+|---|---|---|
+| 20261029233221 | `flowpilot_schema.sql` | Schema y privilegios por defecto |
+| 20261029233250 | `workspaces_memberships.sql` | Espacios, miembros, RLS, helpers |
+| 20261029233316 | `fk_indexes.sql` | Índices de FK (Performance Advisor) |
+
+Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
 ## Puertos
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.

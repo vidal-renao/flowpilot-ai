@@ -6,7 +6,7 @@
 -- Solo crea el schema `flowpilot` y fija privilegios.
 -- No toca `public`, ni otros schemas, ni `auth.users`.
 -- Sin tablas todavía: llegan en 0002 con RLS activada y forzada.
--- Estado: NO APLICADA en remoto. Aplicar solo con OK de Vidal.
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-10-29 23:32 UTC (OK de Vidal).
 -- ============================================================
 
 create schema if not exists flowpilot;
