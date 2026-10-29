@@ -8,6 +8,16 @@
 | `unit/` | Esquemas Zod de entorno y utilidades puras | Cada PR (CI) |
 | `e2e/` | Webhook → n8n → revisión → CSV | Puerta 1 |
 
+## Tests de RLS en local
+Necesitan un Postgres **desechable** (nunca Supabase; el test lo comprueba):
+```powershell
+docker run --rm -d --name flowpilot-rls -p 54329:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine
+$env:RLS_TEST_DATABASE_URL = "postgres://postgres@localhost:54329/postgres"
+npm run test:rls
+docker stop flowpilot-rls
+```
+`tests/rls/fixtures/supabase-stub.sql` simula lo mínimo de Supabase (roles `anon`/`authenticated`/`service_role`, `auth.users`, `auth.uid()`). Nunca se aplica en Supabase.
+
 Regla: nunca datos personales reales en fixtures.
 
 ---

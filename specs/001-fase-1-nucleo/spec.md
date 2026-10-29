@@ -28,7 +28,7 @@ Un PDF de factura entra por webhook o subida, la IA extrae los campos, las regla
 | CI en GitHub Actions: lint, tipos, tests | |
 
 ## Criterios de aceptación
-- [ ] Un usuario de un espacio no puede leer ni escribir nada de otro (test de RLS).
+- [ ] Un usuario de un espacio no puede leer ni escribir nada de otro (test de RLS). *Cubierto para `workspaces` y `memberships` (0002); ampliar con cada tabla nueva.*
 - [ ] Webhook con firma inválida, timestamp fuera de ventana o archivo > límite → rechazado sin guardar.
 - [ ] n8n caído → la ejecución queda en cola y se procesa al volver.
 - [ ] Respuesta de IA que no cumple el esquema Zod → nunca se guarda como dato final.

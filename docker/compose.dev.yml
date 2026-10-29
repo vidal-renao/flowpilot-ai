@@ -42,7 +42,7 @@ services:
       N8N_PERSONALIZATION_ENABLED: "false"
       WEBHOOK_URL: ${N8N_PUBLIC_URL:-http://localhost:5678/}
     extra_hosts:
-      - "host.docker.internal:host-gateway"   # n8n llama a la API Next.js en http://host.docker.internal:3000
+      - "host.docker.internal:host-gateway"   # n8n llama a la API Next.js en http://host.docker.internal:3100
     volumes:
       - n8n_data:/home/node/.n8n
       - ../n8n/workflows:/home/node/workflows:ro

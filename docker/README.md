@@ -31,9 +31,9 @@ docker compose -f docker/compose.dev.yml exec n8n n8n import:workflow --separate
 ## App Next.js
 ```powershell
 npm install
-npm run dev     # http://localhost:3000 · salud: /api/health
+npm run dev     # http://localhost:3100 · salud: /api/health
 ```
-Desde n8n, la API se llama en `http://host.docker.internal:3000`.
+Desde n8n, la API se llama en `http://host.docker.internal:3100` (puerto fijo de FlowPilot).
 
 ---
 © 2026 VIDAL ECOSYSTEM.

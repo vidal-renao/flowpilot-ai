@@ -3,7 +3,7 @@
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
 ## Estado actual (2026-10-29)
-- **Fase:** 1 · Núcleo — esqueleto Next.js 16.4.3 + entorno dev (docker compose) + CI; sin lógica de negocio todavía.
+- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migración 0002 (espacios y miembros) escrita y probada en local; **sin aplicar** en Supabase.
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -19,13 +19,23 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 8 | Dev con docker compose (`n8nio/n8n`) + Postgres local para n8n | ADR-0006 |
 
 ## Abierto
-- Migración `0001` escrita, **no aplicada**: se aplicará junto con la primera migración de tablas y RLS (OK de Vidal).
+- Migraciones `0001` y `0002` escritas, **no aplicadas**: pendiente de revisión y OK de Vidal. Al aplicar: exponer `flowpilot` en la Data API.
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. Vidal arranca el entorno local (`docker/README.md`) y confirma n8n en `localhost:5678` y `/api/health`.
-2. Migración 0002: `workspaces`, `memberships`, RLS forzada + `tests/rls/`.
-3. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
+1. Vidal revisa la migración 0002 y da OK para aplicar 0001 + 0002 en Zúrich.
+2. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
+3. Auth en la app (Supabase SSR) + pantalla de crear espacio con `flowpilot.create_workspace`.
+
+## Modelo de acceso (0002)
+- Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
+- Roles `owner` / `editor` / `reviewer`. Ver: miembros. Editar espacio y gestionar miembros: owner. Salir: cualquiera, salvo el último owner.
+- Consentimiento de IA externa (`ai_external_consent_at/by`) lo sella un trigger con `now()` y `auth.uid()`.
+- Helpers `is_member` / `has_role` son SECURITY DEFINER de `postgres` (BYPASSRLS en Supabase, verificado 2026-10-29).
+- Tests: `npm run test:rls` contra Postgres desechable (18 tests; prueba de control con política rota: fallan 3).
+
+## Puertos
+- App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.
 
 ## Versiones fijadas
 - Next.js 16.4.3 (Cache Components activado), React 19.3, Zod 4, Vitest; Node ≥ 22.
