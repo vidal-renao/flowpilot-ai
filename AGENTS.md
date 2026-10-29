@@ -21,8 +21,8 @@ Metodología VIDAL ECOSYSTEM: **un agente por tarea**. Vale igual para Claude Co
 | `n8n` | Workflows A, B, C en JSON | `n8n/workflows/` | Guardar claves en workflows |
 | `ui` | Panel, bandeja de revisión, ejecuciones (DE/EN/ES) | `app/(app)/**`, `components/**` | Lógica de negocio en el cliente |
 | `qa` | Estrategia y ejecución de tests, e2e | `tests/**` | Cambiar código de producción para que un test pase |
-| `security` | Modelo de amenazas, nDSG, revisión de secretos | `docs/security/` | Aprobar sus propios cambios |
-| `devops` | CI/CD, Docker, despliegue (solo cuando Vidal lo pida) | `.github/`, `infra/` | Contratar servicios de pago |
+| `security` | Modelo de amenazas, nDSG, revisión de secretos | `docs/SECURITY.md` | Aprobar sus propios cambios |
+| `devops` | CI/CD, Docker, despliegue (solo cuando Vidal lo pida) | `.github/`, `deploy/`, `docker/` | Contratar servicios de pago |
 
 ## Convenciones
 - Ramas: `feat/<spec-id>-<slug>`, `fix/...`, `chore/...`.

@@ -17,6 +17,7 @@ Medición del 2026-10-29 (límite free: 500 MB de BD, 1 GB de Storage):
 ## Decisión
 - Schema **`flowpilot`** en `upuhppsbolpdpaighzfq`: más espacio libre de BD (el límite que importa) y **datos en Suiza**, argumento de venta y de nDSG.
 - Schema **`n8n`** para la base interna del motor, con un rol propio (`flowpilot_n8n`) sin acceso a `public`, `flowpilot` ni otros schemas.
+- En `dev`, n8n usa un Postgres local en docker compose; el schema `n8n` solo se usa en staging y prod (ADR-0006).
 - Bucket de Storage privado `flowpilot-documents`.
 - Ese proyecto ya aloja `aura_core`, `cuadrante`, `jobpilot`, `omnisciencia`, `opspilot`, `staypilot`: un schema por proyecto es ya la convención allí.
 

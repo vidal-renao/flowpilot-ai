@@ -14,7 +14,7 @@ SaaS multi-cliente para PYMEs de Suiza y Liechtenstein: automatiza la entrada de
 |---|---|
 | App, API, webhooks | Next.js (TypeScript estricto) en Vercel |
 | Datos, Auth, Storage, cola | Supabase `upuhppsbolpdpaighzfq` (eu-central-2, Zúrich), schema `flowpilot` |
-| Orquestación | n8n (local en fase 1, VPS en fase 2) |
+| Orquestación | n8n: docker compose en dev; k3s en VPS en fase 2 (ADR-0006) |
 | IA | Adaptador OpenAI (por defecto) + Claude |
 | Primer destino | Export CSV |
 
@@ -31,6 +31,8 @@ specs/               especificaciones por funcionalidad (SDD)
 tests/               tests de RLS, contrato de IA, validación
 supabase/migrations/ migraciones SQL (única vía de cambio de schema)
 n8n/workflows/       workflows n8n exportados en JSON
+docker/              Dockerfiles y docker compose de desarrollo
+deploy/              Helm y manifiestos de k3s (fase 2)
 ```
 
 ## Estado

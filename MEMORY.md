@@ -3,7 +3,7 @@
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
 ## Estado actual (2026-10-29)
-- **Fase:** 1 · Núcleo — repo creado con estructura SDD, sin código de aplicación.
+- **Fase:** 1 · Núcleo — estructura SDD y decisiones cerradas; sin código de aplicación.
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -14,18 +14,18 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 3 | IA por defecto OpenAI; Claude como segundo proveedor | ADR-0003 |
 | 4 | Primer destino: export CSV; HubSpot en fase 2 | ADR-0004 |
 | 5 | Estructura SDD creada a mano | — |
+| 6 | Retención: 90 días documentos y leads; 12 meses auditoría y ejecuciones | ADR-0005 |
+| 7 | k3s solo plano de automatización; app en Vercel | ADR-0006 |
+| 8 | Dev con docker compose (`n8nio/n8n`) + Postgres local para n8n | ADR-0006 |
 
 ## Abierto
-- Retención de datos: propuesta 90 días tras completar (ADR-0005, **Propuesto**).
-- n8n en desarrollo: `npx n8n` (handoff) frente a `docker compose` (descripción del proyecto). Pendiente de Vidal.
-- Base interna de n8n en fase 1: SQLite local o schema `n8n` en Supabase. Pendiente de Vidal.
-- Migración `0001` escrita, **no aplicada** en remoto.
+- Migración `0001` escrita, **no aplicada**: se aplicará junto con la primera migración de tablas y RLS (OK de Vidal).
+- `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. Vidal revisa ADRs y migración 0001.
-2. Aplicar 0001 (con su OK) y exponer `flowpilot` en la Data API.
-3. `specs/001-fase-1-nucleo/` → plan de implementación.
-4. Scaffold Next.js (leer `node_modules/next/dist/docs/` por cambios incompatibles).
+1. `docker-compose.yml` (n8n + Postgres + cloudflared) y scaffold Next.js (leer `node_modules/next/dist/docs/` por cambios incompatibles).
+2. Migración 0002: `workspaces`, `memberships`, RLS forzada + `tests/rls/`.
+3. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
 
 ## Código reutilizable
 - `vidal-renao/invoice-auto`: extracción con Claude Vision, validación IVA, duplicados, pain.001.

@@ -21,9 +21,11 @@ Un PDF de factura entra por webhook o subida, la IA extrae los campos, las regla
 | Auth Supabase, espacios, roles, RLS | Leads (workflow B) |
 | Webhook HMAC + subida manual | Email entrante, HubSpot |
 | Workflows A y C en n8n local | Auditor de workflows n8n |
-| Adaptador IA (OpenAI por defecto) | VPS, Docker en producción |
+| Adaptador IA (OpenAI por defecto) | VPS (requiere OK) |
 | Validación: IVA 8,1/2,6/3,8 %, IBAN, duplicados, cambio de IBAN | Stripe, Entra ID |
-| Bandeja de revisión, panel de ejecuciones, export CSV | |
+| Bandeja de revisión, panel de ejecuciones, export CSV | k3s, Helm, observabilidad (fase 2) |
+| Dev con docker compose: n8n + Postgres + Cloudflare Tunnel (ADR-0006) | |
+| CI en GitHub Actions: lint, tipos, tests | |
 
 ## Criterios de aceptación
 - [ ] Un usuario de un espacio no puede leer ni escribir nada de otro (test de RLS).
@@ -32,11 +34,13 @@ Un PDF de factura entra por webhook o subida, la IA extrae los campos, las regla
 - [ ] Respuesta de IA que no cumple el esquema Zod → nunca se guarda como dato final.
 - [ ] IVA o IBAN inválido → bandeja de revisión, nunca CSV directo.
 - [ ] Ningún log ni `ai_calls` contiene texto del documento.
+- [ ] `docker compose up` levanta n8n y Postgres en local sin configuración manual.
+- [ ] La CI pasa (lint, tipos, tests) en cada pull request.
 - [ ] Tres fallos seguidos → estado `fallido`, aviso y botón «Reintentar».
 
-## Abierto
-- n8n en desarrollo: `npx` o `docker compose`.
-- Base interna de n8n en fase 1: SQLite local o schema `n8n`.
+## Decidido
+- n8n en desarrollo: `docker compose` con `n8nio/n8n` (ADR-0006).
+- Base interna de n8n en dev: Postgres local en el compose (ADR-0006).
 
 Siguiente artefacto: `plan.md` y `tasks.md` (agente `architect`).
 

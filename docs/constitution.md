@@ -34,6 +34,15 @@ Reglas no negociables. Ningún agente, spec ni PR puede saltárselas. Cambiarlas
 5. Retención documentada en ADR (ver ADR-0005).
 6. Modelo de amenazas en `docs/` antes del primer cliente real.
 
+## 6. DevOps
+1. Todo lo que corra fuera de Vercel va en contenedores y se despliega con Helm desde `deploy/`. Nada se configura a mano en el servidor.
+2. Cada cambio pasa por el pipeline: lint, tipos, tests, build, escaneo de imagen (Trivy), staging, aprobación de Vidal y producción.
+3. Imágenes sin root, con límites de CPU y memoria y NetworkPolicy.
+4. Secretos con Sealed Secrets en el repo y variables de entorno en Vercel; nunca en claro en Git.
+5. Métricas, logs y alertas desde el primer despliegue. Backups con restauración probada.
+6. Runbooks en `docs/runbooks/`: desplegar, revertir, rotar secretos, restaurar.
+7. Alcance de k3s y entorno dev según ADR-0006.
+
 ---
 
 © 2026 VIDAL ECOSYSTEM.
