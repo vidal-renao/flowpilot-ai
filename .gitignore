@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.env
+.env*.local
+.vercel/
+*.log
+.DS_Store
+# n8n local
+.n8n/
+n8n/data/
