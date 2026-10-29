@@ -1,0 +1,33 @@
+// © 2026 VIDAL ECOSYSTEM
+import { describe, expect, it } from "vitest";
+import { parseServerEnv } from "@/lib/env";
+
+const valid = {
+  NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+  SUPABASE_SERVICE_ROLE_KEY: "service_role_test",
+  FLOWPILOT_SERVICE_TOKEN: "x".repeat(32),
+};
+
+describe("parseServerEnv", () => {
+  it("acepta un entorno mínimo y aplica valores por defecto", () => {
+    const env = parseServerEnv(valid);
+    expect(env.AI_DEFAULT_PROVIDER).toBe("openai");
+    expect(env.WEBHOOK_MAX_FILE_MB).toBe(10);
+    expect(env.WEBHOOK_TIMESTAMP_WINDOW_S).toBe(300);
+  });
+
+  it("rechaza un token de servicio corto", () => {
+    expect(() => parseServerEnv({ ...valid, FLOWPILOT_SERVICE_TOKEN: "corto" })).toThrow(/FLOWPILOT_SERVICE_TOKEN/);
+  });
+
+  it("nunca incluye valores secretos en el mensaje de error", () => {
+    const secret = "sk-secreto-que-no-debe-salir";
+    try {
+      parseServerEnv({ ...valid, NEXT_PUBLIC_SUPABASE_URL: secret });
+      expect.unreachable();
+    } catch (error) {
+      expect(error instanceof Error ? error.message : "").not.toContain(secret);
+    }
+  });
+});

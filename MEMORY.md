@@ -3,7 +3,7 @@
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
 ## Estado actual (2026-10-29)
-- **Fase:** 1 · Núcleo — estructura SDD y decisiones cerradas; sin código de aplicación.
+- **Fase:** 1 · Núcleo — esqueleto Next.js 16.4.3 + entorno dev (docker compose) + CI; sin lógica de negocio todavía.
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -23,9 +23,13 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. `docker-compose.yml` (n8n + Postgres + cloudflared) y scaffold Next.js (leer `node_modules/next/dist/docs/` por cambios incompatibles).
+1. Vidal arranca el entorno local (`docker/README.md`) y confirma n8n en `localhost:5678` y `/api/health`.
 2. Migración 0002: `workspaces`, `memberships`, RLS forzada + `tests/rls/`.
 3. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
+
+## Versiones fijadas
+- Next.js 16.4.3 (Cache Components activado), React 19.3, Zod 4, Vitest; Node ≥ 22.
+- n8n `n8nio/n8n:2.46.2`, Postgres `17-alpine`, `cloudflare/cloudflared:2026.10.5`.
 
 ## Código reutilizable
 - `vidal-renao/invoice-auto`: extracción con Claude Vision, validación IVA, duplicados, pain.001.

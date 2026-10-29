@@ -35,9 +35,13 @@ docker/              Dockerfiles y docker compose de desarrollo
 deploy/              Helm y manifiestos de k3s (fase 2)
 ```
 
+## Arranque local
+
+Ver [`docker/README.md`](docker/README.md): `docker compose -f docker/compose.dev.yml up -d` y `npm run dev`.
+
 ## Estado
 
-Fase 1 · Núcleo — sin código de aplicación todavía. Ver `MEMORY.md`.
+Fase 1 · Núcleo — esqueleto y entorno de desarrollo. Ver `MEMORY.md`.
 
 ---
 
