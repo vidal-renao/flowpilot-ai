@@ -19,14 +19,13 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 8 | Dev con docker compose (`n8nio/n8n`) + Postgres local para n8n | ADR-0006 |
 
 ## Abierto
-- Exponer `flowpilot` en la Data API (Dashboard → Project Settings → Data API → Exposed schemas): lo hace Vidal; no hay herramienta para ello desde aquí.
-- Aviso esperado al exponerlo: `authenticated_security_definer_function_executable` para `is_member`, `has_role` y `create_workspace`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
+- `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
+- Aviso aceptado tras exponerlo: `authenticated_security_definer_function_executable` para `is_member`, `has_role` y `create_workspace`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. Vidal expone `flowpilot` en la Data API.
-2. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
-3. Auth en la app (Supabase SSR) + pantalla de crear espacio con `flowpilot.create_workspace`.
+1. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
+2. Auth en la app (Supabase SSR) + pantalla de crear espacio con `flowpilot.create_workspace`.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
