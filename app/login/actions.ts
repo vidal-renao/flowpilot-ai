@@ -39,11 +39,13 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     ...parsed.data,
     options: { emailRedirectTo: `${origin}/auth/confirm` },
   });
-  if (error) return { error: "No se pudo crear la cuenta. Inténtalo de nuevo más tarde." };
-  if (data.session) redirect(safeNext(formData.get("next")));
-
   // Mismo mensaje exista o no la cuenta, para no revelar qué emails están registrados.
-  return { info: "Si el email es válido, te hemos enviado un enlace para confirmar la cuenta." };
+  const neutral: AuthState = {
+    info: "Si el email es válido, te hemos enviado un enlace para confirmar la cuenta. Si ya tienes cuenta, usa «Ya tengo cuenta».",
+  };
+  if (error) return error.code === "user_already_exists" ? neutral : { error: "No se pudo crear la cuenta. Inténtalo de nuevo más tarde." };
+  if (data.session) redirect(safeNext(formData.get("next")));
+  return neutral;
 }
 
 export async function signOut(): Promise<void> {
