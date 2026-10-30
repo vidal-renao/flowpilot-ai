@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/supabase/database.types";
 import { revokeInvitation, setAiConsent } from "./actions";
-import { InviteForm } from "./invite-form";
+import { InviteForm, RenewInvitation } from "./invite-form";
 
 export const metadata: Metadata = { title: "Espacio · FlowPilot AI" };
 
@@ -134,15 +134,20 @@ async function OwnerSections({ workspaceId }: { workspaceId: string }) {
         {invitations && invitations.length > 0 ? (
           <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200">
             {invitations.map((inv) => (
-              <li key={inv.id} className="flex items-center justify-between px-4 py-2 text-sm">
-                <span>
-                  {inv.email} · {ROLE_LABEL[inv.role]} · caduca {dateTime.format(new Date(inv.expires_at))}
-                </span>
-                <form action={revokeInvitation}>
-                  <input type="hidden" name="workspaceId" value={workspaceId} />
-                  <input type="hidden" name="invitationId" value={inv.id} />
-                  <button type="submit" className="text-red-700 underline">Retirar</button>
-                </form>
+              <li key={inv.id} className="flex flex-col gap-2 px-4 py-2 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <span>
+                    {inv.email} · {ROLE_LABEL[inv.role]} · caduca {dateTime.format(new Date(inv.expires_at))}
+                  </span>
+                  <div className="flex items-start gap-4">
+                    <RenewInvitation workspaceId={workspaceId} email={inv.email} role={inv.role} />
+                    <form action={revokeInvitation}>
+                      <input type="hidden" name="workspaceId" value={workspaceId} />
+                      <input type="hidden" name="invitationId" value={inv.id} />
+                      <button type="submit" className="text-red-700 underline">Retirar</button>
+                    </form>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
