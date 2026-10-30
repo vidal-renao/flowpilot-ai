@@ -17,6 +17,8 @@ export async function requestPasswordReset(_prev: ResetState, formData: FormData
     redirectTo: `${origin}/auth/confirm?next=${encodeURIComponent("/nueva-contrasena")}`,
   });
 
-  // Siempre el mismo aviso: no revela si el email tiene cuenta.
-  return { info: "Si hay una cuenta con ese email, te hemos enviado un enlace para crear una contraseña nueva." };
+  // Siempre el mismo aviso: no revela si el email tiene cuenta (usuarios compartidos con otras apps).
+  return {
+    info: `Si ${email.data} tiene cuenta, el enlace llegará en 1–2 minutos. Revisa también Correo no deseado y ábrelo en este mismo navegador. Si no llega, puede que ese email no esté registrado: vuelve y crea una cuenta.`,
+  };
 }
