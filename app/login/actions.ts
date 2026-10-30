@@ -4,6 +4,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; info?: string };
@@ -25,7 +26,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "Email o contraseña incorrectos, o cuenta sin confirmar." };
 
-  redirect("/panel");
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -39,7 +40,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     options: { emailRedirectTo: `${origin}/auth/confirm` },
   });
   if (error) return { error: "No se pudo crear la cuenta. Inténtalo de nuevo más tarde." };
-  if (data.session) redirect("/panel");
+  if (data.session) redirect(safeNext(formData.get("next")));
 
   // Mismo mensaje exista o no la cuenta, para no revelar qué emails están registrados.
   return { info: "Si el email es válido, te hemos enviado un enlace para confirmar la cuenta." };

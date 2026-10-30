@@ -1,9 +1,10 @@
 // © 2026 VIDAL ECOSYSTEM
-// Tipos del schema `flowpilot` (migraciones 20261029233221–20261029233316).
+// Tipos del schema `flowpilot` (migraciones 20261029233221 → 0004 invitaciones y auditoría).
 // Mantener alineado con supabase/migrations/. Agente responsable: `db`.
 
 export type MemberRole = "owner" | "editor" | "reviewer";
 export type Locale = "de" | "en" | "es";
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   flowpilot: {
@@ -56,12 +57,46 @@ export type Database = {
           },
         ];
       };
+      invitations: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          email: string;
+          role: Exclude<MemberRole, "owner">;
+          token_hash: string;
+          invited_by: string;
+          expires_at: string;
+          accepted_at: string | null;
+          accepted_by: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      audit_log: {
+        Row: {
+          id: number;
+          workspace_id: string | null;
+          actor_id: string | null;
+          action: string;
+          target_type: "workspace" | "membership" | "invitation" | null;
+          target_id: string | null;
+          details: Json;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
       create_workspace: { Args: { p_name: string; p_locale?: string }; Returns: string };
       is_member: { Args: { ws: string }; Returns: boolean };
       has_role: { Args: { ws: string; roles: MemberRole[] }; Returns: boolean };
+      create_invitation: { Args: { p_workspace: string; p_email: string; p_role: MemberRole }; Returns: string };
+      accept_invitation: { Args: { p_token: string }; Returns: string };
     };
     Enums: { member_role: MemberRole };
     CompositeTypes: { [_ in never]: never };

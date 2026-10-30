@@ -1,5 +1,6 @@
 // © 2026 VIDAL ECOSYSTEM
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,7 @@ async function WorkspaceList() {
             return (
               <li key={ws.id} className="flex items-center justify-between px-4 py-3">
                 <div>
-                  <p className="font-medium">{ws.name}</p>
+                  <Link href={`/panel/${ws.id}`} className="font-medium underline-offset-2 hover:underline">{ws.name}</Link>
                   <p className="text-sm text-zinc-500">
                     {ws.locale.toUpperCase()} · {ws.memberships.length} miembro{ws.memberships.length === 1 ? "" : "s"}
                   </p>

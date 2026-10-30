@@ -1,6 +1,7 @@
 // © 2026 VIDAL ECOSYSTEM
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { signIn, signUp, type AuthState } from "./actions";
 
@@ -9,9 +10,11 @@ const initial: AuthState = {};
 export function LoginForm() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [state, action, pending] = useActionState(mode === "signin" ? signIn : signUp, initial);
+  const next = useSearchParams().get("next") ?? "";
 
   return (
     <form action={action} className="flex w-full max-w-sm flex-col gap-4">
+      <input type="hidden" name="next" value={next} />
       <label className="flex flex-col gap-1 text-sm">
         Email
         <input name="email" type="email" autoComplete="email" required className="rounded-md border border-zinc-300 px-3 py-2" />

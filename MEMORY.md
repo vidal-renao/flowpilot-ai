@@ -20,13 +20,13 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
-- Aviso aceptado tras exponerlo: `authenticated_security_definer_function_executable` para `is_member`, `has_role` y `create_workspace`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
+- Aviso aceptado: `authenticated_security_definer_function_executable` para `is_member`, `has_role`, `create_workspace`, `create_invitation` y `accept_invitation`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. Vidal prueba login + crear espacio en local.
+1. Vidal prueba invitación de extremo a extremo y consentimiento de IA.
 2. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
-3. Invitar miembros y consentimiento de IA por espacio.
+3. Webhook de entrada (HMAC por espacio) + subida manual de PDF.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
@@ -41,6 +41,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261029233221 | `flowpilot_schema.sql` | Schema y privilegios por defecto |
 | 20261029233250 | `workspaces_memberships.sql` | Espacios, miembros, RLS, helpers |
 | 20261029233316 | `fk_indexes.sql` | Índices de FK (Performance Advisor) |
+| 20261030001629 | `invitations_audit.sql` | Invitaciones por enlace + `audit_log` solo inserción |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
@@ -51,6 +52,12 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Clave pública usada: legacy `anon` del proyecto. Pendiente: crear una publishable key propia `flowpilot` en el Dashboard y sustituirla.
 - `auth.users` es compartido con las otras apps del proyecto: cualquier cuenta existente puede entrar (solo ve sus espacios de FlowPilot).
 - UI en español de momento; next-intl DE/EN/ES pendiente.
+
+## Invitaciones y auditoría (0004, decisión de Vidal 2026-10-30)
+- Invitación por enlace de un solo uso (7 días); el propietario lo copia y lo envía. Solo se guarda el SHA-256 del token. Email automático (Resend) en fase 2.
+- Solo se puede invitar como editor o revisor; aceptar exige que el email de la sesión coincida.
+- `audit_log` solo inserción (triggers bloquean UPDATE/DELETE/TRUNCATE incluso al dueño); sin emails. Lo lee solo el propietario.
+- Limitación conocida: en el panel los demás miembros se muestran por id corto (no leemos emails de `auth.users`).
 
 ## Puertos
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.

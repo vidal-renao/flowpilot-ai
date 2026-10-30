@@ -4,6 +4,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
+import { safeNext } from "@/lib/safe-next";
 
 export async function proxy(request: NextRequest) {
   const env = getPublicEnv();
@@ -30,10 +31,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (data && path === "/login") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/panel";
-    url.search = "";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
   }
   return response;
 }
