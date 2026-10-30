@@ -2,6 +2,7 @@
 // Destino del enlace de confirmación de Supabase Auth (flujo PKCE).
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 const OTP_TYPES = new Set<EmailOtpType>(["signup", "invite", "magiclink", "recovery", "email_change", "email"]);
@@ -24,8 +25,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
 
-  const target = url.clone();
-  target.search = "";
-  target.pathname = ok ? "/panel" : "/login";
-  return NextResponse.redirect(target);
+  const destination = ok ? safeNext(url.searchParams.get("next")) : "/login";
+  return NextResponse.redirect(new URL(destination, request.url));
 }

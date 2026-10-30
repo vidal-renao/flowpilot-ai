@@ -1,6 +1,7 @@
 // © 2026 VIDAL ECOSYSTEM
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { signIn, signUp, type AuthState } from "./actions";
@@ -44,6 +45,9 @@ export function LoginForm() {
       >
         {mode === "signin" ? "¿No tienes cuenta? Crear una" : "Ya tengo cuenta"}
       </button>
+      {mode === "signin" ? (
+        <Link href="/recuperar" className="text-center text-sm text-zinc-600 underline">¿Has olvidado tu contraseña?</Link>
+      ) : null}
     </form>
   );
 }
