@@ -20,7 +20,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
-- Aviso aceptado: `authenticated_security_definer_function_executable` para `is_member`, `has_role`, `create_workspace`, `create_invitation` y `accept_invitation`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
+- Aviso aceptado: `authenticated_security_definer_function_executable` para `is_member`, `has_role`, `create_workspace`, `create_invitation`, `accept_invitation`, `my_pending_invitations` y `accept_invitation_by_id`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
@@ -42,6 +42,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261029233250 | `workspaces_memberships.sql` | Espacios, miembros, RLS, helpers |
 | 20261029233316 | `fk_indexes.sql` | Índices de FK (Performance Advisor) |
 | 20261030001629 | `invitations_audit.sql` | Invitaciones por enlace + `audit_log` solo inserción |
+| 20261030011121 | `pending_invitations.sql` | Invitaciones pendientes en el panel del invitado |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
@@ -57,6 +58,9 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Invitación por enlace de un solo uso (7 días); el propietario lo copia y lo envía. Solo se guarda el SHA-256 del token. Email automático (Resend) en fase 2.
 - Solo se puede invitar como editor o revisor; aceptar exige que el email de la sesión coincida.
 - `audit_log` solo inserción (triggers bloquean UPDATE/DELETE/TRUNCATE incluso al dueño); sin emails. Lo lee solo el propietario.
+- El invitado ve en `/panel` las invitaciones dirigidas a su email y las acepta sin enlace (0005). «Nuevo enlace» regenera el token (el antiguo no se guarda).
+- Recuperar contraseña: `/recuperar` → email → `/auth/confirm?next=/nueva-contrasena`. El enlace PKCE solo vale en el navegador que lo pidió; el escáner de Hotmail puede consumir enlaces.
+- Mensajes de auth neutros (sin enumerar emails): decisión de Vidal 2026-10-30, porque `auth.users` es compartido.
 - Limitación conocida: en el panel los demás miembros se muestran por id corto (no leemos emails de `auth.users`).
 
 ## Puertos

@@ -6,6 +6,7 @@
 -- Petición de Vidal (2026-10-30): el invitado ve en su panel las invitaciones
 -- dirigidas a su email y las acepta sin buscar el enlace. Misma seguridad que el
 -- enlace: el email de la sesión (verificado por Supabase Auth) debe coincidir.
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-10-30 01:11 UTC (OK de Vidal).
 -- ============================================================
 
 -- Email de la sesión actual (en minúsculas) o null.
