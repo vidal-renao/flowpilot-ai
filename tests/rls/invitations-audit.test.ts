@@ -199,3 +199,56 @@ describe("audit_log", () => {
     });
   });
 });
+
+describe("invitaciones pendientes en el panel del invitado", () => {
+  async function asUser<T>(sub: string, fn: () => Promise<T>): Promise<T> {
+    await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub })]);
+    return fn();
+  }
+
+  it("el invitado ve la suya (sin token) y la acepta por id; otros no la ven ni la aceptan", async () => {
+    await db.query("begin");
+    try {
+      await db.query("set local role authenticated");
+      await asUser(OWNER, () => invite("guest@test.local"));
+
+      const otherSees = await asUser(OTHER, () => db.query("select * from flowpilot.my_pending_invitations()"));
+      expect(otherSees.rowCount).toBe(0);
+
+      const mine = await asUser(GUEST, () => db.query<Record<string, unknown>>("select * from flowpilot.my_pending_invitations()"));
+      expect(mine.rows).toHaveLength(1);
+      expect(mine.rows[0]).toMatchObject({ workspace_id: WS, workspace_name: "Muster AG", role: "reviewer" });
+      expect(Object.keys(mine.rows[0] ?? {})).not.toContain("token_hash");
+      const invitationId = String(mine.rows[0]?.id);
+
+      await db.query("savepoint s1");
+      const stolen = await asUser(OTHER, () => sqlState(() => db.query("select flowpilot.accept_invitation_by_id($1)", [invitationId])));
+      expect(stolen).toBe(DENIED);
+      await db.query("rollback to savepoint s1");
+
+      const ws = await asUser(GUEST, () => db.query<{ ws: string }>("select flowpilot.accept_invitation_by_id($1) as ws", [invitationId]));
+      expect(ws.rows[0]?.ws).toBe(WS);
+      expect((await asUser(GUEST, () => db.query("select * from flowpilot.my_pending_invitations()"))).rowCount).toBe(0);
+    } finally {
+      await db.query("rollback");
+    }
+  });
+
+  it("las caducadas no aparecen", async () => {
+    await db.query("begin");
+    try {
+      await db.query("set local role authenticated");
+      await asUser(OWNER, () => invite("guest@test.local"));
+      await db.query("reset role");
+      await db.query("update flowpilot.invitations set expires_at = now() - interval '1 minute'");
+      await db.query("set local role authenticated");
+      expect((await asUser(GUEST, () => db.query("select * from flowpilot.my_pending_invitations()"))).rowCount).toBe(0);
+    } finally {
+      await db.query("rollback");
+    }
+  });
+
+  it("current_email() no es invocable por clientes", async () => {
+    expect(await as(db, guest, () => sqlState(() => db.query("select flowpilot.current_email()")))).toBe(DENIED);
+  });
+});

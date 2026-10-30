@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/supabase/database.types";
 import { signOut } from "../../login/actions";
 import { CreateWorkspaceForm } from "./create-workspace-form";
+import { AcceptPendingButton } from "./pending-invitation";
 
 export const metadata: Metadata = { title: "Panel · FlowPilot AI" };
 
@@ -21,6 +22,9 @@ export default function PanelPage() {
           <button type="submit" className="text-sm text-zinc-600 underline">Salir</button>
         </form>
       </header>
+      <Suspense fallback={null}>
+        <PendingInvitations />
+      </Suspense>
       <CreateWorkspaceForm />
       <Suspense fallback={<p className="text-zinc-500">Cargando…</p>}>
         <WorkspaceList />
@@ -62,6 +66,29 @@ async function WorkspaceList() {
           })}
         </ul>
       )}
+    </section>
+  );
+}
+
+async function PendingInvitations() {
+  await requireUser();
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_pending_invitations");
+  if (!data || data.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-3 rounded-md border border-emerald-300 bg-emerald-50 p-4">
+      <h2 className="font-medium">Invitaciones pendientes</h2>
+      <ul className="flex flex-col gap-2">
+        {data.map((inv) => (
+          <li key={inv.id} className="flex items-center justify-between gap-4 text-sm">
+            <span>
+              <strong>{inv.workspace_name}</strong> te invita como {ROLE_LABEL[inv.role]}
+            </span>
+            <AcceptPendingButton invitationId={inv.id} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

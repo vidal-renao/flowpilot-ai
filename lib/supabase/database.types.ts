@@ -97,6 +97,17 @@ export type Database = {
       has_role: { Args: { ws: string; roles: MemberRole[] }; Returns: boolean };
       create_invitation: { Args: { p_workspace: string; p_email: string; p_role: MemberRole }; Returns: string };
       accept_invitation: { Args: { p_token: string }; Returns: string };
+      accept_invitation_by_id: { Args: { p_invitation: string }; Returns: string };
+      my_pending_invitations: {
+        Args: Record<string, never>;
+        Returns: {
+          id: string;
+          workspace_id: string;
+          workspace_name: string;
+          role: MemberRole;
+          expires_at: string;
+        }[];
+      };
     };
     Enums: { member_role: MemberRole };
     CompositeTypes: { [_ in never]: never };
