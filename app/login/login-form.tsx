@@ -11,7 +11,9 @@ const initial: AuthState = {};
 export function LoginForm() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [state, action, pending] = useActionState(mode === "signin" ? signIn : signUp, initial);
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const linkFailed = params.get("error") === "enlace";
 
   return (
     <form action={action} className="flex w-full max-w-sm flex-col gap-4">
@@ -32,6 +34,11 @@ export function LoginForm() {
         />
       </label>
 
+      {linkFailed && !state.error ? (
+        <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+          El enlace del email no es válido: ya se usó, caducó o se abrió en otro navegador.
+        </p>
+      ) : null}
       {state.error ? <p role="alert" className="text-sm text-red-700">{state.error}</p> : null}
       {state.info ? <p role="status" className="text-sm text-emerald-700">{state.info}</p> : null}
 

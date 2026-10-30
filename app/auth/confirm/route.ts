@@ -25,6 +25,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
 
-  const destination = ok ? safeNext(url.searchParams.get("next")) : "/login";
+  const next = safeNext(url.searchParams.get("next"));
+  // Si falla, se explica en la página de origen (enlace usado, caducado o abierto en otro navegador).
+  const destination = ok ? next : next === "/nueva-contrasena" ? "/recuperar?error=enlace" : "/login?error=enlace";
   return NextResponse.redirect(new URL(destination, request.url));
 }
