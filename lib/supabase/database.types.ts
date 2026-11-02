@@ -4,6 +4,10 @@
 
 export type MemberRole = "owner" | "editor" | "reviewer";
 export type Locale = "de" | "en" | "es";
+export type DocumentKind = "factura" | "presupuesto" | "pedido" | "desconocido";
+export type DocumentStatus = "recibido" | "extrayendo" | "revision" | "aprobado" | "rechazado" | "fallido";
+export type ExecutionStatus = "en_cola" | "en_curso" | "completado" | "fallido";
+export type JobStatus = "pending" | "running" | "done" | "failed";
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -89,6 +93,79 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      sources: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          name: string;
+          kind: "webhook";
+          secret_ciphertext: string;
+          secret_key_version: number;
+          active: boolean;
+          last_used_at: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: { workspace_id: string; name: string; secret_ciphertext: string; secret_key_version?: number };
+        Update: { name?: string; active?: boolean; secret_ciphertext?: string; secret_key_version?: number };
+        Relationships: [];
+      };
+      documents: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          source_id: string | null;
+          uploaded_by: string | null;
+          storage_path: string;
+          original_name: string;
+          size_bytes: number;
+          sha256: string;
+          kind: DocumentKind;
+          status: DocumentStatus;
+          extracted: Json | null;
+          confidence: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      executions: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          document_id: string;
+          workflow: "documents";
+          status: ExecutionStatus;
+          attempt: number;
+          last_error: string | null;
+          started_at: string | null;
+          finished_at: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      jobs: {
+        Row: {
+          id: number;
+          execution_id: string;
+          workspace_id: string;
+          status: JobStatus;
+          attempts: number;
+          run_after: string;
+          locked_at: string | null;
+          locked_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -98,6 +175,19 @@ export type Database = {
       create_invitation: { Args: { p_workspace: string; p_email: string; p_role: MemberRole }; Returns: string };
       accept_invitation: { Args: { p_token: string }; Returns: string };
       accept_invitation_by_id: { Args: { p_invitation: string }; Returns: string };
+      webhook_gate: { Args: { p_source: string; p_signature_hash: string; p_limit: number }; Returns: string };
+      ingest_document: {
+        Args: {
+          p_document: string;
+          p_workspace: string;
+          p_source: string | null;
+          p_uploaded_by: string | null;
+          p_original: string;
+          p_size: number;
+          p_sha256: string;
+        };
+        Returns: string;
+      };
       my_pending_invitations: {
         Args: Record<string, never>;
         Returns: {
@@ -109,7 +199,13 @@ export type Database = {
         }[];
       };
     };
-    Enums: { member_role: MemberRole };
+    Enums: {
+      member_role: MemberRole;
+      document_kind: DocumentKind;
+      document_status: DocumentStatus;
+      execution_status: ExecutionStatus;
+      job_status: JobStatus;
+    };
     CompositeTypes: { [_ in never]: never };
   };
 };

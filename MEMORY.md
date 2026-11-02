@@ -63,6 +63,12 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Mensajes de auth neutros (sin enumerar emails): decisión de Vidal 2026-10-30, porque `auth.users` es compartido.
 - Limitación conocida: en el panel los demás miembros se muestran por id corto (no leemos emails de `auth.users`).
 
+## Entrada de documentos (B1, 2026-11-02, ADR-0007)
+- Migración 0006 escrita y probada (48 tests RLS), **sin aplicar**: sources, documents, executions, execution_steps, jobs, rate_limits, webhook_replays; bucket privado `flowpilot-documents`.
+- Webhook `POST /api/webhooks/[sourceId]`: cuerpo = PDF crudo, cabeceras `x-flowpilot-timestamp` y `x-flowpilot-signature: v1=<hmac>`; 202 con executionId. Script: `scripts/send-webhook.mjs`.
+- Secretos de webhook cifrados AES-256-GCM con `FLOWPILOT_SECRETS_KEY` (en `.env.local`; guardar en el gestor de contraseñas).
+- Subida manual en `/panel/[id]` (propietario y editor); lista en `/panel/[id]/documentos`; PDF por enlace firmado de 5 min.
+
 ## Puertos
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.
 

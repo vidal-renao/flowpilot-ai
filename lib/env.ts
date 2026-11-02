@@ -36,6 +36,8 @@ export const serverEnvSchema = publicEnvSchema.extend({
   OPENAI_API_KEY: z.string().min(1).optional(),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
   FLOWPILOT_SERVICE_TOKEN: z.string().min(32),
+  FLOWPILOT_SECRETS_KEY: z.base64().refine((v) => Buffer.from(v, "base64").length === 32, "32 bytes en base64"),
+  WEBHOOK_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().max(10000).default(60),
   N8N_WEBHOOK_BASE_URL: z.url().default("http://localhost:5678"),
   WEBHOOK_MAX_FILE_MB: z.coerce.number().int().positive().max(50).default(10),
   WEBHOOK_TIMESTAMP_WINDOW_S: z.coerce.number().int().positive().max(3600).default(300),

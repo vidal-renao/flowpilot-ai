@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/supabase/database.types";
 import { revokeInvitation, setAiConsent } from "./actions";
 import { InviteForm, RenewInvitation } from "./invite-form";
+import { setSourceActive } from "./intake-actions";
+import { CreateSourceForm, RotateSourceButton, UploadForm } from "./intake-forms";
 
 export const metadata: Metadata = { title: "Espacio · FlowPilot AI" };
 
@@ -26,6 +28,11 @@ const ACTION_LABEL: Record<string, string> = {
   "invitation.created": "Invitación creada",
   "invitation.accepted": "Invitación aceptada",
   "invitation.revoked": "Invitación retirada",
+  "source.created": "Webhook creado",
+  "source.rotated": "Secreto de webhook rotado",
+  "source.disabled": "Webhook desactivado",
+  "source.enabled": "Webhook activado",
+  "document.received": "Documento recibido",
 };
 
 const dateTime = new Intl.DateTimeFormat("es-CH", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Zurich" });
@@ -100,6 +107,20 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
         ) : null}
       </section>
 
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-medium">Documentos</h2>
+          <Link href={`/panel/${ws.id}/documentos`} className="text-sm underline">Ver documentos →</Link>
+        </div>
+        {myRole === "owner" || myRole === "editor" ? <UploadForm workspaceId={ws.id} /> : null}
+      </section>
+
+      {isOwner ? (
+        <Suspense fallback={null}>
+          <SourcesSection workspaceId={ws.id} />
+        </Suspense>
+      ) : null}
+
       {isOwner ? (
         <Suspense fallback={null}>
           <OwnerSections workspaceId={ws.id} />
@@ -166,5 +187,52 @@ async function OwnerSections({ workspaceId }: { workspaceId: string }) {
         </ul>
       </section>
     </>
+  );
+}
+
+async function SourcesSection({ workspaceId }: { workspaceId: string }) {
+  const supabase = await createClient();
+  const { data: sources } = await supabase
+    .from("sources")
+    .select("id, name, active, last_used_at")
+    .eq("workspace_id", workspaceId)
+    .order("created_at", { ascending: true });
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-medium">Entradas (webhooks)</h2>
+      <p className="text-sm text-zinc-600">
+        Cada entrada tiene su URL y su secreto. Los sistemas externos envían el PDF firmado con HMAC; FlowPilot rechaza
+        firmas inválidas, reenvíos y más de 60 envíos por minuto.
+      </p>
+      <CreateSourceForm workspaceId={workspaceId} />
+      {sources && sources.length > 0 ? (
+        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 text-sm">
+          {sources.map((s) => (
+            <li key={s.id} className="flex items-start justify-between gap-4 px-4 py-2">
+              <div>
+                <p className="font-medium">
+                  {s.name} {s.active ? null : <span className="text-amber-700">(desactivada)</span>}
+                </p>
+                <p className="text-xs text-zinc-500">
+                  /api/webhooks/{s.id} · último uso {s.last_used_at ? dateTime.format(new Date(s.last_used_at)) : "nunca"}
+                </p>
+              </div>
+              <div className="flex items-start gap-4">
+                <RotateSourceButton workspaceId={workspaceId} sourceId={s.id} />
+                <form action={setSourceActive}>
+                  <input type="hidden" name="workspaceId" value={workspaceId} />
+                  <input type="hidden" name="sourceId" value={s.id} />
+                  <input type="hidden" name="active" value={s.active ? "false" : "true"} />
+                  <button type="submit" className={s.active ? "text-red-700 underline" : "underline"}>
+                    {s.active ? "Desactivar" : "Activar"}
+                  </button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

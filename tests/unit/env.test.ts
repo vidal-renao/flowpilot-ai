@@ -7,6 +7,7 @@ const valid = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   SUPABASE_SERVICE_ROLE_KEY: "service_role_test",
   FLOWPILOT_SERVICE_TOKEN: "x".repeat(32),
+  FLOWPILOT_SECRETS_KEY: Buffer.alloc(32, 7).toString("base64"),
 };
 
 describe("parseServerEnv", () => {
