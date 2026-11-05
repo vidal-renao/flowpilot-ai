@@ -12,7 +12,8 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 - [x] T7 `ui` · «Entradas» en `/panel/[id]` (crear, rotar, desactivar webhook)
 - [x] T8 `ui` · `/panel/[id]/documentos` con enlace firmado
 - [x] T9 `qa` · Script `scripts/send-webhook.mjs` para firmar y enviar un PDF de prueba
-- [ ] T10 `db` · Aplicar 0006 en Zúrich (OK de Vidal)
+- [x] T10 `db` · Aplicar 0006 en Zúrich (OK de Vidal; versión 20261105225600)
+- [ ] T11 `qa` · Prueba de B1 de extremo a extremo en el PC de Vidal: subida manual y webhook
 
 ## B2–B6
 Se desglosan al cerrar B1.

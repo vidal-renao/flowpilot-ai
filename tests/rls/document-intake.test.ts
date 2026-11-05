@@ -98,6 +98,23 @@ describe("fuentes (webhooks)", () => {
   });
 });
 
+describe("último uso de la fuente", () => {
+  it("el servidor lo registra al ingerir un documento", async () => {
+    await asServer(async () => {
+      await db.query("select flowpilot.ingest_document($1,$2,$3,null,'nueva.pdf',10,$4)", [randomUUID(), WS, SOURCE, sha("uso")]);
+      const { rows } = await db.query<{ last_used_at: Date | null }>("select last_used_at from flowpilot.sources where id = $1", [SOURCE]);
+      expect(rows[0]?.last_used_at).not.toBeNull();
+    });
+  });
+
+  it("un cliente no puede cambiarlo, ni siquiera el propietario", async () => {
+    const state = await as(db, owner, () =>
+      sqlState(() => db.query("update flowpilot.sources set last_used_at = now() where id = $1", [SOURCE])),
+    );
+    expect(state).toBe(DENIED);
+  });
+});
+
 describe("documentos y ejecuciones", () => {
   it("los miembros ven documentos, ejecución y job queda en cola", async () => {
     await as(db, reviewer, async () => {

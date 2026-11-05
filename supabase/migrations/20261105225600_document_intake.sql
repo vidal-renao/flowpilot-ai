@@ -6,6 +6,7 @@
 -- salvo el bucket privado `flowpilot-documents` (decidido en ADR-0002/0007).
 -- ADR-0007: secreto HMAC cifrado en la app (aquí solo texto cifrado), Storage solo
 -- desde el servidor, límite de peticiones en la base.
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-11-05 22:56 UTC (OK de Vidal).
 -- ============================================================
 
 -- ---------- Tipos ----------
@@ -217,7 +218,8 @@ begin
     new.kind := old.kind;
     new.created_by := old.created_by;
     new.created_at := old.created_at;
-    new.last_used_at := old.last_used_at;
+    -- last_used_at no se fija: los clientes no tienen privilegio sobre esa columna
+    -- y el servidor la actualiza en ingest_document.
     new.updated_at := now();
   else
     new.created_by := coalesce((select auth.uid()), new.created_by);
