@@ -2,8 +2,9 @@
 
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
-## Estado actual (2026-11-05)
-- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa.
+## Estado actual (2026-11-06)
+- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
+- **B2:** spec y plan propuestos en `specs/002-orquestacion-n8n/`, sin implementar.
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -22,10 +23,11 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
 - Aviso aceptado: `authenticated_security_definer_function_executable` para `is_member`, `has_role`, `create_workspace`, `create_invitation`, `accept_invitation`, `my_pending_invitations` y `accept_invitation_by_id`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
+- Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Vidal comprueba `SUPABASE_SERVICE_ROLE_KEY` y `FLOWPILOT_SECRETS_KEY` en `.env.local` y prueba B1: subida manual y `scripts/send-webhook.mjs` (T11).
-2. Desglosar B2–B6 en `tasks.md`.
+1. Vidal comprueba `SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY` y `FLOWPILOT_SERVICE_TOKEN` en `.env.local` y prueba B1: subida manual y `scripts/send-webhook.mjs` (T11).
+2. Vidal responde D1–D6 y aprueba la spec 002. La implementación de B2 no empieza hasta tener T11 en verde.
 3. Crear la publishable key propia `flowpilot`.
 
 ## Modelo de acceso (0002)
