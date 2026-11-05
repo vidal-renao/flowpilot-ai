@@ -4,7 +4,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Estado actual (2026-11-06)
 - **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
-- **B2:** spec y plan propuestos en `specs/002-orquestacion-n8n/`, sin implementar.
+- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, sin implementar. ADR-0008 pendiente (T1).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -27,7 +27,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Siguiente paso
 1. Vidal comprueba `SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY` y `FLOWPILOT_SERVICE_TOKEN` en `.env.local` y prueba B1: subida manual y `scripts/send-webhook.mjs` (T11).
-2. Vidal responde D1–D6 y aprueba la spec 002. La implementación de B2 no empieza hasta tener T11 en verde.
+2. Con T11 en verde, implementar B2 según `specs/002-orquestacion-n8n/tasks.md`. Antes, no.
 3. Crear la publishable key propia `flowpilot`.
 
 ## Modelo de acceso (0002)

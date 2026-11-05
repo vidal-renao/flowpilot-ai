@@ -1,6 +1,6 @@
 # Plan · Spec 002 · B2 · Orquestación n8n
 
-Estado: **Proposed**. Agente: `architect`. Fecha: 2026-11-06. Este plan asume las recomendaciones D1–D6 de `spec.md`; si cambia alguna, se ajusta antes de implementar.
+Estado: **Aprobado por Vidal el 2026-11-06**, con las decisiones D1–D6 de `spec.md`. Sin implementar. Agente: `architect`.
 
 ## Flujo
 ```mermaid

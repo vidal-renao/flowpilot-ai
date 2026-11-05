@@ -2,9 +2,7 @@
 
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 
-**Bloqueadas.** Ninguna empieza hasta que se cumplan las dos condiciones:
-- T11 de la spec 001 en verde.
-- `spec.md` y `plan.md` aprobados por Vidal, con D1–D6 respondidas.
+**Bloqueadas.** Ninguna empieza hasta que T11 de la spec 001 esté en verde. `spec.md`, `plan.md` y D1–D6 están aprobados por Vidal (2026-11-06).
 
 - [ ] T1 `architect` · ADR-0008 con D1–D6; actualizar el doc vivo y la spec 001 si D2 cambia su criterio
 - [ ] T2 `n8n` · Prueba acotada en 2.46.2: datos del Error Trigger, credenciales por CLI, importar y publicar (R1, R2)

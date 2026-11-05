@@ -1,6 +1,6 @@
 # Spec 002 · B2 · Orquestación n8n
 
-- **Estado:** Proposed. Pendiente de la aprobación de Vidal y de sus respuestas a D1–D6.
+- **Estado:** Aprobada por Vidal el 2026-11-06, con las recomendaciones D1–D6. Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-11-06.
 - **Viene de:** Spec 001, bloque B2. ADR-0001, ADR-0006, constitución §2.3, §4.4 y §5.4.
 - **Puerta de entrada:** no se implementa nada hasta que T11 de la spec 001 esté en verde.
@@ -103,8 +103,10 @@ Un documento en cola llega solo a n8n, recorre el workflow A y termina en `revis
 **REQ-B2-19.** THE migración 0007 SHALL crear sus funciones solo para `service_role`, tocar solo `flowpilot` y mantener la RLS forzada.
 - CA: tests RLS de denegación para `anon`, `authenticated` y otro espacio; repaso de Advisors tras aplicarla.
 
-## Decisiones para Vidal
-| # | Pregunta | Recomendación | Alternativa |
+## Decisiones de Vidal
+Aprobada la columna «Decisión» el 2026-11-06. Las alternativas quedan descartadas.
+
+| # | Pregunta | Decisión | Alternativa descartada |
 |---|---|---|---|
 | D1 | ¿Cómo llega el worker a la cola y con qué tokens? | Por la API, sin credenciales de base. Tres tokens: `FLOWPILOT_SERVICE_TOKEN` (n8n → API), `FLOWPILOT_WORKER_TOKEN` (worker → API) y `N8N_TRIGGER_TOKEN` (worker → n8n) | Postgres directo con rol propio: menos llamadas a Vercel, pero un rol nuevo en el proyecto compartido |
 | D2 | ¿Cuántos intentos? | **4 intentos:** el inicial y 3 reintentos a 1, 5 y 30 min | **3 intentos:** esperas de 1 y 5 min; los 30 min nunca se usarían |

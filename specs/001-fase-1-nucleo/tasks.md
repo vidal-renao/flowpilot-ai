@@ -16,7 +16,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 - [ ] T11 `qa` · Prueba de B1 de extremo a extremo en el PC de Vidal: subida manual y webhook. Requiere en `.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY` (32 bytes en base64) y `FLOWPILOT_SERVICE_TOKEN` (mínimo 32 caracteres; `lib/env.ts` valida todas y sin ellas fallan subida y webhook)
 
 ## B2
-Spec, plan y tareas en `specs/002-orquestacion-n8n/`. Propuestos; bloqueados hasta T11 en verde y aprobación de Vidal.
+Spec, plan y tareas en `specs/002-orquestacion-n8n/`. Aprobados por Vidal (2026-11-06); la implementación sigue bloqueada hasta T11 en verde.
 
 ## B3–B6
 Se desglosan al cerrar B2.
