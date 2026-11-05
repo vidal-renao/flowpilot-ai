@@ -217,7 +217,8 @@ begin
     new.kind := old.kind;
     new.created_by := old.created_by;
     new.created_at := old.created_at;
-    new.last_used_at := old.last_used_at;
+    -- last_used_at no se fija: los clientes no tienen privilegio sobre esa columna
+    -- y el servidor la actualiza en ingest_document.
     new.updated_at := now();
   else
     new.created_by := coalesce((select auth.uid()), new.created_by);
