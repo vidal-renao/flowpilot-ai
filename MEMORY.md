@@ -2,8 +2,8 @@
 
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
-## Estado actual (2026-10-29)
-- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0003 **aplicadas** en Supabase Zúrich (2026-10-29 23:32 UTC).
+## Estado actual (2026-11-05)
+- **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa.
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -24,9 +24,9 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 
 ## Siguiente paso
-1. Vidal prueba invitación de extremo a extremo y consentimiento de IA.
-2. `specs/001-fase-1-nucleo/plan.md` y `tasks.md`.
-3. Webhook de entrada (HMAC por espacio) + subida manual de PDF.
+1. Vidal comprueba `SUPABASE_SERVICE_ROLE_KEY` y `FLOWPILOT_SECRETS_KEY` en `.env.local` y prueba B1: subida manual y `scripts/send-webhook.mjs` (T11).
+2. Desglosar B2–B6 en `tasks.md`.
+3. Crear la publishable key propia `flowpilot`.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
@@ -43,6 +43,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261029233316 | `fk_indexes.sql` | Índices de FK (Performance Advisor) |
 | 20261030001629 | `invitations_audit.sql` | Invitaciones por enlace + `audit_log` solo inserción |
 | 20261030011121 | `pending_invitations.sql` | Invitaciones pendientes en el panel del invitado |
+| 20261105225600 | `document_intake.sql` | Entrada de documentos (B1) y bucket privado `flowpilot-documents` |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
@@ -64,7 +65,7 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Limitación conocida: en el panel los demás miembros se muestran por id corto (no leemos emails de `auth.users`).
 
 ## Entrada de documentos (B1, 2026-11-02, ADR-0007)
-- Migración 0006 escrita y probada (48 tests RLS), **sin aplicar**: sources, documents, executions, execution_steps, jobs, rate_limits, webhook_replays; bucket privado `flowpilot-documents`.
+- Migración 0006 **aplicada** el 2026-11-05 (50 tests RLS): sources, documents, executions, execution_steps, jobs, rate_limits, webhook_replays; bucket privado `flowpilot-documents`.
 - Webhook `POST /api/webhooks/[sourceId]`: cuerpo = PDF crudo, cabeceras `x-flowpilot-timestamp` y `x-flowpilot-signature: v1=<hmac>`; 202 con executionId. Script: `scripts/send-webhook.mjs`.
 - Secretos de webhook cifrados AES-256-GCM con `FLOWPILOT_SECRETS_KEY` (en `.env.local`; guardar en el gestor de contraseñas).
 - Subida manual en `/panel/[id]` (propietario y editor); lista en `/panel/[id]/documentos`; PDF por enlace firmado de 5 min.

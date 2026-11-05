@@ -6,6 +6,7 @@
 -- salvo el bucket privado `flowpilot-documents` (decidido en ADR-0002/0007).
 -- ADR-0007: secreto HMAC cifrado en la app (aquí solo texto cifrado), Storage solo
 -- desde el servidor, límite de peticiones en la base.
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-11-05 22:56 UTC (OK de Vidal).
 -- ============================================================
 
 -- ---------- Tipos ----------
