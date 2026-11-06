@@ -176,6 +176,24 @@ export type Database = {
       accept_invitation: { Args: { p_token: string }; Returns: string };
       accept_invitation_by_id: { Args: { p_invitation: string }; Returns: string };
       webhook_gate: { Args: { p_source: string; p_signature_hash: string; p_limit: number }; Returns: string };
+      claim_jobs: {
+        Args: { p_worker: string; p_limit: number; p_lock_seconds: number };
+        Returns: { job_id: number; execution_id: string; attempt: number }[];
+      };
+      release_job: { Args: { p_job: number; p_attempt: number }; Returns: boolean };
+      record_step: {
+        Args: {
+          p_execution: string;
+          p_attempt: number;
+          p_step: string;
+          p_status: string;
+          p_duration: number;
+          p_error: string | null;
+        };
+        Returns: string;
+      };
+      finish_for_review: { Args: { p_execution: string; p_attempt: number; p_duration: number }; Returns: string };
+      fail_attempt: { Args: { p_execution: string; p_attempt: number; p_step: string; p_error: string }; Returns: string };
       ingest_document: {
         Args: {
           p_document: string;

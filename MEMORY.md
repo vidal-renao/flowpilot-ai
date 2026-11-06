@@ -4,7 +4,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Estado actual (2026-11-06)
 - **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
-- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 y T2 hechas (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`); T3–T10 pendientes.
+- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1, T2 y T3 hechas (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`, migración 0007 **sin aplicar**); T4–T10 pendientes.
 - **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
@@ -28,7 +28,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T3 de la spec 002: migración 0007 y tests RLS, sin aplicar en remoto.
+1. T4 de la spec 002: variables, `service-auth`, rotación de tokens y `proxy.ts`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 
@@ -74,6 +74,8 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Webhook `POST /api/webhooks/[sourceId]`: cuerpo = PDF crudo, cabeceras `x-flowpilot-timestamp` y `x-flowpilot-signature: v1=<hmac>`; 202 con executionId. Script: `scripts/send-webhook.mjs`.
 - Secretos de webhook cifrados AES-256-GCM con `FLOWPILOT_SECRETS_KEY` (en `.env.local`; guardar en el gestor de contraseñas).
 - Subida manual en `/panel/[id]` (propietario y editor); lista en `/panel/[id]/documentos`; PDF por enlace firmado de 5 min.
+
+- 0007 `job_orchestration` (B2): en el repo, sin aplicar; 81 tests RLS.
 
 ## Puertos
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.
