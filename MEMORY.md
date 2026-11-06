@@ -4,7 +4,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Estado actual (2026-11-06)
 - **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
-- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 a T7 hechas (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`, migración 0007 **sin aplicar**); T8–T10 pendientes.
+- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 a T9 hechas (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`, migración 0007 **aplicada**); T10 pendiente.
 - **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
@@ -28,7 +28,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T8 de la spec 002: aplicar 0007 en Zúrich con OK de Vidal. Después, T9 en su PC.
+1. T10 de la spec 002: revisión de tokens y logs, runbook de rotación. Incluir la comprobación de tokens en `n8n:bootstrap`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 
@@ -48,6 +48,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261030001629 | `invitations_audit.sql` | Invitaciones por enlace + `audit_log` solo inserción |
 | 20261030011121 | `pending_invitations.sql` | Invitaciones pendientes en el panel del invitado |
 | 20261105225600 | `document_intake.sql` | Entrada de documentos (B1) y bucket privado `flowpilot-documents` |
+| 20261106011232 | `job_orchestration.sql` | Cola, intentos, pasos y fallos (B2); 81 tests RLS |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
@@ -75,7 +76,7 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Secretos de webhook cifrados AES-256-GCM con `FLOWPILOT_SECRETS_KEY` (en `.env.local`; guardar en el gestor de contraseñas).
 - Subida manual en `/panel/[id]` (propietario y editor); lista en `/panel/[id]/documentos`; PDF por enlace firmado de 5 min.
 
-- 0007 `job_orchestration` (B2): en el repo, sin aplicar; 81 tests RLS.
+
 
 ## Puertos
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.
