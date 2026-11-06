@@ -7,7 +7,7 @@ Desbloqueadas: T11 en verde y `spec.md`, `plan.md` y D1–D6 aprobados por Vidal
 - [x] T1 `architect` · ADR-0008 con D1–D6; actualizar el doc vivo y la spec 001 si D2 cambia su criterio
 - [x] T2 `n8n` · Prueba acotada en 2.46.2: datos del Error Trigger, credenciales por CLI, importar y publicar (R1, R2)
 - [x] T3 `db` · Migración 0007 y tests RLS primero (REQ-B2-01, 04, 10, 11, 19)
-- [ ] T4 `api` · Variables, `service-auth`, rotación de tokens y `proxy.ts`; tests primero (REQ-B2-06, 07, 17)
+- [x] T4 `api` · Variables, `service-auth`, rotación de tokens y `proxy.ts`; tests primero (REQ-B2-06, 07, 17)
 - [ ] T5 `api` · Rutas de jobs, pasos y fallo; aviso ntfy; tests primero (REQ-B2-08 a 11, 15, 18)
 - [ ] T6 `devops` · Worker, Dockerfile, compose y CI con Trivy; tests primero (REQ-B2-02, 03, 05, 16, 18)
 - [ ] T7 `n8n` · Workflows A y C, y script de arranque (REQ-B2-12, 13, 14)

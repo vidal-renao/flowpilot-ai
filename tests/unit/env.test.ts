@@ -22,6 +22,28 @@ describe("parseServerEnv", () => {
     expect(() => parseServerEnv({ ...valid, FLOWPILOT_SERVICE_TOKEN: "corto" })).toThrow(/FLOWPILOT_SERVICE_TOKEN/);
   });
 
+  it("arranca sin las variables nuevas de B2 y con valores por defecto", () => {
+    const env = parseServerEnv(valid);
+    expect(env.FLOWPILOT_WORKER_TOKEN).toBeUndefined();
+    expect(env.JOB_LOCK_TIMEOUT_S).toBe(900);
+    expect(env.NTFY_URL).toBeUndefined();
+  });
+
+  it("trata las variables opcionales vacías como ausentes", () => {
+    const env = parseServerEnv({ ...valid, FLOWPILOT_WORKER_TOKEN: "", FLOWPILOT_SERVICE_TOKEN_PREVIOUS: "", NTFY_URL: "" });
+    expect(env.FLOWPILOT_WORKER_TOKEN).toBeUndefined();
+    expect(env.FLOWPILOT_SERVICE_TOKEN_PREVIOUS).toBeUndefined();
+    expect(env.NTFY_URL).toBeUndefined();
+  });
+
+  it("rechaza un token de worker corto", () => {
+    expect(() => parseServerEnv({ ...valid, FLOWPILOT_WORKER_TOKEN: "corto" })).toThrow(/FLOWPILOT_WORKER_TOKEN/);
+  });
+
+  it("rechaza compartir token entre n8n y worker", () => {
+    expect(() => parseServerEnv({ ...valid, FLOWPILOT_WORKER_TOKEN: valid.FLOWPILOT_SERVICE_TOKEN })).toThrow(/FLOWPILOT_WORKER_TOKEN/);
+  });
+
   it("nunca incluye valores secretos en el mensaje de error", () => {
     const secret = "sk-secreto-que-no-debe-salir";
     try {
