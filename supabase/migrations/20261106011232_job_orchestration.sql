@@ -5,7 +5,7 @@
 -- Proyecto: upuhppsbolpdpaighzfq (Zúrich) — COMPARTIDO. Solo schema `flowpilot`.
 -- ADR-0008: 4 intentos (reintentos a 1, 5 y 30 min), reintenta la cola, del fallo
 -- solo se guarda un código de una lista fija. Todas las funciones son para `service_role`.
--- Estado: SIN APLICAR. Requiere el OK de Vidal (T8).
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-11-06 01:12 UTC (OK de Vidal).
 -- ============================================================
 
 -- ---------- Pasos por intento (idempotencia) ----------
