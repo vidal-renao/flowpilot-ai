@@ -28,7 +28,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Desglosar B3 (extracción con IA) en `specs/003-.../`: requiere decidir con Vidal el proveedor y el consentimiento antes de llamar a OpenAI.
+1. Vidal aprueba la spec 003 (B3 con proveedor simulado, sin claves de pago) y responde D1–D6.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 
