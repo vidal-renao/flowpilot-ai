@@ -26,10 +26,11 @@ Abre http://localhost:5678 y crea la cuenta de propietario local.
 `docker compose up` también construye y arranca el worker (ADR-0008). Necesita `FLOWPILOT_WORKER_TOKEN` y `N8N_TRIGGER_TOKEN` en `docker/.env`; el primero debe coincidir con el de `.env.local`. No recibe credenciales de base de datos ni claves de IA.
 
 ## Workflows
-Los JSON de `n8n/workflows/` se montan en `/home/node/workflows` (solo lectura). Importar:
+Los JSON de `n8n/workflows/` se montan en `/home/node/workflows` (solo lectura). Con el compose arrancado:
 ```powershell
-docker compose -f docker/compose.dev.yml exec n8n n8n import:workflow --separate --input=/home/node/workflows
+npm run n8n:bootstrap
 ```
+Crea las credenciales desde `docker/.env`, importa y publica los workflows, y reinicia n8n. Vuelve a ejecutarlo tras cambiar un workflow o rotar un token. Si n8n se reinicia con otra `N8N_ENCRYPTION_KEY`, también.
 
 ## App Next.js
 ```powershell
