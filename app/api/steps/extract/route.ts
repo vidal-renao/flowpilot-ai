@@ -1,26 +1,22 @@
 // © 2026 VIDAL ECOSYSTEM
-// Esqueleto de B2 (ADR-0008 §7): registra el paso y no escribe datos. B3 añade la extracción.
+// Paso extract (spec 003): la lógica vive en `lib/server/extraction.ts`. Un 500 hace que n8n avise de `extract_failed`.
 import { NextResponse, type NextRequest } from "next/server";
+import { runExtraction } from "@/lib/server/extraction";
 import { stepBody } from "@/lib/server/orchestration";
 import { internal, readServiceRequest, stale } from "@/lib/server/service-route";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const input = await readServiceRequest(request, "n8n", stepBody);
   if (!input.ok) return input.response;
-  const { executionId, attempt } = input.data;
 
-  const { data, error } = await createAdminClient().rpc("record_step", {
-    p_execution: executionId,
-    p_attempt: attempt,
-    p_step: "extract",
-    p_status: "ok",
-    p_duration: 0,
-    p_error: null,
-  });
-  if (error) {
-    console.error("[steps] extract failed", { executionId, attempt, code: error.code });
+  let status;
+  try {
+    ({ status } = await runExtraction(input.data));
+  } catch {
+    console.error("[extract] fallo técnico", { executionId: input.data.executionId, attempt: input.data.attempt });
     return internal();
   }
-  return data === "stale" ? stale() : NextResponse.json({ recorded: true });
+  if (status === "stale") return stale();
+  if (status === "error") return internal();
+  return NextResponse.json({ recorded: true, status });
 }
