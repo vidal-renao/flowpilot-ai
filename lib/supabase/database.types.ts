@@ -149,6 +149,22 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      execution_steps: {
+        Row: {
+          id: number;
+          execution_id: string;
+          workspace_id: string;
+          attempt: number;
+          step: string;
+          status: "ok" | "error";
+          duration_ms: number | null;
+          error_code: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       jobs: {
         Row: {
           id: number;

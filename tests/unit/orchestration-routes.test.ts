@@ -13,7 +13,9 @@ const env = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => env }));
+const runExtraction = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
+vi.mock("@/lib/server/extraction", () => ({ runExtraction }));
 
 import { POST as claim } from "@/app/api/jobs/claim/route";
 import { POST as release } from "@/app/api/jobs/[id]/release/route";
@@ -40,6 +42,7 @@ const fetchMock = vi.fn();
 
 beforeEach(() => {
   rpc.mockReset();
+  runExtraction.mockReset();
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(new Response("ok"));
   vi.stubGlobal("fetch", fetchMock);
@@ -126,19 +129,22 @@ describe("cola", () => {
 });
 
 describe("pasos", () => {
-  it("extract registra el paso y solo llama a record_step", async () => {
-    ok("recorded");
+  it("extract delega en la extracción con ejecución e intento", async () => {
+    runExtraction.mockResolvedValueOnce({ status: "recorded" });
     const res = await extract(post("/api/steps/extract", { executionId: EXECUTION, attempt: 1 }, N8N));
     expect(res.status).toBe(200);
-    expect(rpc).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith("record_step", expect.objectContaining({ p_execution: EXECUTION, p_attempt: 1, p_step: "extract", p_status: "ok", p_error: null }));
+    expect(runExtraction).toHaveBeenCalledWith({ executionId: EXECUTION, attempt: 1 });
   });
 
-  it("un paso repetido responde igual; un intento antiguo, 409", async () => {
-    ok("duplicate");
-    expect((await extract(post("/api/steps/extract", { executionId: EXECUTION, attempt: 1 }, N8N))).status).toBe(200);
-    ok("stale");
-    expect((await extract(post("/api/steps/extract", { executionId: EXECUTION, attempt: 1 }, N8N))).status).toBe(409);
+  it.each([
+    ["recorded", 200],
+    ["duplicate", 200],
+    ["blocked", 200],
+    ["stale", 409],
+    ["error", 500],
+  ] as const)("extract con %s responde %i", async (status, code) => {
+    runExtraction.mockResolvedValueOnce({ status });
+    expect((await extract(post("/api/steps/extract", { executionId: EXECUTION, attempt: 1 }, N8N))).status).toBe(code);
   });
 
   it("validate termina en revisión e indica el siguiente paso", async () => {
@@ -157,7 +163,7 @@ describe("pasos", () => {
 
   it("si falla la base, 500 genérico", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: "XX000", message: "detalle interno" } });
-    const res = await extract(post("/api/steps/extract", { executionId: EXECUTION, attempt: 1 }, N8N));
+    const res = await validate(post("/api/steps/validate", { executionId: EXECUTION, attempt: 1 }, N8N));
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "internal" });
   });
