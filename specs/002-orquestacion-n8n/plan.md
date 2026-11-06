@@ -35,8 +35,8 @@ sequenceDiagram
 | `claim_jobs(p_worker, p_limit, p_lock_seconds)` | Recoge bloqueos caducados y reclama con `for update skip locked` |
 | `release_job(p_job, p_attempt)` | Devuelve el intento y programa 60 s |
 | `record_step(p_execution, p_attempt, p_step, p_status, p_duration, p_error)` | Registro idempotente; rechaza intentos antiguos |
-| `finish_for_review(p_execution, p_attempt)` | `done`, `completado`, `revision` |
-| `fail_attempt(p_execution, p_attempt, p_error)` | Espera 1/5/30 min o `failed` |
+| `finish_for_review(p_execution, p_attempt, p_duration)` | Registra `validate` y deja `done`, `completado`, `revision` |
+| `fail_attempt(p_execution, p_attempt, p_step, p_error)` | Espera 1/5/30 min o `failed`. Códigos: `extract_failed`, `validate_failed`, `report_failed`, `lock_timeout` |
 
 - `audit_log` recibe `execution` como tipo de objetivo y una fila en `execution.failed`. El check de `target_type` se amplía como en 0006.
 - La política de reintentos vive en un solo sitio: `fail_attempt`.
