@@ -10,7 +10,7 @@ Desbloqueadas: T11 en verde y `spec.md`, `plan.md` y D1–D6 aprobados por Vidal
 - [x] T4 `api` · Variables, `service-auth`, rotación de tokens y `proxy.ts`; tests primero (REQ-B2-06, 07, 17)
 - [x] T5 `api` · Rutas de jobs, pasos y fallo; aviso ntfy; tests primero (REQ-B2-08 a 11, 15, 18)
 - [x] T6 `devops` · Worker, Dockerfile, compose y CI con Trivy; tests primero (REQ-B2-02, 03, 05, 16, 18)
-- [ ] T7 `n8n` · Workflows A y C, y script de arranque (REQ-B2-12, 13, 14)
+- [x] T7 `n8n` · Workflows A y C, y script de arranque (REQ-B2-12, 13, 14)
 - [ ] T8 `db` · Aplicar 0007 en Zúrich con OK de Vidal; revisar Advisors
 - [ ] T9 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`: REQ-B2-01 a 19
 - [ ] T10 `security` · Revisión de tokens y logs; runbook de rotación; journal y `MEMORY.md`
