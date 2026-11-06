@@ -4,7 +4,8 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Estado actual (2026-11-06)
 - **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
-- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, sin implementar. ADR-0008 pendiente (T1).
+- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 hecha (ADR-0008); T2–T10 pendientes.
+- **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
 ## Decisiones cerradas
@@ -18,6 +19,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 6 | Retención: 90 días documentos y leads; 12 meses auditoría y ejecuciones | ADR-0005 |
 | 7 | k3s solo plano de automatización; app en Vercel | ADR-0006 |
 | 8 | Dev con docker compose (`n8nio/n8n`) + Postgres local para n8n | ADR-0006 |
+| 9 | Orquestación: worker por API, 4 intentos, reintenta la cola, tres tokens | ADR-0008 |
 
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
@@ -26,8 +28,8 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Vidal comprueba `SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY` y `FLOWPILOT_SERVICE_TOKEN` en `.env.local` y prueba B1: subida manual y `scripts/send-webhook.mjs` (T11).
-2. Con T11 en verde, implementar B2 según `specs/002-orquestacion-n8n/tasks.md`. Antes, no.
+1. T2 de la spec 002: prueba acotada de n8n 2.46.2 (R1, R2).
+2. Vidal decide qué hacer con los 2 documentos de prueba de T11.
 3. Crear la publishable key propia `flowpilot`.
 
 ## Modelo de acceso (0002)
@@ -53,6 +55,7 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - Supabase Auth email + contraseña con `@supabase/ssr` 0.12.7; `proxy.ts` (Next 16) refresca la sesión y protege `/panel`.
 - `lib/auth.ts` es la capa de acceso (`getClaims()`); cada Server Action vuelve a llamar a `requireUser()`.
 - Rutas: `/login`, `/panel`, `/auth/confirm` (PKCE), `/api/health`.
+- `SUPABASE_SERVICE_ROLE_KEY` en dev: clave secreta propia `flowpilot_dev` (`sb_secret_`).
 - Clave pública usada: legacy `anon` del proyecto. Pendiente: crear una publishable key propia `flowpilot` en el Dashboard y sustituirla.
 - `auth.users` es compartido con las otras apps del proyecto: cualquier cuenta existente puede entrar (solo ve sus espacios de FlowPilot).
 - UI en español de momento; next-intl DE/EN/ES pendiente.

@@ -36,11 +36,12 @@ Un PDF de factura entra por webhook o subida, la IA extrae los campos, las regla
 - [ ] Ningún log ni `ai_calls` contiene texto del documento.
 - [ ] `docker compose up` levanta n8n y Postgres en local sin configuración manual.
 - [ ] La CI pasa (lint, tipos, tests) en cada pull request.
-- [ ] Tres fallos seguidos → estado `fallido`, aviso y botón «Reintentar».
+- [ ] Agotados 3 reintentos (1, 5 y 30 min; 4 intentos en total, ADR-0008) → estado `fallido`, aviso y botón «Reintentar».
 
 ## Decidido
 - n8n en desarrollo: `docker compose` con `n8nio/n8n` (ADR-0006).
 - Base interna de n8n en dev: Postgres local en el compose (ADR-0006).
+- Orquestación, reintentos y tokens de servicio: ADR-0008.
 
 Siguiente artefacto: `plan.md` y `tasks.md` (agente `architect`).
 
