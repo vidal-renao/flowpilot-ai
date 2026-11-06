@@ -194,6 +194,25 @@ export type Database = {
       };
       finish_for_review: { Args: { p_execution: string; p_attempt: number; p_duration: number }; Returns: string };
       fail_attempt: { Args: { p_execution: string; p_attempt: number; p_step: string; p_error: string }; Returns: string };
+      save_extraction: {
+        Args: { p_execution: string; p_attempt: number; p_kind: DocumentKind; p_extracted: Json; p_confidence: number };
+        Returns: string;
+      };
+      record_ai_call: {
+        Args: {
+          p_execution: string;
+          p_attempt: number;
+          p_provider: "simulated" | "openai" | "anthropic";
+          p_model: string;
+          p_input_tokens: number;
+          p_output_tokens: number;
+          p_cost_usd: number;
+          p_duration: number;
+          p_status: "ok" | "invalid_output" | "provider_error" | "blocked_no_consent";
+          p_error: string | null;
+        };
+        Returns: boolean;
+      };
       ingest_document: {
         Args: {
           p_document: string;
