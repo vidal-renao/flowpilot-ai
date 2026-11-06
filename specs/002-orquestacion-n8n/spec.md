@@ -3,7 +3,7 @@
 - **Estado:** Aprobada por Vidal el 2026-11-06, con las recomendaciones D1–D6. Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-11-06.
 - **Viene de:** Spec 001, bloque B2. ADR-0001, ADR-0006, constitución §2.3, §4.4 y §5.4.
-- **Puerta de entrada:** no se implementa nada hasta que T11 de la spec 001 esté en verde.
+- **Puerta de entrada:** T11 de la spec 001 en verde (2026-11-06). Decisiones en ADR-0008.
 
 ## Objetivo
 Un documento en cola llega solo a n8n, recorre el workflow A y termina en `revision` o, tras agotar reintentos, en `fallido`. Todo queda trazado en `executions` y `execution_steps`. Si n8n está caído, nada se pierde ni se consume un intento.
