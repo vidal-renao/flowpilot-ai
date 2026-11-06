@@ -18,8 +18,11 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 ## B2
 Spec, plan y tareas en `specs/002-orquestacion-n8n/`. Aprobados por Vidal (2026-11-06); T11 en verde el 2026-11-06 (`docs/qa/2026-11-06-t11-b1.md`).
 
-## B3–B6
-Se desglosan al cerrar B2.
+## B3
+Spec, plan y tareas en `specs/003-extraccion-ia/`. Aprobados por Vidal (2026-11-06); sin claves de pago (ADR-0009).
+
+## B4–B6
+Se desglosan al cerrar B3.
 
 ---
 © 2026 VIDAL ECOSYSTEM.
