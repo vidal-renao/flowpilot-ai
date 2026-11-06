@@ -58,4 +58,23 @@ jobs:
         env:
           N8N_DB_PASSWORD: ci-only
           N8N_ENCRYPTION_KEY: ci-only
+          FLOWPILOT_WORKER_TOKEN: ci-only
+          N8N_TRIGGER_TOKEN: ci-only
         run: docker compose -f docker/compose.dev.yml config --quiet
+
+  worker-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construir la imagen del worker
+        run: docker build -f docker/worker.Dockerfile -t flowpilot-worker:ci .
+      - name: Comprobar que no corre como root
+        run: test "$(docker run --rm --entrypoint id flowpilot-worker:ci -u)" != "0"
+      - name: Comprobar que arranca y valida su entorno
+        run: |
+          docker run --rm flowpilot-worker:ci > worker.log 2>&1 && exit 1
+          grep -q "Variables de entorno" worker.log
+      - name: Escanear con Trivy
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3 \
+            image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 flowpilot-worker:ci

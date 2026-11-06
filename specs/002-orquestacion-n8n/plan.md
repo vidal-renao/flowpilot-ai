@@ -58,7 +58,7 @@ sequenceDiagram
 
 ## Worker
 - `worker/index.ts`: bucle de sondeo sin dependencias de Next.js. Solo `fetch` y variables propias validadas con Zod.
-- `docker/worker.Dockerfile`: multietapa, usuario `node`.
+- `docker/worker.Dockerfile`: multietapa, usuario `node`, con dependencias propias en `worker/package.json`. Se ejecuta con Node 22 sin paso de compilación.
 - `docker/compose.dev.yml`: servicio `worker`, con `API_BASE_URL=http://host.docker.internal:3100` y `N8N_TRIGGER_URL=http://n8n:5678/webhook/...`.
 - n8n no gestiona el worker ni comparte sus tokens.
 

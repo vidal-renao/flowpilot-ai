@@ -22,6 +22,9 @@ Abre http://localhost:5678 y crea la cuenta de propietario local.
 | Borrar todo (base incluida) | `docker compose -f docker/compose.dev.yml down -v` |
 | Túnel público para webhooks | `docker compose -f docker/compose.dev.yml --profile tunnel up -d` y la URL sale en `logs tunnel` |
 
+## Worker
+`docker compose up` también construye y arranca el worker (ADR-0008). Necesita `FLOWPILOT_WORKER_TOKEN` y `N8N_TRIGGER_TOKEN` en `docker/.env`; el primero debe coincidir con el de `.env.local`. No recibe credenciales de base de datos ni claves de IA.
+
 ## Workflows
 Los JSON de `n8n/workflows/` se montan en `/home/node/workflows` (solo lectura). Importar:
 ```powershell

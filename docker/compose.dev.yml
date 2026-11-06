@@ -47,6 +47,28 @@ services:
       - n8n_data:/home/node/.n8n
       - ../n8n/workflows:/home/node/workflows:ro
 
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/worker.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - n8n
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-http://host.docker.internal:3100}
+      FLOWPILOT_WORKER_TOKEN: ${FLOWPILOT_WORKER_TOKEN:?Falta FLOWPILOT_WORKER_TOKEN en docker/.env}
+      N8N_TRIGGER_URL: ${N8N_TRIGGER_URL:-http://n8n:5678/webhook/flowpilot-documents}
+      N8N_TRIGGER_TOKEN: ${N8N_TRIGGER_TOKEN:?Falta N8N_TRIGGER_TOKEN en docker/.env}
+      WORKER_POLL_INTERVAL_S: ${WORKER_POLL_INTERVAL_S:-10}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.25
+
   tunnel:
     image: cloudflare/cloudflared:2026.10.5
     profiles: ["tunnel"]
