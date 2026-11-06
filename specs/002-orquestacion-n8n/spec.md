@@ -77,9 +77,10 @@ Un documento en cola llega solo a n8n, recorre el workflow A y termina en `revis
 **REQ-B2-12.** THE workflow A SHALL ejecutar webhook → `extract` → `validate` → switch por `next`, sin reintentos propios en los nodos HTTP.
 - CA: un documento de prueba llega a `revision` con dos pasos `ok` en `execution_steps`.
 
-**REQ-B2-13.** WHEN falla un nodo del workflow A, THE n8n SHALL avisar a `/api/executions/{id}/failed` con el código correspondiente.
+**REQ-B2-13.** WHEN falla un nodo HTTP del workflow A, THE salida de error del nodo SHALL avisar a `/api/executions/{id}/failed` con el código de ese paso. WHEN falla el motor, THE workflow C SHALL enviar a `POST /api/engine-errors` solo el id de ejecución de n8n, el id del workflow y el nombre del nodo.
 - CA: con la API devolviendo 500 en `extract`, la ejecución se reintenta según D2.
-- Riesgo R1: depende de cómo reciba n8n el id de ejecución. Si n8n muere, actúa REQ-B2-04.
+- CA: `/api/engine-errors` rechaza cualquier campo extra, deja log y aviso según D6, y no cambia ninguna ejecución.
+- Si n8n muere o falla el aviso, actúa REQ-B2-04.
 
 **REQ-B2-14.** THE workflows SHALL guardarse como JSON en `n8n/workflows/` sin tokens, y un script SHALL importarlos, crear la credencial y publicarlos.
 - CA: un test falla si un JSON contiene un valor con forma de token o una credencial en claro.
@@ -126,8 +127,8 @@ Aprobada la columna «Decisión» el 2026-11-06. Las alternativas quedan descart
 ## Riesgos
 | # | Riesgo | Estado | Respuesta |
 |---|---|---|---|
-| R1 | La documentación consultada no aclara si el Error Trigger recibe los datos de entrada; sin el id de FlowPilot, C no podría avisar a la API | Unknown | La T2 lo prueba. Plan B: salida de error de cada nodo en A; C solo registra el fallo del motor |
-| R2 | Importar y publicar sin editor en n8n 2.46.2 | Unknown | La T2 lo prueba. n8n 2.0 sustituye `update:workflow` por `publish:workflow --id` |
+| R1 | El Error Trigger no recibe los datos de entrada | Verified (T2) | Plan B aplicado en REQ-B2-13 |
+| R2 | Importar y publicar sin editor en n8n 2.46.2 | Verified en npm (T2); pendiente en Docker (T9) | Secuencia en `docs/qa/2026-11-06-t2-n8n.md` |
 | R3 | Un intervalo de sondeo corto genera muchas invocaciones cuando la API esté en Vercel | Pending | Sondeo de 10 s en dev; fijar el valor de producción antes de desplegar (decidir con D1) |
 
 ---

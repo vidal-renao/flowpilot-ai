@@ -49,10 +49,11 @@ sequenceDiagram
 | `POST /api/steps/extract` | n8n | `FLOWPILOT_SERVICE_TOKEN` |
 | `POST /api/steps/validate` | n8n | `FLOWPILOT_SERVICE_TOKEN` |
 | `POST /api/executions/[id]/failed` | n8n | `FLOWPILOT_SERVICE_TOKEN` |
+| `POST /api/engine-errors` | n8n, workflow C | `FLOWPILOT_SERVICE_TOKEN` |
 
 - `lib/server/service-auth.ts`: Bearer en tiempo constante, con token actual y anterior.
 - `lib/server/orchestration.ts`: llamadas a las funciones y lista de códigos de error.
-- `proxy.ts`: excluir `api/jobs`, `api/steps` y `api/executions` del matcher. No usan sesión de usuario.
+- `proxy.ts`: excluir `api/jobs`, `api/steps`, `api/executions` y `api/engine-errors` del matcher. No usan sesión de usuario.
 - La ruta `/api/webhooks` no se toca en B2.
 
 ## Worker
@@ -64,8 +65,9 @@ sequenceDiagram
 ## Workflows
 - `n8n/workflows/documents-a.json` y `errors-c.json`, con ids fijos para poder publicarlos por CLI.
 - Webhook con Header Auth que responde al recibir; timeout de 300 s en los nodos HTTP; sin reintentos en los nodos.
+- Cada nodo HTTP de A usa `onError: continueErrorOutput` hacia «Reportar fallo» (T2). C envía solo ids, nunca `execution.error`.
 - Credenciales gestionadas por n8n: `N8N_BLOCK_ENV_ACCESS_IN_NODE` sigue con su valor por defecto en n8n 2.
-- `scripts/n8n-bootstrap.mjs`: credenciales desde `docker/.env`, `import:workflow --separate` y `publish:workflow --id=<id>`.
+- `scripts/n8n-bootstrap.mjs`: credenciales desde `docker/.env` en un archivo temporal, `import:workflow --separate` y `publish:workflow --id=<id>` para todos, porque importar despublica.
 
 ## Variables nuevas
 | Variable | Dónde | Notas |
