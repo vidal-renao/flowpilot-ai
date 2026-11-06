@@ -4,7 +4,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Estado actual (2026-11-06)
 - **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
-- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 a T9 hechas (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`, migración 0007 **aplicada**); T10 pendiente.
+- **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 a T10 hechas: **B2 cerrado** (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`, migración 0007 **aplicada**); Pendientes de seguridad S1–S4 en `docs/qa/2026-11-06-t10-seguridad.md`.
 - **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
@@ -28,7 +28,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T10 de la spec 002: revisión de tokens y logs, runbook de rotación. Incluir la comprobación de tokens en `n8n:bootstrap`.
+1. Desglosar B3 (extracción con IA) en `specs/003-.../`: requiere decidir con Vidal el proveedor y el consentimiento antes de llamar a OpenAI.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 

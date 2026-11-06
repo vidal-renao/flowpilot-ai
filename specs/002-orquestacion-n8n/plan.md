@@ -67,7 +67,7 @@ sequenceDiagram
 - Webhook con Header Auth que responde al recibir; timeout de 300 s en los nodos HTTP; sin reintentos en los nodos.
 - Cada nodo HTTP de A usa `onError: continueErrorOutput` hacia «Reportar fallo» (T2). C envía solo ids, nunca `execution.error`.
 - Credenciales gestionadas por n8n: `N8N_BLOCK_ENV_ACCESS_IN_NODE` sigue con su valor por defecto en n8n 2.
-- `scripts/n8n-bootstrap.ts`: credenciales desde `docker/.env` en un archivo temporal, `import:workflow --separate` y `publish:workflow --id=<id>` para todos, porque importar despublica.
+- `scripts/n8n-bootstrap.mts`: credenciales desde `docker/.env` en un archivo temporal, `import:workflow --separate` y `publish:workflow --id=<id>` para todos, porque importar despublica.
 
 ## Variables nuevas
 | Variable | Dónde | Notas |
