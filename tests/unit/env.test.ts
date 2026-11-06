@@ -8,12 +8,13 @@ const valid = {
   SUPABASE_SERVICE_ROLE_KEY: "service_role_test",
   FLOWPILOT_SERVICE_TOKEN: "x".repeat(32),
   FLOWPILOT_SECRETS_KEY: Buffer.alloc(32, 7).toString("base64"),
+  AI_PROVIDER: "simulated",
 };
 
 describe("parseServerEnv", () => {
   it("acepta un entorno mínimo y aplica valores por defecto", () => {
     const env = parseServerEnv(valid);
-    expect(env.AI_DEFAULT_PROVIDER).toBe("openai");
+    expect(env.AI_PROVIDER).toBe("simulated");
     expect(env.WEBHOOK_MAX_FILE_MB).toBe(10);
     expect(env.WEBHOOK_TIMESTAMP_WINDOW_S).toBe(300);
   });
@@ -42,6 +43,20 @@ describe("parseServerEnv", () => {
 
   it("rechaza compartir token entre n8n y worker", () => {
     expect(() => parseServerEnv({ ...valid, FLOWPILOT_WORKER_TOKEN: valid.FLOWPILOT_SERVICE_TOKEN })).toThrow(/FLOWPILOT_WORKER_TOKEN/);
+  });
+
+  it("exige AI_PROVIDER: nunca se elige proveedor de IA en silencio", () => {
+    expect(() => parseServerEnv({ ...valid, AI_PROVIDER: undefined })).toThrow(/AI_PROVIDER/);
+  });
+
+  it.each(["openai", "anthropic"])("rechaza %s mientras no esté implementado (ADR-0009)", (provider) => {
+    expect(() => parseServerEnv({ ...valid, AI_PROVIDER: provider, OPENAI_API_KEY: "sk-x", ANTHROPIC_API_KEY: "sk-y" })).toThrow(/AI_PROVIDER/);
+  });
+
+  it("umbral de confianza: 0,8 por defecto y entre 0 y 1", () => {
+    expect(parseServerEnv(valid).AI_MIN_CONFIDENCE).toBe(0.8);
+    expect(parseServerEnv({ ...valid, AI_MIN_CONFIDENCE: "0.7" }).AI_MIN_CONFIDENCE).toBe(0.7);
+    expect(() => parseServerEnv({ ...valid, AI_MIN_CONFIDENCE: "1.5" })).toThrow(/AI_MIN_CONFIDENCE/);
   });
 
   it("nunca incluye valores secretos en el mensaje de error", () => {
