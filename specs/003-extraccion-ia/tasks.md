@@ -2,9 +2,9 @@
 
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 
-**Bloqueadas** hasta que Vidal apruebe `spec.md` y `plan.md` y responda D1–D6.
+Desbloqueadas: `spec.md`, `plan.md` y D1–D6 aprobados por Vidal (2026-11-06).
 
-- [ ] T1 `architect` · ADR-0009 con D1–D6; nota en ADR-0003 sobre el proveedor por espacio
+- [x] T1 `architect` · ADR-0009 con D1–D6; nota en ADR-0003 sobre el proveedor por espacio
 - [ ] T2 `db` · Migración 0008 y tests RLS primero (REQ-B3-11)
 - [ ] T3 `ai` · Interfaz, esquema Zod y proveedor simulado; tests primero (REQ-B3-01, 02, 07)
 - [ ] T4 `api` · Variables y selección de proveedor (REQ-B3-03)

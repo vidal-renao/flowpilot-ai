@@ -22,5 +22,8 @@ El cliente de Upwork trabaja con OpenAI. Ya existe código reutilizable con Clau
 - (−) Uso de pago por llamada en ambas APIs: **cargar crédito requiere OK de Vidal**.
 - (−) Ambos procesan fuera de Suiza → consentimiento por espacio obligatorio (constitución §5.2).
 
+## Nota (2026-11-06)
+ADR-0009 aplaza los proveedores reales y la columna `workspaces.ai_provider`. Esta decisión sigue vigente para producción.
+
 ---
 © 2026 VIDAL ECOSYSTEM.

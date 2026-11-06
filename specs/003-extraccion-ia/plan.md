@@ -1,6 +1,6 @@
 # Plan · Spec 003 · B3 · Extracción con IA
 
-Estado: **Proposed**. Agente: `architect`. Fecha: 2026-11-06. Asume las recomendaciones D1–D6 de `spec.md`.
+Estado: **Aprobado por Vidal el 2026-11-06**, con D1–D6 (ADR-0009). Sin implementar. Agente: `architect`.
 
 ## Flujo de `extract`
 1. Autenticar y validar como hoy (T4, T5).

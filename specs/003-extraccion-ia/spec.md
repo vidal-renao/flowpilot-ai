@@ -1,6 +1,6 @@
 # Spec 003 · B3 · Extracción con IA (proveedor simulado)
 
-- **Estado:** Proposed. Pendiente de la aprobación de Vidal y de sus respuestas a D1–D6.
+- **Estado:** Aprobada por Vidal el 2026-11-06, con las recomendaciones D1–D6 (ADR-0009). Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-11-06.
 - **Viene de:** Spec 001, bloque B3. ADR-0003, ADR-0008, constitución §2, §4 y §5.
 - **Restricción de Vidal (2026-11-06):** sin claves de pago. B3 se construye y prueba con un proveedor simulado; OpenAI y Claude reales quedan para cuando él lo decida.
@@ -73,8 +73,10 @@ Cada campo lleva `value` (o null) y `confidence` entre 0 y 1.
 **REQ-B3-11.** THE migración 0008 SHALL crear `ai_calls` con RLS forzada (lee el propietario del espacio) y `save_extraction` solo para `service_role`, tocando solo `flowpilot`.
 - CA: tests RLS de permitir y denegar.
 
-## Decisiones para Vidal
-| # | Pregunta | Recomendación | Alternativa |
+## Decisiones de Vidal
+Aprobada la columna «Decisión» el 2026-11-06. Las alternativas quedan descartadas.
+
+| # | Pregunta | Decisión | Alternativa descartada |
 |---|---|---|---|
 | D1 | ¿Escribimos ya los proveedores reales? | **No.** Solo `simulated`; los reales en una tarea aparte cuando des el OK al gasto | Escribirlos sin probar: código que nadie ha ejecutado |
 | D2 | ¿Qué se enviará a la IA real? | **El PDF completo**, solo ese documento. Las facturas escaneadas no tienen texto | Extraer el texto en el servidor: más barato, pero falla con escaneos |
