@@ -5,7 +5,7 @@
 -- Proyecto: upuhppsbolpdpaighzfq (Zúrich) — COMPARTIDO. Solo schema `flowpilot`.
 -- ADR-0009: borrador de extracción y registro de llamadas a la IA sin texto del documento.
 -- Funciones solo para `service_role`.
--- Estado: SIN APLICAR. Requiere el OK de Vidal (T7).
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-11-06 20:08 UTC (OK de Vidal).
 -- ============================================================
 
 -- ---------- Llamadas a la IA (constitución §5.4: sin contenido) ----------

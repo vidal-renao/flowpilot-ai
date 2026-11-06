@@ -9,8 +9,8 @@ Desbloqueadas: `spec.md`, `plan.md` y D1–D6 aprobados por Vidal (2026-11-06).
 - [x] T3 `ai` · Interfaz, esquema Zod y proveedor simulado; tests primero (REQ-B3-01, 02, 07)
 - [x] T4 `api` · Variables y selección de proveedor (REQ-B3-03)
 - [x] T5 `api` · `extract` con Storage, consentimiento, validación y `ai_calls`; tests primero (REQ-B3-04 a 06, 08 a 10)
-- [ ] T6 `qa` · PDFs ficticios y tests de contrato
-- [ ] T7 `db` · Aplicar 0008 en Zúrich con OK de Vidal
+- [x] T6 `qa` · PDFs ficticios y tests de contrato
+- [x] T7 `db` · Aplicar 0008 en Zúrich con OK de Vidal
 - [ ] T8 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`
 - [ ] T9 `security` · Revisión de datos enviados y logs; journal y `MEMORY.md`
 
