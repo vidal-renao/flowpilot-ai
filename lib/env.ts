@@ -35,7 +35,9 @@ const optionalToken = z.preprocess(emptyAsMissing, z.string().min(32).optional()
 
 export const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  AI_DEFAULT_PROVIDER: z.enum(["openai", "anthropic"]).default("openai"),
+  // Obligatoria: nunca se elige proveedor de IA en silencio. Solo `simulated` existe (ADR-0009).
+  AI_PROVIDER: z.enum(["simulated", "openai", "anthropic"]),
+  AI_MIN_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.8),
   OPENAI_API_KEY: z.string().min(1).optional(),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
   FLOWPILOT_SERVICE_TOKEN: z.string().min(32),
@@ -50,6 +52,9 @@ export const serverEnvSchema = publicEnvSchema.extend({
   WEBHOOK_MAX_FILE_MB: z.coerce.number().int().positive().max(50).default(10),
   WEBHOOK_TIMESTAMP_WINDOW_S: z.coerce.number().int().positive().max(3600).default(300),
 }).superRefine((env, ctx) => {
+  if (env.AI_PROVIDER !== "simulated") {
+    ctx.addIssue({ code: "custom", path: ["AI_PROVIDER"], message: "Proveedor no implementado todavía (ADR-0009)" });
+  }
   if (env.FLOWPILOT_WORKER_TOKEN === env.FLOWPILOT_SERVICE_TOKEN) {
     ctx.addIssue({ code: "custom", path: ["FLOWPILOT_WORKER_TOKEN"], message: "Debe ser distinto de FLOWPILOT_SERVICE_TOKEN" });
   }

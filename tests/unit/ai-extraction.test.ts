@@ -115,3 +115,15 @@ describe("REQ-B3-01", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("providerFor", () => {
+  it("devuelve el simulado", async () => {
+    const { providerFor } = await import("@/lib/ai");
+    expect(providerFor("simulated")).toBe(simulatedProvider);
+  });
+
+  it.each(["openai", "anthropic"] as const)("%s aún no existe y falla sin red", async (name) => {
+    const { providerFor } = await import("@/lib/ai");
+    expect(() => providerFor(name)).toThrow(/no implementado/);
+  });
+});
