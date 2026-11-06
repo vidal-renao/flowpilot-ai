@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildCredentials, WORKFLOW_IDS } from "@/scripts/n8n-bootstrap.ts";
+import { buildCredentials, checkTokens, WORKFLOW_IDS } from "@/scripts/n8n-bootstrap.mts";
 
 type Node = {
   name: string;
@@ -90,5 +90,41 @@ describe("buildCredentials", () => {
   it("falla sin mostrar valores si falta o es corto un token", () => {
     expect(() => buildCredentials({ ...env, N8N_TRIGGER_TOKEN: "corto-secreto" })).toThrow(/N8N_TRIGGER_TOKEN/);
     expect(() => buildCredentials({ ...env, N8N_TRIGGER_TOKEN: "corto-secreto" })).not.toThrow(/corto-secreto/);
+  });
+});
+
+describe("checkTokens", () => {
+  const svc = "s".repeat(64);
+  const worker = "w".repeat(43);
+  const trigger = "t".repeat(43);
+  const docker = { FLOWPILOT_SERVICE_TOKEN: svc, FLOWPILOT_WORKER_TOKEN: worker, N8N_TRIGGER_TOKEN: trigger };
+  const local = { FLOWPILOT_SERVICE_TOKEN: svc, FLOWPILOT_WORKER_TOKEN: worker };
+
+  it("sin problemas cuando coinciden y son distintos", () => {
+    expect(checkTokens(docker, local)).toEqual([]);
+  });
+
+  it("detecta el token de servicio distinto entre archivos (incidente de T9)", () => {
+    expect(checkTokens({ ...docker, FLOWPILOT_SERVICE_TOKEN: "x".repeat(43) }, local)).toEqual([
+      "FLOWPILOT_SERVICE_TOKEN no coincide entre docker/.env y .env.local",
+    ]);
+  });
+
+  it("detecta el token del worker distinto o ausente en .env.local", () => {
+    expect(checkTokens(docker, { FLOWPILOT_SERVICE_TOKEN: svc })).toEqual([
+      "FLOWPILOT_WORKER_TOKEN no coincide entre docker/.env y .env.local",
+    ]);
+  });
+
+  it("detecta tokens repetidos entre consumidores", () => {
+    expect(checkTokens({ ...docker, N8N_TRIGGER_TOKEN: worker }, local)).toEqual([
+      "FLOWPILOT_WORKER_TOKEN y N8N_TRIGGER_TOKEN deben ser distintos",
+    ]);
+  });
+
+  it("nunca incluye valores en los mensajes", () => {
+    const problems = checkTokens({ ...docker, FLOWPILOT_SERVICE_TOKEN: "secreto-distinto".repeat(3) }, local).join(" ");
+    expect(problems).not.toContain("secreto-distinto");
+    expect(problems).not.toContain(svc);
   });
 });

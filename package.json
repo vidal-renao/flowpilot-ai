@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --exclude \"tests/rls/**\"",
     "test:rls": "vitest run tests/rls --fileParallelism=false",
-    "n8n:bootstrap": "node scripts/n8n-bootstrap.ts"
+    "n8n:bootstrap": "node --disable-warning=ExperimentalWarning scripts/n8n-bootstrap.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
