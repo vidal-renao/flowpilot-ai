@@ -31,7 +31,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Desglosar B4 (validación suiza: IVA, IBAN, duplicados, cambio de IBAN) en `specs/004-.../`. Proveedores de IA reales solo con OK de gasto de Vidal.
+1. Vidal aprueba la spec 004 (B4, validación suiza) y responde D1–D6.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 
