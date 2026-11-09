@@ -34,7 +34,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T3 de la spec 005: recálculo de reglas con datos revisados y mensajes claros. Migración 0010 en el repo, **sin aplicar** (T8).
+1. T4 de la spec 005: bandeja y detalle de revisión. Migración 0010 en el repo, **sin aplicar** (T8).
 2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
