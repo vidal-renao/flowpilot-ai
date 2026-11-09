@@ -1,6 +1,6 @@
 # Plan · Spec 004 · B4 · Validación suiza
 
-Estado: **Proposed**. Agente: `architect`. Fecha: 2026-11-09. Asume las recomendaciones D1–D6 de `spec.md`.
+Estado: **Aprobado por Vidal el 2026-11-09**, con D1–D6 (ADR-0010). Sin implementar. Agente: `architect`.
 
 ## Flujo de `validate`
 1. Autenticar y validar como hoy.

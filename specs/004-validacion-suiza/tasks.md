@@ -2,9 +2,9 @@
 
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 
-**Bloqueadas** hasta que Vidal apruebe `spec.md` y `plan.md` y responda D1–D6.
+Desbloqueadas: `spec.md`, `plan.md` y D1–D6 aprobados por Vidal (2026-11-09).
 
-- [ ] T1 `architect` · ADR-0010 con D1–D6; verificar el algoritmo UID (R1) en fuente oficial
+- [x] T1 `architect` · ADR-0010 con D1–D6; verificar el algoritmo UID (R1) en fuente oficial
 - [ ] T2 `validation` · IBAN, UID e importes; tests primero (REQ-B4-01)
 - [ ] T3 `validation` · Reglas, `auto_approvable` y esquema del resultado; tests primero (REQ-B4-01, 04, 06)
 - [ ] T4 `db` · Migración 0009 y tests RLS primero (REQ-B4-02, 05)

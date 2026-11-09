@@ -22,7 +22,7 @@ Spec, plan y tareas en `specs/002-orquestacion-n8n/`. Aprobados por Vidal (2026-
 Spec, plan y tareas en `specs/003-extraccion-ia/`. Cerrado el 2026-11-09 con proveedor simulado (ADR-0009). Evidencias en `docs/qa/2026-11-09-t8-b3.md`.
 
 ## B4
-Spec, plan y tareas en `specs/004-validacion-suiza/`. Propuestos.
+Spec, plan y tareas en `specs/004-validacion-suiza/`. Aprobados por Vidal (2026-11-09, ADR-0010).
 
 ## B5–B6
 Se desglosan al cerrar B4.

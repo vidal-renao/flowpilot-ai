@@ -1,6 +1,6 @@
 # Spec 004 · B4 · Validación suiza
 
-- **Estado:** Proposed. Pendiente de la aprobación de Vidal y de sus respuestas a D1–D6.
+- **Estado:** Aprobada por Vidal el 2026-11-09, con las recomendaciones D1–D6 (ADR-0010). Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-11-09.
 - **Viene de:** Spec 001, bloque B4. ADR-0001, ADR-0004, ADR-0009; constitución §4.1 y §4.2.
 
@@ -55,8 +55,10 @@ Cada regla devuelve `ok`, `warn` o `fail`, con el campo afectado. `fail` bloquea
 
 **REQ-B4-08.** THE proveedor simulado SHALL generar un número CHE y un IBAN que pasen sus reglas, para que la demo muestre el camino sin errores.
 
-## Decisiones para Vidal
-| # | Pregunta | Recomendación | Alternativa |
+## Decisiones de Vidal
+Aprobada la columna «Decisión» el 2026-11-09. Las alternativas quedan descartadas.
+
+| # | Pregunta | Decisión | Alternativa descartada |
 |---|---|---|---|
 | D1 | ¿Tolerancia de redondeo en IVA y total? | **0,05 CHF**: el IVA se redondea por línea o al céntimo de 5 | Exacto al céntimo: falsos errores frecuentes |
 | D2 | ¿Qué es un duplicado? | **Mismo número CHE + número de factura**; si no hay CHE, nombre normalizado + número. Y siempre el mismo archivo (SHA-256) | Solo el mismo archivo: no detecta reenvíos escaneados de nuevo |
@@ -69,12 +71,12 @@ Cada regla devuelve `ok`, `warn` o `fail`, con el campo afectado. `fail` bloquea
 | Elemento | Versión A | Versión B | Cubre |
 |---|---|---|---|
 | Destino tras validar | Doc vivo, workflow A: «todo correcto → destino» | ADR-0004 y B5: el destino CSV aún no existe | D6 |
-| Número CHE del simulado | Simulado: `CHE-123.456.789`, número de ejemplo | `uid_checksum`: probablemente no pasa (por verificar) | REQ-B4-08 |
+| Número CHE del simulado | Simulado: `CHE-123.456.789`, número de ejemplo | `uid_checksum`: no pasa (dígito esperado 8, no 9) | REQ-B4-08 |
 
 ## Riesgos
 | # | Riesgo | Estado | Respuesta |
 |---|---|---|---|
-| R1 | Algoritmo del dígito de control UID | **Unknown:** se sabe que es módulo 11 sobre 8 dígitos; no he podido abrir una fuente que dé los pesos | T1 lo verifica en la ordenanza UID o en la documentación del BFS antes de programarlo |
+| R1 | Algoritmo del dígito de control UID | Verified: eCH-0097 V5.2.0, apartado 2.4.2 | Detalle y ejemplo en ADR-0010 |
 | R2 | Tipos de IVA | Verified: 8,1, 2,6 y 3,8 % a 1 de enero de 2026 ([WEKA](https://www.weka.ch/themen/finanzen-controlling/mehrwertsteuer/buchfuehrung-und-abrechnung/article/mehrwertsteuersaetze-aktuelle-mwst-saetze-ch-und-eu/)) | Revisar si cambian |
 | R3 | Facturas con varios tipos de IVA | Pending | El esquema actual admite un solo tipo; facturas mixtas darán `fail` y van a revisión |
 
