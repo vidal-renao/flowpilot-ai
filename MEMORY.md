@@ -25,6 +25,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 9 | Orquestación: worker por API, 4 intentos, reintenta la cola, tres tokens | ADR-0008 |
 | 10 | B3 con proveedor simulado; PDF completo y solo ese documento a la IA real; sin consentimiento, sin envío | ADR-0009 |
 | 11 | B4: tolerancia 0,05 CHF; duplicado por CHE + número o archivo; cambio de IBAN = fail; sin aprobación automática | ADR-0010 |
+| 12 | B5: revisan owner/editor/reviewer; aprobar con errores confirmando cada uno; sin aprobación automática; CSV con punto decimal; pantallas en español | ADR-0011 |
 
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
@@ -33,7 +34,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Vidal aprueba la spec 005 (B5, revisión y salida) y responde D1–D7.
+1. T2 de la spec 005: migración 0010 y tests RLS, sin aplicar en remoto.
 2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.

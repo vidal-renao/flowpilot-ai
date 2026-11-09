@@ -25,7 +25,7 @@ Spec, plan y tareas en `specs/003-extraccion-ia/`. Cerrado el 2026-11-09 con pro
 Cerrado el 2026-11-09 (ADR-0010). Evidencias en `docs/qa/2026-11-09-t8-b4.md`.
 
 ## B5
-Spec, plan y tareas en `specs/005-revision-y-salida/`. Propuestos.
+Spec, plan y tareas en `specs/005-revision-y-salida/`. Aprobados por Vidal (2026-11-09, ADR-0011).
 
 ## B6
 Se desglosa al cerrar B5.

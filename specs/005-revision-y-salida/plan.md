@@ -1,6 +1,6 @@
 # Plan · Spec 005 · B5 · Revisión y salida
 
-Estado: **Proposed**. Agente: `architect`. Fecha: 2026-11-09. Asume las recomendaciones D1–D7 de `spec.md`.
+Estado: **Aprobado por Vidal el 2026-11-09**, con D1–D7 (ADR-0011). Sin implementar. Agente: `architect`.
 
 ## Pantallas
 | Ruta | Contenido | Roles |
@@ -9,6 +9,7 @@ Estado: **Proposed**. Agente: `architect`. Fecha: 2026-11-09. Asume las recomend
 | `/panel/[id]/revision/[docId]` | PDF a la izquierda, campos y reglas a la derecha; corregir, aprobar, rechazar | Propietario, editor, revisor |
 | `/panel/[id]/ejecuciones` | Ejecuciones con pasos y «Reintentar» | Miembros; reintentar solo propietario |
 | `/api/exports/[id]/csv` | Descarga del CSV | Propietario y editor |
+| `/api/documents/[id]/pdf?inline=1` | PDF servido por la app para el visor (ADR-0011 §9) | Miembros |
 
 ## Base de datos (migración 0010, `review_export`)
 - `documents`: `reviewed jsonb`, `reviewed_by`, `reviewed_at`, `review_version integer` (control de concurrencia), `exported_at`.

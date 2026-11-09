@@ -1,6 +1,6 @@
 # Spec 005 · B5 · Revisión y salida
 
-- **Estado:** Proposed. Pendiente de la aprobación de Vidal y de sus respuestas a D1–D7.
+- **Estado:** Aprobada por Vidal el 2026-11-09, con las recomendaciones D1–D7 (ADR-0011). Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-11-09.
 - **Viene de:** Spec 001, bloque B5 e historias 5–7. ADR-0004, ADR-0008, ADR-0010; constitución §4.
 
@@ -61,8 +61,10 @@ Cerrar el ciclo de la fase 1: una persona ve el PDF junto a los campos, corrige,
 
 **REQ-B5-13.** THE páginas nuevas SHALL ser usables con teclado y en pantallas de 1280 px; el PDF se ve con el visor del navegador mediante el enlace firmado existente.
 
-## Decisiones para Vidal
-| # | Pregunta | Recomendación | Alternativa |
+## Decisiones de Vidal
+Aprobada la columna «Decisión» el 2026-11-09. Las alternativas quedan descartadas.
+
+| # | Pregunta | Decisión | Alternativa descartada |
 |---|---|---|---|
 | D1 | ¿Quién revisa y quién exporta? | **Revisar:** propietario, editor y revisor. **Exportar:** propietario y editor | Solo el propietario: el rol revisor no tendría función |
 | D2 | ¿Se puede aprobar con errores? | **Sí, confirmando cada error con un motivo** (p. ej. «El proveedor cambió de banco») | Nunca: un cambio de banco legítimo quedaría bloqueado |
@@ -82,7 +84,7 @@ Cerrar el ciclo de la fase 1: una persona ve el PDF junto a los campos, corrige,
 | # | Riesgo | Estado | Respuesta |
 |---|---|---|---|
 | R1 | Recargas continuas de `npm run dev` en el PC de Vidal dificultan probar interfaz | Pending | Diagnosticar antes de T8; mientras, modo producción |
-| R2 | Visor de PDF incrustado bloqueado por cabeceras de Supabase Storage | Unknown | La T1 lo comprueba; plan B: abrir el PDF en otra pestaña |
+| R2 | Visor de PDF incrustado bloqueado por cabeceras de Supabase Storage | Resuelto por diseño (ADR-0011 §9) | El visor usa una ruta propia; límite de 4,5 MB de Vercel pendiente antes de desplegar |
 
 ---
 © 2026 VIDAL ECOSYSTEM.
