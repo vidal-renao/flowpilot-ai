@@ -126,6 +126,11 @@ export type Database = {
           extracted: Json | null;
           confidence: number | null;
           validation: Json | null;
+          reviewed: Json | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          review_version: number;
+          exported_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -211,6 +216,22 @@ export type Database = {
       };
       finish_for_review: { Args: { p_execution: string; p_attempt: number; p_duration: number }; Returns: string };
       fail_attempt: { Args: { p_execution: string; p_attempt: number; p_step: string; p_error: string }; Returns: string };
+      review_document: {
+        Args: {
+          p_actor: string;
+          p_document: string;
+          p_version: number;
+          p_reviewed: Json | null;
+          p_validation: Json;
+          p_confirmed: string[];
+          p_reason: string | null;
+          p_approve: boolean;
+        };
+        Returns: string;
+      };
+      reject_document: { Args: { p_actor: string; p_document: string; p_version: number; p_reason: string }; Returns: string };
+      retry_execution: { Args: { p_actor: string; p_execution: string }; Returns: string };
+      mark_exported: { Args: { p_actor: string; p_workspace: string; p_documents: string[] }; Returns: number };
       validation_context: { Args: { p_execution: string }; Returns: { duplicate: boolean; iban_changed: boolean }[] };
       save_validation: { Args: { p_execution: string; p_attempt: number; p_validation: Json; p_duration: number }; Returns: string };
       save_extraction: {
