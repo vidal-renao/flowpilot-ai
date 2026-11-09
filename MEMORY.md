@@ -33,7 +33,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Desglosar B5 (bandeja de revisión, panel de ejecuciones y export CSV) en `specs/005-.../`.
+1. Vidal aprueba la spec 005 (B5, revisión y salida) y responde D1–D7.
 2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
