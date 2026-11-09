@@ -19,7 +19,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea.
 Spec, plan y tareas en `specs/002-orquestacion-n8n/`. Aprobados por Vidal (2026-11-06); T11 en verde el 2026-11-06 (`docs/qa/2026-11-06-t11-b1.md`).
 
 ## B3
-Spec, plan y tareas en `specs/003-extraccion-ia/`. Aprobados por Vidal (2026-11-06); sin claves de pago (ADR-0009).
+Spec, plan y tareas en `specs/003-extraccion-ia/`. Cerrado el 2026-11-09 con proveedor simulado (ADR-0009). Evidencias en `docs/qa/2026-11-09-t8-b3.md`.
 
 ## B4–B6
 Se desglosan al cerrar B3.

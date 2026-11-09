@@ -8,6 +8,8 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
+- **B3:** cerrado el 2026-11-09 con proveedor simulado; pendientes S5 y S6 en `docs/qa/2026-11-09-t9-seguridad-b3.md`.
+
 ## Decisiones cerradas
 | # | Decisión | ADR |
 |---|---|---|
@@ -29,7 +31,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T8 de la spec 003: aceptación en el PC de Vidal. `.env.local` necesita `AI_PROVIDER=simulated`. Migración 0008 en el repo, **sin aplicar** (T7).
+1. Desglosar B4 (validación suiza: IVA, IBAN, duplicados, cambio de IBAN) en `specs/004-.../`. Proveedores de IA reales solo con OK de gasto de Vidal.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 

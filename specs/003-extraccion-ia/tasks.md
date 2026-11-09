@@ -11,8 +11,8 @@ Desbloqueadas: `spec.md`, `plan.md` y D1–D6 aprobados por Vidal (2026-11-06).
 - [x] T5 `api` · `extract` con Storage, consentimiento, validación y `ai_calls`; tests primero (REQ-B3-04 a 06, 08 a 10)
 - [x] T6 `qa` · PDFs ficticios y tests de contrato
 - [x] T7 `db` · Aplicar 0008 en Zúrich con OK de Vidal
-- [ ] T8 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`
-- [ ] T9 `security` · Revisión de datos enviados y logs; journal y `MEMORY.md`
+- [x] T8 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`
+- [x] T9 `security` · Revisión de datos enviados y logs; journal y `MEMORY.md`
 
 ---
 © 2026 VIDAL ECOSYSTEM.
