@@ -6,7 +6,7 @@
 -- ADR-0011. Las funciones reciben el usuario ya autenticado por la app (`p_actor`) y
 -- comprueban su rol en el espacio. Solo `service_role`: así las reglas recalculadas
 -- en el servidor no se pueden falsear desde el navegador.
--- Estado: SIN APLICAR. Requiere el OK de Vidal (T8).
+-- Estado: aplicada en Zúrich el 2026-11-09 con OK de Vidal (versión 20261109181228).
 -- ============================================================
 
 alter table flowpilot.documents

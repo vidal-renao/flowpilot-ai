@@ -34,7 +34,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T6 de la spec 005: exportación CSV. T4 y T5 hechos (revisión y ejecuciones). Migración 0010 en el repo, **sin aplicar** (T8): hasta entonces el detalle de revisión falla en Zúrich.
+1. T6 de la spec 005: exportación CSV. T4, T5 y T8 hechos (0010 aplicada).
 2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
@@ -58,6 +58,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261106011232 | `job_orchestration.sql` | Cola, intentos, pasos y fallos (B2); 81 tests RLS |
 | 20261106200802 | `ai_extraction.sql` | `ai_calls` y borrador de extracción (B3); 96 tests RLS |
 | 20261109114316 | `validation.sql` | Validación suiza, duplicados y cambio de IBAN (B4); 116 tests RLS |
+| 20261109181228 | `review_export.sql` | Revisión, rechazo, reintento y exportación (B5); 140 tests RLS. En Supabase figura como `review_export` (sin prefijo `flowpilot_0010_`) |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 

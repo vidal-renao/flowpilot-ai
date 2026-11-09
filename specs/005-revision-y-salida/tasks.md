@@ -11,7 +11,7 @@ Desbloqueadas: `spec.md`, `plan.md` y D1–D7 aprobados por Vidal (2026-11-09).
 - [x] T5 `ui` · Panel de ejecuciones y «Reintentar» (REQ-B5-08, 09)
 - [ ] T6 `api` · Export CSV; tests primero (REQ-B5-10, 11)
 - [ ] T7 `qa` · E2E con Playwright del ciclo revisar → aprobar → exportar
-- [ ] T8 `db` · Aplicar 0010 en Zúrich con OK de Vidal
+- [x] T8 `db` · Aplicar 0010 en Zúrich con OK de Vidal
 - [ ] T9 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`
 - [ ] T10 `security` · Revisión de permisos, auditoría y CSV; journal y `MEMORY.md`
 
