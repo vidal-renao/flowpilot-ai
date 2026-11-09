@@ -1,23 +1,22 @@
 // © 2026 VIDAL ECOSYSTEM
-// Esqueleto de B2 (ADR-0008 §7): sin reglas todavía, todo va a revisión. B4 añade la validación.
+// Paso validate (spec 004): la lógica vive en `lib/server/validation.ts`. En B4 todo termina en revisión.
 import { NextResponse, type NextRequest } from "next/server";
 import { stepBody } from "@/lib/server/orchestration";
 import { internal, readServiceRequest, stale } from "@/lib/server/service-route";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { runValidation } from "@/lib/server/validation";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const input = await readServiceRequest(request, "n8n", stepBody);
   if (!input.ok) return input.response;
-  const { executionId, attempt } = input.data;
 
-  const { data, error } = await createAdminClient().rpc("finish_for_review", {
-    p_execution: executionId,
-    p_attempt: attempt,
-    p_duration: 0,
-  });
-  if (error) {
-    console.error("[steps] validate failed", { executionId, attempt, code: error.code });
+  let status;
+  try {
+    ({ status } = await runValidation(input.data));
+  } catch {
+    console.error("[validate] fallo técnico", { executionId: input.data.executionId, attempt: input.data.attempt });
     return internal();
   }
-  return data === "finished" || data === "duplicate" ? NextResponse.json({ next: "review" }) : stale();
+  if (status === "stale") return stale();
+  if (status === "error") return internal();
+  return NextResponse.json({ next: "review" });
 }

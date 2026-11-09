@@ -14,8 +14,10 @@ const env = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => env }));
 const runExtraction = vi.hoisted(() => vi.fn());
+const runValidation = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
 vi.mock("@/lib/server/extraction", () => ({ runExtraction }));
+vi.mock("@/lib/server/validation", () => ({ runValidation }));
 
 import { POST as claim } from "@/app/api/jobs/claim/route";
 import { POST as release } from "@/app/api/jobs/[id]/release/route";
@@ -43,6 +45,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   rpc.mockReset();
   runExtraction.mockReset();
+  runValidation.mockReset();
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(new Response("ok"));
   vi.stubGlobal("fetch", fetchMock);
@@ -147,22 +150,25 @@ describe("pasos", () => {
     expect((await extract(post("/api/steps/extract", { executionId: EXECUTION, attempt: 1 }, N8N))).status).toBe(code);
   });
 
-  it("validate termina en revisión e indica el siguiente paso", async () => {
-    for (const result of ["finished", "duplicate"]) {
-      ok(result);
+  it("validate delega en la validación y termina en revisión", async () => {
+    for (const status of ["finished", "duplicate"]) {
+      runValidation.mockResolvedValueOnce({ status });
       const res = await validate(post("/api/steps/validate", { executionId: EXECUTION, attempt: 1 }, N8N));
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ next: "review" });
     }
+    expect(runValidation).toHaveBeenCalledWith({ executionId: EXECUTION, attempt: 1 });
   });
 
-  it.each(["missing_extract", "stale"])("validate con %s, 409", async (result) => {
-    ok(result);
+  it("validate con stale, 409; con error, 500", async () => {
+    runValidation.mockResolvedValueOnce({ status: "error" });
+    expect((await validate(post("/api/steps/validate", { executionId: EXECUTION, attempt: 1 }, N8N))).status).toBe(500);
+    runValidation.mockResolvedValueOnce({ status: "stale" });
     expect((await validate(post("/api/steps/validate", { executionId: EXECUTION, attempt: 1 }, N8N))).status).toBe(409);
   });
 
   it("si falla la base, 500 genérico", async () => {
-    rpc.mockResolvedValueOnce({ data: null, error: { code: "XX000", message: "detalle interno" } });
+    runValidation.mockRejectedValueOnce(new Error("detalle interno"));
     const res = await validate(post("/api/steps/validate", { executionId: EXECUTION, attempt: 1 }, N8N));
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "internal" });
