@@ -5,7 +5,7 @@
 -- Proyecto: upuhppsbolpdpaighzfq (Zúrich) — COMPARTIDO. Solo schema `flowpilot`.
 -- ADR-0010: resultado en documents.validation (códigos, nunca valores); duplicados y cambio
 -- de IBAN solo dentro del espacio. Funciones de servidor solo para `service_role`.
--- Estado: SIN APLICAR. Requiere el OK de Vidal (T7).
+-- Estado: APLICADA en upuhppsbolpdpaighzfq el 2026-11-09 11:43 UTC (OK de Vidal).
 -- ============================================================
 
 alter table flowpilot.documents add column validation jsonb

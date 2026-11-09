@@ -96,3 +96,13 @@ describe("REQ-B4-06", () => {
     expect(validationResult.safeParse({ ...result, rules: [{ code: "otra", status: "ok", field: null }] }).success).toBe(false);
   });
 });
+
+describe("REQ-B4-08: el simulado pasa las reglas", () => {
+  it("solo queda el aviso de confianza baja intencionado en due_date", async () => {
+    const { simulatedProvider } = await import("@/lib/ai/providers/simulated");
+    const { invoiceExtraction } = await import("@/lib/ai/schema");
+    const raw = (await simulatedProvider.extractInvoice(new TextEncoder().encode("%PDF-1.7\nx"), { locale: "de" })).raw;
+    const result = validateInvoice(invoiceExtraction.parse(raw), context);
+    expect(result.rules.filter((r) => r.status !== "ok")).toEqual([{ code: "low_confidence", status: "warn", field: "due_date" }]);
+  });
+});
