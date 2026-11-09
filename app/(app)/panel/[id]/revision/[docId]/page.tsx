@@ -90,10 +90,9 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
             <p className="text-sm text-zinc-600">Este documento ya no está en revisión.</p>
           ) : !role ? (
             <p className="text-sm text-zinc-600">Tu rol no permite revisar documentos.</p>
-          ) : !data ? (
-            <p className="text-sm text-zinc-600">No hay datos extraídos que revisar.</p>
           ) : (
             <ReviewForm
+              canEdit={data !== null}
               workspaceId={id}
               documentId={doc.id}
               version={doc.review_version}
