@@ -28,7 +28,7 @@ export const simulatedProvider: AiProvider = {
     return {
       raw: {
         supplier_name: sure("Muster Lieferant AG (simulado)"),
-        supplier_vat_id: sure("CHE-123.456.789 MWST"),
+        supplier_vat_id: sure("CHE-123.456.788 MWST"),
         invoice_number: sure(`SIM-${hash.slice(0, 8).toUpperCase()}`),
         invoice_date: sure(isoDate(day)),
         // Confianza baja a propósito: ejercita el camino de campo dudoso.

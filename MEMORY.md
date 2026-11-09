@@ -32,7 +32,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T6 de la spec 004: simulado con CHE e IBAN válidos. Después T7 (aplicar 0009, OK de Vidal) y T8 en su PC.
+1. T8 de la spec 004: aceptación en el PC de Vidal (PDF nuevo y el mismo PDF repetido).
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 
@@ -54,6 +54,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261105225600 | `document_intake.sql` | Entrada de documentos (B1) y bucket privado `flowpilot-documents` |
 | 20261106011232 | `job_orchestration.sql` | Cola, intentos, pasos y fallos (B2); 81 tests RLS |
 | 20261106200802 | `ai_extraction.sql` | `ai_calls` y borrador de extracción (B3); 96 tests RLS |
+| 20261109114316 | `validation.sql` | Validación suiza, duplicados y cambio de IBAN (B4); 116 tests RLS |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
