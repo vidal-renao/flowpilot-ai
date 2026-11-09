@@ -8,7 +8,7 @@ Desbloqueadas: `spec.md`, `plan.md` y D1–D7 aprobados por Vidal (2026-11-09).
 - [x] T2 `db` · Migración 0010 y tests RLS primero (REQ-B5-03 a 07, 09, 11, 12)
 - [x] T3 `validation` · Recálculo de reglas con datos revisados y mensajes claros; tests primero (REQ-B5-02, 03)
 - [x] T4 `ui` · Bandeja y detalle con PDF, corrección, aprobación y rechazo (REQ-B5-01 a 07, 13)
-- [ ] T5 `ui` · Panel de ejecuciones y «Reintentar» (REQ-B5-08, 09)
+- [x] T5 `ui` · Panel de ejecuciones y «Reintentar» (REQ-B5-08, 09)
 - [ ] T6 `api` · Export CSV; tests primero (REQ-B5-10, 11)
 - [ ] T7 `qa` · E2E con Playwright del ciclo revisar → aprobar → exportar
 - [ ] T8 `db` · Aplicar 0010 en Zúrich con OK de Vidal
