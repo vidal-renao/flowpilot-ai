@@ -48,7 +48,7 @@ async function Executions({ params }: { params: Promise<{ id: string }> }) {
   if (!z.uuid().safeParse(id).success) notFound();
   await requireUser();
   const supabase = await createClient();
-  const [{ data: ws }, { data: executions }, { data: owner }] = await Promise.all([
+  const [{ data: ws }, { data: executions, error }, { data: owner }] = await Promise.all([
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("executions")
@@ -59,6 +59,7 @@ async function Executions({ params }: { params: Promise<{ id: string }> }) {
     supabase.rpc("has_role", { ws: id, roles: ["owner"] }),
   ]);
   if (!ws) notFound();
+  if (error) throw new Error(`executions: ${error.code}`);
 
   const ids = executions?.map((e) => e.id) ?? [];
   const [{ data: steps }, { data: docs }] = ids.length

@@ -29,7 +29,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(docId).success) notFound();
   await requireUser();
   const supabase = await createClient();
-  const [{ data: doc }, { data: role }] = await Promise.all([
+  const [{ data: doc, error }, { data: role }] = await Promise.all([
     supabase
       .from("documents")
       .select("id, workspace_id, original_name, status, extracted, reviewed, validation, review_version")
@@ -38,6 +38,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
       .maybeSingle(),
     supabase.rpc("has_role", { ws: id, roles: ["owner", "editor", "reviewer"] }),
   ]);
+  if (error) throw new Error(`documents: ${error.code}`);
   if (!doc) notFound();
 
   const data = effectiveInvoice(doc.extracted, doc.reviewed);

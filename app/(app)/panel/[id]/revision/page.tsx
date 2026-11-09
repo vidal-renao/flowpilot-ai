@@ -38,7 +38,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
   if (!z.uuid().safeParse(id).success) notFound();
   await requireUser();
   const supabase = await createClient();
-  const [{ data: ws }, { data: docs }] = await Promise.all([
+  const [{ data: ws }, { data: docs, error }] = await Promise.all([
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("documents")
@@ -49,6 +49,8 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
       .limit(200),
   ]);
   if (!ws) notFound();
+  // Un fallo de lectura no debe parecer una bandeja vacía.
+  if (error) throw new Error(`documents: ${error.code}`);
 
   return (
     <>
