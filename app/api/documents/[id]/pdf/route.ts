@@ -16,7 +16,24 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/document
   const { data: doc } = await supabase.from("documents").select("storage_path").eq("id", id).maybeSingle();
   if (!doc) return notFound(); // no existe o no eres miembro
 
-  const { data } = await createAdminClient().storage.from(DOCUMENTS_BUCKET).createSignedUrl(doc.storage_path, 300);
+  const storage = createAdminClient().storage.from(DOCUMENTS_BUCKET);
+
+  // Visor incrustado (ADR-0011 §9): se sirve desde la app para que las cabeceras de marcos sean nuestras.
+  if (request.nextUrl.searchParams.get("inline") === "1") {
+    const { data: file } = await storage.download(doc.storage_path);
+    if (!file) return notFound();
+    return new NextResponse(await file.arrayBuffer(), {
+      headers: {
+        "content-type": "application/pdf",
+        "content-disposition": "inline",
+        "cache-control": "private, no-store",
+        "content-security-policy": "frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  }
+
+  const { data } = await storage.createSignedUrl(doc.storage_path, 300);
   if (!data?.signedUrl) return notFound();
   return NextResponse.redirect(data.signedUrl);
 }

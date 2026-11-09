@@ -110,7 +110,10 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-medium">Documentos</h2>
-          <Link href={`/panel/${ws.id}/documentos`} className="text-sm underline">Ver documentos →</Link>
+          <div className="flex gap-4">
+            <Link href={`/panel/${ws.id}/revision`} className="text-sm underline">Revisión →</Link>
+            <Link href={`/panel/${ws.id}/documentos`} className="text-sm underline">Ver documentos →</Link>
+          </div>
         </div>
         {myRole === "owner" || myRole === "editor" ? <UploadForm workspaceId={ws.id} /> : null}
       </section>
