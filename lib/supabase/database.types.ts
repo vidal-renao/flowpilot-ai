@@ -125,6 +125,7 @@ export type Database = {
           status: DocumentStatus;
           extracted: Json | null;
           confidence: number | null;
+          validation: Json | null;
           created_at: string;
           updated_at: string;
         };
@@ -210,6 +211,8 @@ export type Database = {
       };
       finish_for_review: { Args: { p_execution: string; p_attempt: number; p_duration: number }; Returns: string };
       fail_attempt: { Args: { p_execution: string; p_attempt: number; p_step: string; p_error: string }; Returns: string };
+      validation_context: { Args: { p_execution: string }; Returns: { duplicate: boolean; iban_changed: boolean }[] };
+      save_validation: { Args: { p_execution: string; p_attempt: number; p_validation: Json; p_duration: number }; Returns: string };
       save_extraction: {
         Args: { p_execution: string; p_attempt: number; p_kind: DocumentKind; p_extracted: Json; p_confidence: number };
         Returns: string;

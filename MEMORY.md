@@ -32,7 +32,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T4 de la spec 004: migración 0009 y tests RLS, sin aplicar en remoto.
+1. T5 de la spec 004: `validate` con contexto, reglas y guardado. Migración 0009 en el repo, **sin aplicar** (T7).
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 
