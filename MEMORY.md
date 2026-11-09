@@ -8,6 +8,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
 - **Puerta 1:** demo de extremo a extremo + vídeo para la propuesta de Upwork.
 
+- **B4:** cerrado el 2026-11-09; pendiente S7 en `docs/qa/2026-11-09-t9-seguridad-b4.md`.
 - **B3:** cerrado el 2026-11-09 con proveedor simulado; pendientes S5 y S6 en `docs/qa/2026-11-09-t9-seguridad-b3.md`.
 
 ## Decisiones cerradas
@@ -32,7 +33,8 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T8 de la spec 004: aceptación en el PC de Vidal (PDF nuevo y el mismo PDF repetido).
+1. Desglosar B5 (bandeja de revisión, panel de ejecuciones y export CSV) en `specs/005-.../`.
+2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.
 

@@ -11,8 +11,8 @@ Desbloqueadas: `spec.md`, `plan.md` y D1–D6 aprobados por Vidal (2026-11-09).
 - [x] T5 `api` · `validate` con contexto, reglas y guardado; tests primero (REQ-B4-02, 03, 07)
 - [x] T6 `ai` · Simulado con CHE e IBAN válidos (REQ-B4-08)
 - [x] T7 `db` · Aplicar 0009 en Zúrich con OK de Vidal
-- [ ] T8 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`
-- [ ] T9 `security` · Revisión del resultado (sin valores del documento); journal y `MEMORY.md`
+- [x] T8 `qa` · Aceptación en el PC de Vidal, con evidencias en `docs/qa/`
+- [x] T9 `security` · Revisión del resultado (sin valores del documento); journal y `MEMORY.md`
 
 ---
 © 2026 VIDAL ECOSYSTEM.
