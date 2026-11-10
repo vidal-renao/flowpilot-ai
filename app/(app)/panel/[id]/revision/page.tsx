@@ -25,7 +25,7 @@ export default function ReviewInboxPage({ params }: PageProps<"/panel/[id]/revis
 
 function summary(validation: unknown): { label: string; cls: string } {
   const parsed = validationResult.safeParse(validation);
-  if (!parsed.success) return { label: "Sin validar", cls: "bg-zinc-100" };
+  if (!parsed.success) return { label: validation == null ? "Sin validar" : "Validación ilegible", cls: "bg-zinc-100" };
   const fails = parsed.data.rules.filter((r) => r.status === "fail").length;
   const warns = parsed.data.rules.filter((r) => r.status === "warn").length;
   if (fails > 0) return { label: `${fails} ${fails === 1 ? "error" : "errores"}`, cls: "bg-red-100 text-red-800" };
@@ -38,7 +38,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
   if (!z.uuid().safeParse(id).success) notFound();
   await requireUser();
   const supabase = await createClient();
-  const [{ data: ws }, { data: docs }] = await Promise.all([
+  const [{ data: ws }, { data: docs, error }] = await Promise.all([
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("documents")
@@ -49,6 +49,8 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
       .limit(200),
   ]);
   if (!ws) notFound();
+  // Un fallo de lectura no debe parecer una bandeja vacía.
+  if (error) throw new Error(`documents: ${error.code}`);
 
   return (
     <>
@@ -74,13 +76,14 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
             {docs.map((d) => {
               const data = effectiveInvoice(d.extracted, d.reviewed);
               const state = summary(d.validation);
+              const name = data?.supplier_name.value ?? d.original_name;
               return (
                 <tr key={d.id}>
                   <td className="py-2">
                     <Link href={`/panel/${ws.id}/revision/${d.id}`} className="underline">
-                      {data?.supplier_name.value ?? d.original_name}
+                      {name}
                     </Link>
-                    {isSimulated(d.extracted) ? <span className="ml-2 text-xs text-zinc-500">(simulado)</span> : null}
+                    {isSimulated(d.extracted) && !name.includes("simulado") ? <span className="ml-2 text-xs text-zinc-500">(simulado)</span> : null}
                   </td>
                   <td>{data?.invoice_number.value ?? "—"}</td>
                   <td className="text-right tabular-nums">

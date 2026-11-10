@@ -112,6 +112,7 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
           <h2 className="text-lg font-medium">Documentos</h2>
           <div className="flex gap-4">
             <Link href={`/panel/${ws.id}/revision`} className="text-sm underline">Revisión →</Link>
+            <Link href={`/panel/${ws.id}/ejecuciones`} className="text-sm underline">Ejecuciones →</Link>
             <Link href={`/panel/${ws.id}/documentos`} className="text-sm underline">Ver documentos →</Link>
           </div>
         </div>
