@@ -100,10 +100,10 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 
 
 ## Puertos
-- App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329.
+- App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329. Doble de Supabase del E2E: 54330.
 
 ## Versiones fijadas
-- Next.js 16.4.3 (Cache Components activado), React 19.3, Zod 4, Vitest; Node ≥ 22.
+- Next.js 16.4.3 (Cache Components activado), React 19.3, Zod 4, Vitest, Playwright 1.63.0 (solo Chromium); Node ≥ 22.
 - n8n `n8nio/n8n:2.46.2`, Postgres `17-alpine`, `cloudflare/cloudflared:2026.10.5`.
 
 ## Código reutilizable
