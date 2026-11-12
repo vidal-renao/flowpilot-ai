@@ -26,6 +26,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 10 | B3 con proveedor simulado; PDF completo y solo ese documento a la IA real; sin consentimiento, sin envío | ADR-0009 |
 | 11 | B4: tolerancia 0,05 CHF; duplicado por CHE + número o archivo; cambio de IBAN = fail; sin aprobación automática | ADR-0010 |
 | 12 | B5: revisan owner/editor/reviewer; aprobar con errores confirmando cada uno; sin aprobación automática; CSV con punto decimal; pantallas en español | ADR-0011 |
+| 13 | MVP orquestado: proveedor `local` sin API de pago, migraciones aditivas sin preguntar, Vercel Hobby, embeddings con pgvector + gte-small en Supabase | ADR-0012 |
 
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
@@ -34,7 +35,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. T7 de la spec 005: E2E con Playwright. T4, T5, T6 y T8 hechos.
+1. Plan `docs/plans/001-mvp-orquestado.md` en marcha: B5 (T7, T9, T10), B6 extracción local, B7 idiomas, B8 despliegue, B9 seguridad, B10 Puerta 1, B11 embeddings.
 2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
 2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
 3. Crear la publishable key propia `flowpilot`.

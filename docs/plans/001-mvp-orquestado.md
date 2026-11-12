@@ -1,6 +1,6 @@
 # Plan 001 · MVP orquestado por agentes
 
-- **Estado:** propuesto el 2026-11-12. Pendiente de las cuatro decisiones de la sección 6.
+- **Estado:** aprobado por Vidal el 2026-11-12, con D-A a D-D resueltas (ver sección 6 y ADR-0012).
 - **Encargo de Vidal:** «sé tú el orquestador, crea tus subagentes, no me preguntes hasta terminar salvo que haya que decidir algo, audita tus resultados y haz un MVP óptimo».
 - **Marco:** `docs/constitution.md` y `AGENTS.md` siguen vigentes. Este plan no los cambia: organiza el trabajo dentro de ellos.
 
@@ -23,15 +23,15 @@ Lo que hoy falta de esa lista: los puntos 2, 6 y 7, más cerrar B5.
 | # | Bloque | Entrega | Depende de |
 |---|---|---|---|
 | B5 | Revisión y salida (en curso) | T7 E2E, T9 aceptación, T10 seguridad | PR #33 integrado |
-| B6 | Extracción real con IA | Proveedor OpenAI o Anthropic tras el adaptador que ya existe; tests de contrato con PDFs reales; confianza medida | Decisión D-A |
+| B6 | Extracción real del PDF | Proveedor `local` determinista que lee el PDF; tests de contrato con los PDFs de prueba; confianza medida | — |
 | B7 | Idiomas DE/EN/ES | `next-intl`, todas las pantallas y mensajes de regla | B5 |
 | B8 | Preparar el despliegue | Límite de 4,5 MB, región de funciones, variables en Vercel, runbook de despliegue y de vuelta atrás | B7 |
 | B9 | Seguridad y nDSG | S1–S7 cerrados, modelo de amenazas (constitución §5.6), purga a 90 días | B6 |
 | B10 | Puerta 1 | Demo de extremo a extremo y vídeo para la propuesta de Upwork | B8, B9 |
-| B11 | Embeddings con Supabase | Sugerencia de cuenta contable a partir del histórico aprobado | Decisión D-D |
+| B11 | Embeddings con Supabase | Sugerencia de cuenta contable a partir del histórico aprobado, siempre a revisión humana | B6 |
 | B12 | DevOps completo (k3s, Helm, observabilidad) | Fuera del MVP: exige VPS de pago | Decisión aparte |
 
-El MVP son B5 a B10. B11 entra solo si Vidal lo pide ahora. B12 queda fuera.
+El MVP son B5 a B11. B12 queda fuera: exige VPS de pago.
 
 ## 3. Cómo orquesto
 
@@ -78,18 +78,20 @@ Para todo lo demás decido yo y lo dejo escrito en el journal.
 
 ## 6. Decisiones que necesito de Vidal
 
-| # | Decisión | Por qué no la tomo yo |
-|---|---|---|
-| D-A | **Extracción real con IA.** Hoy el proveedor es simulado (ADR-0009) y nunca lee el PDF. Un MVP vendible necesita una clave de OpenAI o Anthropic, con coste de unos pocos francos para las pruebas | Constitución §1.2: nada de pago sin OK |
-| D-B | **Migraciones en Zúrich.** Autorización permanente para aplicar las migraciones **aditivas** (sin borrados ni cambios destructivos) cuando sus tests RLS estén en verde, informando después | `AGENTS.md` §5 exige petición explícita cada vez |
-| D-C | **Despliegue en Vercel.** Desplegar el MVP en el plan Hobby, gratuito. Aviso: Hobby es solo para uso no comercial; cobrar a un cliente exigiría Pro, unos 20 $ al mes | Constitución §1.3 |
-| D-D | **Embeddings.** Vidal ya decidió el cómo: con Supabase, no por API. La ruta sería `pgvector` más el modelo `gte-small` que Supabase ejecuta en sus Edge Functions, sin coste por llamada. Falta decidir si entra en el MVP o después de la Puerta 1 | Alcance y ADR nuevo |
+Resueltas el 2026-11-12. Quedan en ADR-0012.
+
+| # | Decisión de Vidal |
+|---|---|
+| D-A | **Sin API de pago todavía.** «Que funcione a nivel de pruebas aunque no con facturas reales; más adelante le ponemos API.» Se implementa un proveedor `local` que lee el PDF de verdad con reglas deterministas, detrás del mismo adaptador. Enchufar OpenAI será cambiar `AI_PROVIDER` |
+| D-B | **Autorización permanente** para aplicar migraciones aditivas en Zúrich con los tests RLS en verde, informando después. Cualquier borrado o cambio destructivo sigue necesitando OK expreso |
+| D-C | **Despliegue en Vercel Hobby.** Para vender a un cliente haría falta Pro (unos 20 $ al mes): queda anotado, no se contrata |
+| D-D | **Embeddings dentro del MVP**, con `pgvector` y `gte-small` en una Edge Function de Supabase. Sin coste por llamada |
 
 ## 7. Riesgos
 
 | # | Riesgo | Respuesta |
 |---|---|---|
-| R1 | La extracción real acierta menos que el simulado y casi todo acaba en revisión | Es el comportamiento correcto según la constitución §4.2. Se mide con los PDFs de prueba y se ajusta el umbral de confianza |
+| R1 | El proveedor local acierta menos que una IA y casi todo acaba en revisión | Es el comportamiento correcto según la constitución §4.2. Se mide con los PDFs de prueba y se ajusta el umbral de confianza |
 | R2 | Vercel limita el cuerpo a 4,5 MB y hoy aceptamos 10 | B8: subida directa a Storage desde el navegador, o bajar el límite y documentarlo |
 | R3 | Traducir al alemán sin hablante nativo que revise | Los mensajes de regla son los críticos. Se marcan para que Vidal los repase antes de la demo |
 | R4 | n8n sigue en local: la demo depende del portátil | Asumido en el MVP. Llevarlo a un VPS es B12, de pago |
