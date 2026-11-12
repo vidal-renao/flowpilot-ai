@@ -54,6 +54,15 @@ export const serverEnvSchema = publicEnvSchema.extend({
   WEBHOOK_MAX_FILE_MB: z.coerce.number().int().positive().max(50).default(10),
   WEBHOOK_TIMESTAMP_WINDOW_S: z.coerce.number().int().positive().max(3600).default(300),
 }).superRefine((env, ctx) => {
+  // Vercel rechaza cualquier cuerpo de más de 4,5 MB antes de que llegue a la función:
+  // aceptar más arriba daría un error opaco en vez de nuestro 413 (ver docs/runbooks/desplegar.md).
+  if (process.env.VERCEL && env.WEBHOOK_MAX_FILE_MB > 4) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["WEBHOOK_MAX_FILE_MB"],
+      message: "En Vercel el máximo es 4 MB (límite de 4,5 MB por petición)",
+    });
+  }
   // `simulated` y `local` no salen a la red ni cuestan. `openai` y `anthropic` siguen bloqueados
   // mientras no haya clave y OK de gasto de Vidal (ADR-0009, ADR-0012 decisión 1).
   if (env.AI_PROVIDER !== "simulated" && env.AI_PROVIDER !== "local") {

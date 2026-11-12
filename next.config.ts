@@ -8,8 +8,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // Subida manual de PDF (máx. 10 MB + margen de multipart). ADR-0007.
-    serverActions: { bodySizeLimit: "11mb" },
+    // Subida manual de PDF (ADR-0007). En Vercel el cuerpo de una función no puede pasar de
+    // 4,5 MB: allí se limita a 4 MB más el margen de multipart. En local se mantienen los 10 MB.
+    serverActions: { bodySizeLimit: process.env.VERCEL ? "4.4mb" : "11mb" },
   },
   turbopack: {
     rules: {
