@@ -37,8 +37,8 @@ export const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   // Edge Functions (`flowpilot-embed`). Si falta, se deduce de NEXT_PUBLIC_SUPABASE_URL.
   SUPABASE_EDGE_URL: z.preprocess(emptyAsMissing, z.url().optional()),
-  // Obligatoria: nunca se elige proveedor de IA en silencio. Solo `simulated` existe (ADR-0009).
-  AI_PROVIDER: z.enum(["simulated", "openai", "anthropic"]),
+  // Obligatoria: nunca se elige proveedor de IA en silencio. Existen `simulated` y `local` (ADR-0012).
+  AI_PROVIDER: z.enum(["simulated", "local", "openai", "anthropic"]),
   AI_MIN_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.8),
   OPENAI_API_KEY: z.string().min(1).optional(),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
@@ -54,7 +54,9 @@ export const serverEnvSchema = publicEnvSchema.extend({
   WEBHOOK_MAX_FILE_MB: z.coerce.number().int().positive().max(50).default(10),
   WEBHOOK_TIMESTAMP_WINDOW_S: z.coerce.number().int().positive().max(3600).default(300),
 }).superRefine((env, ctx) => {
-  if (env.AI_PROVIDER !== "simulated") {
+  // `simulated` y `local` no salen a la red ni cuestan. `openai` y `anthropic` siguen bloqueados
+  // mientras no haya clave y OK de gasto de Vidal (ADR-0009, ADR-0012 decisión 1).
+  if (env.AI_PROVIDER !== "simulated" && env.AI_PROVIDER !== "local") {
     ctx.addIssue({ code: "custom", path: ["AI_PROVIDER"], message: "Proveedor no implementado todavía (ADR-0009)" });
   }
   if (env.FLOWPILOT_WORKER_TOKEN === env.FLOWPILOT_SERVICE_TOKEN) {

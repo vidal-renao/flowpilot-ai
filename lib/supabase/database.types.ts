@@ -266,7 +266,7 @@ export type Database = {
         Args: {
           p_execution: string;
           p_attempt: number;
-          p_provider: "simulated" | "openai" | "anthropic";
+          p_provider: "simulated" | "local" | "openai" | "anthropic";
           p_model: string;
           p_input_tokens: number;
           p_output_tokens: number;

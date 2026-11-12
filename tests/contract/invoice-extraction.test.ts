@@ -9,7 +9,7 @@ import { invoiceExtraction, requiredConfidence } from "@/lib/ai/schema";
 import type { ProviderName } from "@/lib/ai/types";
 import { isPdf } from "@/lib/webhook/verify";
 
-const CONTRACT_PROVIDERS: ProviderName[] = ["simulated"];
+const CONTRACT_PROVIDERS: ProviderName[] = ["simulated", "local"];
 const dir = join(process.cwd(), "tests/contract/fixtures");
 const fixtures = readdirSync(dir).filter((file) => file.endsWith(".pdf"));
 const load = (file: string) => new Uint8Array(readFileSync(join(dir, file)));
