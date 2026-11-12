@@ -237,7 +237,11 @@
           "enabled": "Webhook activado"
         },
         "document": {
-          "received": "Documento recibido"
+          "received": "Documento recibido",
+          "corrected": "Documento corregido",
+          "approved": "Documento aprobado",
+          "rejected": "Documento rechazado",
+          "categorized": "Categoría contable asignada"
         }
       }
     }

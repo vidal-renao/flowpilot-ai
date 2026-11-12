@@ -113,6 +113,19 @@ describe("review_document: corregir", () => {
     expect(JSON.stringify(audit)).not.toContain("SECRETO-99");
   });
 
+  it("confirmar un campo sin cambiar su valor (solo sube la confianza) no lo cuenta como corrección", async () => {
+    const { doc } = await inReview();
+    await review(EDITOR, doc, {
+      reviewed: {
+        supplier_name: { value: "Muster Elektro AG", confidence: 1 },
+        invoice_number: { value: "R-7", confidence: 1 },
+        total_amount: { value: 1081, confidence: 1 },
+      },
+    });
+    const audit = await lastAudit("document.corrected");
+    expect(audit).toMatchObject({ details: { fields: ["invoice_number"] } });
+  });
+
   it("versión antigua: conflicto sin cambios", async () => {
     const { doc } = await inReview();
     await review(REVIEWER, doc, { reviewed: draft });

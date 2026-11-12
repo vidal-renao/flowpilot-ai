@@ -237,7 +237,11 @@
           "enabled": "Webhook enabled"
         },
         "document": {
-          "received": "Document received"
+          "received": "Document received",
+          "corrected": "Document corrected",
+          "approved": "Document approved",
+          "rejected": "Document rejected",
+          "categorized": "Accounting category set"
         }
       }
     }
