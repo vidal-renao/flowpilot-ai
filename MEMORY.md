@@ -38,14 +38,16 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-Plan `docs/plans/001-mvp-orquestado.md`. B6, B7, B9 y B11 integrados el 2026-11-12; migraciones 0011 a 0013 aplicadas en Zúrich.
-1. B8: preparar el despliegue en Vercel (límite de 4,5 MB, región, variables, runbooks).
-2. B11 parte visible: enganchar la sugerencia de categoría en el detalle de revisión.
-3. B5 T7: E2E con Playwright.
-4. B10: desplegar y dejar la demo de la Puerta 1.
-5. Auditoría independiente final (cierra S4).
-6. Vidal repasa las cadenas alemanas marcadas en `docs/journal/2026-11-12.md`.
-7. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal; mientras, `npm run build` + `npm start`.
+Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich.
+**Lo que necesita a Vidal (no avanza sin él):**
+1. B10: crear el proyecto en Vercel (el conector devuelve 403), pegar las 4 claves secretas solo en Production y comprobar la región real (`zrh1`). `docs/runbooks/desplegar.md`.
+2. Coste: copias de seguridad (Supabase Pro o volcado propio, A-2 / RR-15) y Vercel Pro antes del primer cliente de pago.
+3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
+4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
+5. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
+6. Repasar las cadenas alemanas marcadas en `docs/journal/2026-11-12.md`.
+7. T9: aceptación en su PC (Zúrich + Excel) e informe final.
+**Pendiente de Claude (sin decisión de Vidal):** rotación con dos claves (`FLOWPILOT_SECRETS_KEY_PREVIOUS`), token propio de mantenimiento, Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
@@ -70,6 +72,8 @@ Plan `docs/plans/001-mvp-orquestado.md`. B6, B7, B9 y B11 integrados el 2026-11-
 | 20261112120000 | `retention_purge.sql` | Purga por retención y marcas de purga (B9); 197 tests RLS |
 | 20261112130000 | `embeddings.sql` | pgvector, categoría y sugerencia (B11) |
 | 20261112140000 | `ai_provider_local.sql` | `ai_calls.provider` admite `local` (B6) |
+| 20261112160000 | `duplicados_sobre_datos_vigentes.sql` | Duplicados e `iban_changed` sobre `coalesce(reviewed, extracted)` (auditoría A-1/M-1). Aplicada como `flowpilot_0014_…`; 200 tests RLS |
+| 20261112170000 | `auditoria_solo_campos_cambiados.sql` | `review_document` audita solo campos cuyo valor cambia. Aplicada como `flowpilot_0015_…`; 201 tests RLS |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 

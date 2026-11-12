@@ -130,7 +130,7 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 |---|---|---|---|---|
 | RR-1 | Tokens legibles con `docker inspect` en el PC de desarrollo (S1) | Alta en dev | Bajo en dev, alto en producción | Aceptado en dev. Producción con Sealed Secrets y variables de Vercel (constitución §6.4) |
 | RR-2 | Avisos de ntfy legibles por terceros si el tema es adivinable (S2) | Media | Bajo (solo ids y códigos) | Mitigación mínima antes de producción: tema largo y aleatorio en `NTFY_URL` (sin verificar cuál se usa hoy: está en `.env.local` de Vidal). ntfy propio con autenticación en B12 |
-| RR-3 | Ninguna revisión de seguridad ha sido independiente (S4) | Cierta | Medio | La cierra la auditoría de Vidal al final del MVP, con contexto limpio |
+| RR-3 | Revisión de seguridad independiente (S4) | — | — | **Cerrado** el 2026-11-12 con `docs/qa/2026-11-12-auditoria-mvp.md`; sus hallazgos A-1, M-1, M-3 y M-5 están corregidos |
 | RR-4 | Con un proveedor real, el PDF completo sale de Suiza (S5) | No aplica hoy | Alto | ADR-0009: consentimiento por espacio, DPA firmado y aviso en la política de privacidad **antes** de activar `openai`/`anthropic` |
 | RR-5 | `audit_log` no se puede purgar a los 12 meses: los triggers de solo inserción lo impiden, y ADR-0005 lo pide | Cierta | Bajo (sin datos de documentos; sí ids de usuario) | **Contradicción abierta**: la resuelve Vidal con un ADR. No se fuerza (ver §6) |
 | RR-6 | Un documento que se queda en `revision` o en `fallido` conserva `extracted` sin plazo: ADR-0005 solo fija plazo para lo terminal | Media | Medio | La purga no los toca a propósito. Propuesta: rechazar automáticamente lo que lleve más de N días en revisión, decisión de Vidal |
@@ -142,6 +142,11 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 | RR-12 | Enlace firmado de Storage válido 5 minutos: reenviable | Baja | Medio | Aceptado; el visor incrustado evita que el enlace salga del navegador en el caso normal |
 | RR-13 | Sin cuota de Storage por espacio: un cliente puede llenar el proyecto compartido | Baja | Medio | Apuntado para B8: límite por espacio y alerta de uso |
 | RR-14 | Purgar `extracted` a los 90 días hace que la detección de duplicados deje de ver facturas más antiguas | Cierta | Bajo | Consecuencia buscada de la minimización (nDSG). Queda escrito aquí y en el runbook |
+| RR-15 | **Sin copias ni restauración** del proyecto Supabase (plan gratuito, auditoría A-2) | Media | Alto (pérdida irrecuperable de datos de clientes) | **Abierto, decide Vidal** (coste): Supabase Pro o volcado propio. Ver `docs/runbooks/restaurar.md`. Bloquea el primer cliente real (constitución §6.5) |
+| RR-16 | Sin MFA ni protección de contraseñas filtradas en el `auth.users` compartido (auditoría A-3) | Media | Medio | **Abierto, decide Vidal**: se activa en el Dashboard de Supabase Auth y afecta a las demás apps del proyecto |
+| RR-17 | `vercel.json` fija `zrh1`, pero puede no aplicarse en Hobby: las funciones correrían en EE. UU. y el PDF se procesaría fuera de Suiza (auditoría M-6) | Media | Alto | Comprobar la región real tras el primer despliegue (cabecera `x-vercel-id`). Si no es `zrh1`, no se procesan facturas reales hasta resolverlo |
+| RR-18 | Hobby es solo uso no comercial (auditoría M-7) | Cierta | Bajo hoy | Pasar a Pro antes del primer cliente de pago; decisión de Vidal |
+| RR-19 | La Edge Function `flowpilot-embed` es el único código fuera de `tsc` y sin Zod (auditoría M-4) | Baja | Bajo | Entrada acotada a 4000 caracteres y bearer service-role; pendiente moverla bajo comprobación de tipos |
 
 ---
 
@@ -159,7 +164,7 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 ## 7. Qué revisar antes del primer cliente real
 
 1. Cerrar RR-3 (S4) con la auditoría independiente de Vidal.
-2. Decidir las contradicciones 1 y 5 de §6 con un ADR.
+2. Decidir las contradicciones 1 y 5 de §6 con el ADR-0013 (propuesto).
 3. Secretos en producción con Sealed Secrets y variables de Vercel (RR-1).
 4. DPA y política de privacidad antes de activar un proveedor de IA externo (RR-4).
 5. Token propio para mantenimiento (RR-11) y cuota de Storage por espacio (RR-13).

@@ -237,7 +237,11 @@
           "enabled": "Webhook aktiviert"
         },
         "document": {
-          "received": "Dokument empfangen"
+          "received": "Dokument empfangen",
+          "corrected": "Beleg korrigiert",
+          "approved": "Beleg freigegeben",
+          "rejected": "Beleg abgelehnt",
+          "categorized": "Buchhaltungskategorie gesetzt"
         }
       }
     }

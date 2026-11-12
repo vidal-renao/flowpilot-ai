@@ -21,14 +21,20 @@ Consecuencia: en Vercel la aplicación recibe y guarda documentos, pero nada los
 | Límite | Cómo se resuelve |
 |---|---|
 | El cuerpo de una petición no puede pasar de 4,5 MB | `next.config.ts` baja `bodySizeLimit` a 4,4 MB cuando detecta Vercel, y `lib/env.ts` **no deja arrancar** con `WEBHOOK_MAX_FILE_MB` mayor que 4. En local se mantienen los 10 MB |
-| Las funciones corren en `iad1` (Virginia) por defecto | `vercel.json` fija `zrh1` (Zúrich), al lado de la base de datos. Si el plan no admite elegir región, el despliegue lo dirá: quítalo y anótalo como deuda |
+| Las funciones corren en `iad1` (Virginia) por defecto | `vercel.json` fija `zrh1` (Zúrich), al lado de la base de datos. **No está comprobado que Hobby lo respete**: tras desplegar, mira la cabecera `x-vercel-id` de cualquier respuesta (debe empezar por `zrh1`). Si no es así, no se procesan facturas reales (SECURITY RR-17) |
 
 Para aceptar facturas de más de 4 MB habría que subirlas del navegador a Storage con una URL firmada,
 sin pasar por la función. Queda anotado como mejora, no es del MVP.
 
 ## 3. Variables de entorno
 
-En el panel de Vercel, en Settings → Environment Variables, para **Production** y **Preview**.
+En el panel de Vercel, en Settings → Environment Variables.
+
+> **Las secretas solo en Production.** Un Preview se genera con cada rama y pull request: si lleva la
+> `service_role` de producción, cualquier despliegue de prueba puede leer y escribir los datos reales
+> (auditoría 2026-11-12). Las variables públicas y de configuración pueden ir también en Preview, pero
+> sin las secretas un Preview no arranca, y es lo esperado. Si hace falta probar ramas, usar un
+> proyecto Supabase desechable con sus propias claves, nunca el de Zúrich.
 
 ### Públicas (las puede poner cualquiera)
 

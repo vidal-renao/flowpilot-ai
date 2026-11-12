@@ -39,6 +39,10 @@ const AUDIT_ACTIONS = [
   "source.disabled",
   "source.enabled",
   "document.received",
+  "document.corrected",
+  "document.approved",
+  "document.rejected",
+  "document.categorized",
 ] as const;
 type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
