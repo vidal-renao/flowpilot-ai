@@ -32,7 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        # pgvector, no `postgres:17-alpine`: el stub instala la extensión `vector` (migración 0011).
+        image: pgvector/pgvector:pg17
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["54329:5432"]
