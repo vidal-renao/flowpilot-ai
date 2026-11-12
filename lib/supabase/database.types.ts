@@ -131,6 +131,8 @@ export type Database = {
           reviewed_at: string | null;
           review_version: number;
           exported_at: string | null;
+          purged_at: string | null;
+          storage_purged_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -265,6 +267,11 @@ export type Database = {
         };
         Returns: string;
       };
+      purge_expired: {
+        Args: { p_workspace: string | null; p_limit: number; p_dry_run: boolean };
+        Returns: Json;
+      };
+      mark_storage_purged: { Args: { p_documents: string[] }; Returns: number };
       my_pending_invitations: {
         Args: Record<string, never>;
         Returns: {

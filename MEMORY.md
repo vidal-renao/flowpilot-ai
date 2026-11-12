@@ -10,6 +10,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 - **B4:** cerrado el 2026-11-09; pendiente S7 en `docs/qa/2026-11-09-t9-seguridad-b4.md`.
 - **B3:** cerrado el 2026-11-09 con proveedor simulado; pendientes S5 y S6 en `docs/qa/2026-11-09-t9-seguridad-b3.md`.
+- **B9 (seguridad y nDSG):** modelo de amenazas en `docs/SECURITY.md` (constitución §5.6) y purga por retención. S3, S6 y S7 cerrados; S1, S2 y S5 mitigados con plan escrito; **S4 abierto** (lo cierra la auditoría independiente de Vidal). Estado en `docs/qa/2026-11-12-b9-seguridad.md`. Migración `20261112120000_retention_purge.sql` **sin aplicar**: la aplica Vidal con la lista de `docs/runbooks/purga-de-retencion.md` §5. Contradicciones de ADR-0005 pendientes de ADR: purgar `audit_log` a los 12 meses (los triggers lo impiden) y plazo de los metadatos del documento.
 
 ## Decisiones cerradas
 | # | Decisión | ADR |
