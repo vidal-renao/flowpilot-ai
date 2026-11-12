@@ -45,7 +45,13 @@ function fake(opts: { extracted?: Json | null; context?: { duplicate: boolean; i
   return { store, calls };
 }
 
-const deps = (store: ReviewStore) => ({ store, today: "2026-11-09", minConfidence: 0.8 });
+const approvals: string[] = [];
+const deps = (store: ReviewStore, afterApproval: (documentId: string) => void = (id) => approvals.push(id)) => ({
+  store,
+  today: "2026-11-09",
+  minConfidence: 0.8,
+  afterApproval,
+});
 const base = { actorId: ACTOR, documentId: DOC, version: 0, confirmed: [], reason: null };
 const rulesOf = (call: Call | undefined) => {
   const validation = call?.args.validation;
@@ -101,6 +107,34 @@ describe("saveReview", () => {
   it("conflicto de versión llega tal cual", async () => {
     const { store } = fake({ result: "conflict" });
     expect(await saveReview({ ...base, form: {}, approve: false }, deps(store))).toEqual({ status: "conflict" });
+  });
+});
+
+// B11: el embedding se genera al aprobar y nunca estorba a la aprobación.
+describe("embedding tras aprobar", () => {
+  it("al aprobar se encola el embedding del documento", async () => {
+    const scheduled: string[] = [];
+    const { store } = fake();
+    expect(await saveReview({ ...base, form: {}, approve: true }, deps(store, (id) => scheduled.push(id)))).toEqual({ status: "approved" });
+    expect(scheduled).toEqual([DOC]);
+  });
+
+  it("guardar sin aprobar no lo encola", async () => {
+    const scheduled: string[] = [];
+    const { store } = fake();
+    await saveReview({ ...base, form: {}, approve: false }, deps(store, (id) => scheduled.push(id)));
+    expect(scheduled).toEqual([]);
+  });
+
+  it("un fallo al encolar no convierte una aprobación buena en error", async () => {
+    const { store } = fake();
+    const result = await saveReview(
+      { ...base, form: {}, approve: true },
+      deps(store, () => {
+        throw new Error("sin contexto de petición");
+      }),
+    );
+    expect(result).toEqual({ status: "approved" });
   });
 });
 

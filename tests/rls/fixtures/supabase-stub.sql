@@ -10,6 +10,12 @@ create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key, email text);
 grant usage on schema auth to anon, authenticated, service_role;
 
+-- Igual que en Supabase: pgvector vive en `extensions`, ya instalado. Las migraciones
+-- nunca lo instalan ni tocan ese schema; aquí se simula para poder probar en local.
+create schema if not exists extensions;
+create extension if not exists vector with schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+
 -- Igual que en Supabase: el usuario sale del claim `sub` del JWT.
 create or replace function auth.uid() returns uuid
 language sql stable as $$

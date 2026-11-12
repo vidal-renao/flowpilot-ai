@@ -131,8 +131,25 @@ export type Database = {
           reviewed_at: string | null;
           review_version: number;
           exported_at: string | null;
+          purged_at: string | null;
+          storage_purged_at: string | null;
+          category: string | null;
           created_at: string;
           updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      document_embeddings: {
+        Row: {
+          document_id: string;
+          workspace_id: string;
+          content: string;
+          /** `extensions.vector(384)`; PostgREST lo entrega en texto. La app no lo lee. */
+          embedding: string;
+          model: string;
+          created_at: string;
         };
         Insert: never;
         Update: never;
@@ -232,6 +249,15 @@ export type Database = {
       reject_document: { Args: { p_actor: string; p_document: string; p_version: number; p_reason: string }; Returns: string };
       retry_execution: { Args: { p_actor: string; p_execution: string }; Returns: string };
       mark_exported: { Args: { p_actor: string; p_workspace: string; p_documents: string[] }; Returns: number };
+      save_embedding: {
+        Args: { p_document: string; p_content: string; p_embedding: number[]; p_model: string };
+        Returns: string;
+      };
+      set_category: { Args: { p_actor: string; p_document: string; p_category: string | null }; Returns: string };
+      suggest_category: {
+        Args: { p_actor: string; p_document: string; p_limit?: number };
+        Returns: { category: string; score: number; source: "proveedor" | "similitud" }[];
+      };
       validation_context: { Args: { p_execution: string }; Returns: { duplicate: boolean; iban_changed: boolean }[] };
       save_validation: { Args: { p_execution: string; p_attempt: number; p_validation: Json; p_duration: number }; Returns: string };
       save_extraction: {
@@ -242,7 +268,7 @@ export type Database = {
         Args: {
           p_execution: string;
           p_attempt: number;
-          p_provider: "simulated" | "openai" | "anthropic";
+          p_provider: "simulated" | "local" | "openai" | "anthropic";
           p_model: string;
           p_input_tokens: number;
           p_output_tokens: number;
@@ -265,6 +291,11 @@ export type Database = {
         };
         Returns: string;
       };
+      purge_expired: {
+        Args: { p_workspace: string | null; p_limit: number; p_dry_run: boolean };
+        Returns: Json;
+      };
+      mark_storage_purged: { Args: { p_documents: string[] }; Returns: number };
       my_pending_invitations: {
         Args: Record<string, never>;
         Returns: {

@@ -2,8 +2,10 @@
 // Revisión humana (spec 005, ADR-0011). Las reglas se recalculan aquí, en el servidor, y la base
 // solo acepta decisiones desde `service_role`: el navegador no puede falsear el resultado.
 import "server-only";
+import { after } from "next/server";
 import { getServerEnv } from "@/lib/env";
 import { applyCorrections, effectiveInvoice, parseCorrections, type EditableField } from "@/lib/review/corrections";
+import { embedDocument } from "@/lib/server/embeddings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -42,7 +44,7 @@ export type ReviewResult =
   | { status: "unconfirmed_errors"; fails: string[] }
   | { status: "invalid_fields"; fields: EditableField[] };
 
-type Deps = { store: ReviewStore; today: string; minConfidence: number };
+type Deps = { store: ReviewStore; today: string; minConfidence: number; afterApproval: (documentId: string) => void };
 
 export async function saveReview(
   input: {
@@ -86,6 +88,14 @@ export async function saveReview(
   if (result === "unconfirmed_errors") {
     return { status: "unconfirmed_errors", fails: validation.rules.filter((r) => r.status === "fail").map((r) => r.code) };
   }
+  if (result === "approved") {
+    // El embedding se genera tras aprobar (B11). Un fallo aquí no convierte una aprobación buena en error.
+    try {
+      deps.afterApproval(input.documentId);
+    } catch {
+      console.error("[review] embedding no encolado", { documentId: input.documentId, code: "schedule_failed" });
+    }
+  }
   if (result === "saved" || result === "approved" || result === "conflict" || result === "not_found") return { status: result };
   throw new Error("Respuesta inesperada de review_document");
 }
@@ -104,7 +114,20 @@ function defaultDeps(): Deps {
     store: supabaseStore(),
     today: new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" }),
     minConfidence: getServerEnv().AI_MIN_CONFIDENCE,
+    afterApproval: scheduleEmbedding,
   };
+}
+
+/** Después de responder al usuario: `embedDocument` no lanza nunca y el vector no es obligatorio. */
+function scheduleEmbedding(documentId: string): void {
+  const run = () => {
+    void embedDocument(documentId);
+  };
+  try {
+    after(run);
+  } catch {
+    run(); // Fuera de una petición (worker, script): se lanza y se olvida.
+  }
 }
 
 class StoreError extends Error {}
