@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import type de from "@/messages/de.json";
 import { rejectAction, reviewAction, type ReviewState } from "../actions";
+import { CategoryField, type CategoryProposal } from "./category-field";
 
 /** Claves del espacio de nombres `campos`: una etiqueta mal escrita no compila. */
 type FieldLabel = keyof typeof de.campos;
@@ -40,6 +41,11 @@ export function ReviewForm(props: {
   doubtful: string[];
   fails: { code: string; message: string }[];
   rejectReasons: { value: string; label: string }[];
+  /** Categoría contable guardada, si la hay. */
+  category: string;
+  categoryMaxLength: number;
+  /** Propuestas de B11. Promesa a propósito: la pantalla no espera por ellas. */
+  categoryProposals: Promise<CategoryProposal[]>;
 }) {
   const t = useTranslations("revisionDoc");
   const tCampos = useTranslations("campos");
@@ -82,6 +88,12 @@ export function ReviewForm(props: {
               );
             })}
           </div>
+
+          <CategoryField
+            current={props.category}
+            maxLength={props.categoryMaxLength}
+            proposals={props.categoryProposals}
+          />
 
           {props.fails.length > 0 ? (
             <fieldset className="flex flex-col gap-2 rounded-md border border-red-200 p-3 text-sm">

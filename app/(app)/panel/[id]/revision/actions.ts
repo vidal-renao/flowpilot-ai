@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { EDITABLE_FIELDS } from "@/lib/review/corrections";
 import { REJECT_REASONS, rejectReview, saveReview, type RejectReason } from "@/lib/server/review";
 import { RULE_CODES } from "@/lib/validation/schema";
+import { applyCategory, CATEGORY_MAX_LENGTH } from "./category";
 
 export type ReviewState = { error?: string; fields?: string[]; fails?: string[]; saved?: boolean };
 
@@ -51,6 +52,20 @@ export async function reviewAction(_prev: ReviewState, formData: FormData): Prom
   for (const field of EDITABLE_FIELDS) {
     const value = formData.get(field);
     if (typeof value === "string") form[field] = value;
+  }
+
+  // La categoría se guarda antes de la revisión y en su propia función (B11): si la base la
+  // rechaza, no se aprueba nada. Sin campo en el formulario no se toca la categoría guardada.
+  const rawCategory = formData.get("category");
+  if (typeof rawCategory === "string") {
+    const category = await applyCategory({
+      actorId: user.id,
+      documentId: ids.data.documentId,
+      category: rawCategory,
+    });
+    if (category.status === "too_long") return { error: t("errores.categoriaLarga", { maximo: CATEGORY_MAX_LENGTH }) };
+    if (category.status === "conflict") return { error: t("errores.categoriaConflicto") };
+    if (category.status === "not_found") return { error: t("errores.noEncontrado") };
   }
 
   const result = await saveReview({

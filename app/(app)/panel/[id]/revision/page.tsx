@@ -63,7 +63,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("documents")
-      .select("id, original_name, created_at, extracted, reviewed, confidence, validation")
+      .select("id, original_name, created_at, extracted, reviewed, confidence, validation, category")
       .eq("workspace_id", id)
       .eq("status", "revision")
       .order("created_at", { ascending: true })
@@ -92,6 +92,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
               <th>{t("columnas.numero")}</th>
               <th className="text-right">{t("columnas.total")}</th>
               <th className="text-right">{t("columnas.confianza")}</th>
+              <th>{t("columnas.categoria")}</th>
               <th>{t("columnas.estado")}</th>
             </tr>
           </thead>
@@ -120,6 +121,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
                   <td className="text-right tabular-nums">
                     {d.confidence != null ? format.number(d.confidence, { style: "percent", maximumFractionDigits: 0 }) : tc("vacio")}
                   </td>
+                  <td>{d.category ?? tc("vacio")}</td>
                   <td>
                     <span className={`rounded-full px-2 py-1 text-xs ${SUMMARY_CLASS[state.kind]}`}>
                       {state.kind === "errores" || state.kind === "avisos"

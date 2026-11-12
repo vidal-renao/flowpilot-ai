@@ -49,7 +49,7 @@ async function DocumentList({ params }: { params: Promise<{ id: string }> }) {
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("documents")
-      .select("id, original_name, size_bytes, status, source_id, created_at")
+      .select("id, original_name, size_bytes, status, source_id, created_at, category")
       .eq("workspace_id", id)
       .order("created_at", { ascending: false })
       .limit(100),
@@ -76,6 +76,7 @@ async function DocumentList({ params }: { params: Promise<{ id: string }> }) {
               <th>{t("columnas.archivo")}</th>
               <th>{t("columnas.tamano")}</th>
               <th>{t("columnas.origen")}</th>
+              <th>{t("columnas.categoria")}</th>
               <th>{t("columnas.estado")}</th>
             </tr>
           </thead>
@@ -90,6 +91,7 @@ async function DocumentList({ params }: { params: Promise<{ id: string }> }) {
                 </td>
                 <td>{size(d.size_bytes)}</td>
                 <td>{d.source_id ? t("origen.webhook") : t("origen.manual")}</td>
+                <td>{d.category ?? tc("vacio")}</td>
                 <td>
                   <span className={`rounded-full px-2 py-1 text-xs ${STATUS_CLASS[d.status]}`}>{t(`estados.${d.status}`)}</span>
                 </td>

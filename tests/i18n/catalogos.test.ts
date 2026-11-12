@@ -121,6 +121,37 @@ describe("catálogos de mensajes", () => {
     expect(malformed).toEqual([]);
   });
 
+  // B11: la categoría contable se ve en tres pantallas y sus propuestas llevan la fuente.
+  it("los tres idiomas tienen las claves de la categoría contable", () => {
+    const required = [
+      "revisionDoc.categoria.etiqueta",
+      "revisionDoc.categoria.ejemplo",
+      "revisionDoc.categoria.aviso",
+      "revisionDoc.categoria.propuestas",
+      "revisionDoc.categoria.usar",
+      "revisionDoc.categoria.fuente.proveedor",
+      "revisionDoc.categoria.fuente.similitud",
+      "revisionDoc.errores.categoriaConflicto",
+      "revisionDoc.errores.categoriaLarga",
+      "revision.columnas.categoria",
+      "documentos.columnas.categoria",
+    ];
+    for (const locale of LOCALES) {
+      const catalog = flat.get(locale) ?? new Map();
+      for (const key of required) expect(catalog.get(key)?.trim(), `${locale}.${key}`).toBeTruthy();
+    }
+  });
+
+  it("la propuesta por similitud dice el parecido y la de proveedor no necesita número", () => {
+    for (const locale of LOCALES) {
+      const catalog = flat.get(locale) ?? new Map();
+      expect(placeholders(catalog.get("revisionDoc.categoria.fuente.similitud") ?? ""), locale).toEqual(["parecido"]);
+      expect(placeholders(catalog.get("revisionDoc.categoria.fuente.proveedor") ?? ""), locale).toEqual([]);
+      expect(placeholders(catalog.get("revisionDoc.categoria.usar") ?? ""), locale).toEqual(["categoria"]);
+      expect(placeholders(catalog.get("revisionDoc.errores.categoriaLarga") ?? ""), locale).toEqual(["maximo"]);
+    }
+  });
+
   it("el alemán es de Suiza: nunca ß", () => {
     for (const [key, text] of flat.get("de") ?? []) {
       expect(text.includes("ß"), `de.${key} usa ß`).toBe(false);

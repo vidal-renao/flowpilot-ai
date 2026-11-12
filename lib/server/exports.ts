@@ -14,6 +14,7 @@ export type ApprovedDocument = {
   extracted: Json | null;
   reviewed: Json | null;
   reviewed_at: string | null;
+  category: string | null;
 };
 
 export interface ExportStore {
@@ -44,6 +45,7 @@ export async function buildExport(
     fileName: d.original_name,
     invoice: effectiveInvoice(d.extracted, d.reviewed),
     approvedAt: d.reviewed_at,
+    category: d.category,
   }));
   const csv = buildCsv(rows);
 
@@ -74,7 +76,7 @@ function supabaseStore(): ExportStore {
       const supabase = await createClient();
       const query = supabase
         .from("documents")
-        .select("id, original_name, extracted, reviewed, reviewed_at")
+        .select("id, original_name, extracted, reviewed, reviewed_at, category")
         .eq("workspace_id", workspaceId)
         .eq("status", "aprobado")
         .order("reviewed_at", { ascending: true })

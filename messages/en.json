@@ -251,6 +251,7 @@
       "archivo": "File",
       "tamano": "Size",
       "origen": "Source",
+      "categoria": "Category",
       "estado": "Status"
     },
     "origen": {
@@ -313,6 +314,7 @@
       "numero": "Number",
       "total": "Total",
       "confianza": "Confidence",
+      "categoria": "Category",
       "estado": "Status"
     },
     "resumen": {
@@ -338,6 +340,17 @@
     "sinPermiso": "Your role does not allow reviewing documents.",
     "dudoso": "· uncertain",
     "sinDatos": "No data was extracted for this document. It can only be rejected.",
+    "categoria": {
+      "etiqueta": "Accounting category",
+      "ejemplo": "e.g.: Materials",
+      "aviso": "A suggestion from invoices already approved. You decide: only what is written here gets saved.",
+      "propuestas": "Suggestions",
+      "usar": "Use suggestion: {categoria}",
+      "fuente": {
+        "proveedor": "already used on earlier invoices from this supplier",
+        "similitud": "similar invoices · {parecido} match"
+      }
+    },
     "guardar": "Save corrections",
     "aprobar": "Approve",
     "guardado": "Corrections saved. The rules have been recalculated.",
@@ -363,6 +376,8 @@
     "errores": {
       "solicitud": "Invalid request. Reload the page.",
       "campos": "Check these fields: {campos}.",
+      "categoriaConflicto": "The category was not saved: this document is no longer in review. Reload the page.",
+      "categoriaLarga": "The category may be at most {maximo} characters long.",
       "sinConfirmar": "There are unconfirmed errors. Tick each one and write a reason, or correct the data.",
       "conflicto": "Someone else has changed this document. Reload the page to see the current version.",
       "conflictoCorto": "Someone else has changed this document. Reload the page.",

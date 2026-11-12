@@ -2,7 +2,7 @@
 // Export CSV (spec 005, REQ-B5-10). ADR-0004: UTF-8 con BOM, `;`, punto decimal.
 import { describe, expect, it } from "vitest";
 
-import { BOM, buildCsv, csvFileName, type ExportRow } from "@/lib/export/csv";
+import { BOM, buildCsv, CSV_COLUMNS, csvFileName, type ExportRow } from "@/lib/export/csv";
 import type { InvoiceExtraction } from "@/lib/ai/schema";
 
 const sure = <T>(value: T) => ({ value, confidence: 1 });
@@ -30,6 +30,7 @@ const row = (over: Partial<ExportRow> = {}): ExportRow => ({
   fileName: "factura.pdf",
   invoice: invoice(),
   approvedAt: "2026-11-09T18:07:28.494Z",
+  category: "Material",
   ...over,
 });
 
@@ -76,7 +77,38 @@ describe("buildCsv", () => {
 
   it("deja la celda vacía cuando el dato es desconocido", () => {
     const cells = line(buildCsv([row({ invoice: invoice({ iban: { value: null, confidence: 0 } }) })]), 1).split(";");
-    expect(cells.at(-2)).toBe("");
+    expect(cells.at(-3)).toBe("");
+  });
+
+  // B11: la categoría contable es la última columna, para no mover las que ya existían.
+  it("lleva la categoría contable como última columna", () => {
+    expect(CSV_COLUMNS.at(-1)).toBe("categoria");
+    const csv = buildCsv([row({ category: "Fahrzeugkosten" })]);
+    expect(line(csv, 0).split(";").at(-1)).toBe("categoria");
+    expect(line(csv, 1).split(";").at(-1)).toBe("Fahrzeugkosten");
+  });
+
+  it("deja la categoría vacía cuando nadie la ha decidido", () => {
+    expect(line(buildCsv([row({ category: null })]), 1).split(";").at(-1)).toBe("");
+  });
+
+  it("no cambia el orden de las columnas anteriores", () => {
+    expect(CSV_COLUMNS.slice(0, -1)).toEqual([
+      "documento_id",
+      "archivo",
+      "proveedor",
+      "che",
+      "numero",
+      "fecha",
+      "vencimiento",
+      "moneda",
+      "neto",
+      "iva_tipo",
+      "iva",
+      "total",
+      "iban",
+      "aprobado_el",
+    ]);
   });
 
   it("exporta el nombre del archivo cuando no hay datos extraídos", () => {

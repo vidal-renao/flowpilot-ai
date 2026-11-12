@@ -10,10 +10,28 @@ import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { effectiveInvoice, isSimulated } from "@/lib/review/corrections";
 import { ruleMessage, type RuleMessageLookup } from "@/lib/review/messages";
+import { suggestCategory, type CategorySuggestion } from "@/lib/server/embeddings";
 import { REJECT_REASONS, type RejectReason } from "@/lib/server/review";
 import { createClient } from "@/lib/supabase/server";
 import { validationResult } from "@/lib/validation/schema";
+import { CATEGORY_MAX_LENGTH } from "../category";
 import { ReviewForm } from "./review-form";
+
+/**
+ * Las propuestas de categoría nunca pueden retrasar la revisión (B11): si la base tarda más
+ * que esto, el formulario se queda sin propuestas y se puede corregir, aprobar y rechazar igual.
+ */
+const PROPOSALS_TIMEOUT_MS = 3_000;
+
+function categoryProposals(actorId: string, documentId: string): Promise<CategorySuggestion[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<CategorySuggestion[]>((resolve) => {
+    timer = setTimeout(() => resolve([]), PROPOSALS_TIMEOUT_MS);
+  });
+  // `suggestCategory` ya no lanza; el `catch` es el último seguro para que la promesa
+  // que viaja al cliente no pueda romper el formulario.
+  return Promise.race([suggestCategory(actorId, documentId).catch(() => []), late]).finally(() => clearTimeout(timer));
+}
 
 export async function generateMetadata({ params }: PageProps<"/panel/[id]/revision/[docId]">): Promise<Metadata> {
   const { id } = await params;
@@ -32,7 +50,7 @@ export default function ReviewDocumentPage({ params }: PageProps<"/panel/[id]/re
 async function Detail({ params }: { params: Promise<{ id: string; docId: string }> }) {
   const { id, docId } = await params;
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(docId).success) notFound();
-  await requireUser();
+  const user = await requireUser();
   const locale = await workspaceLocale(id);
   const [t, tReglas] = await Promise.all([
     getTranslations({ locale, namespace: "revisionDoc" }),
@@ -42,7 +60,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
   const [{ data: doc, error }, { data: role }] = await Promise.all([
     supabase
       .from("documents")
-      .select("id, workspace_id, original_name, status, extracted, reviewed, validation, review_version")
+      .select("id, workspace_id, original_name, status, extracted, reviewed, validation, review_version, category")
       .eq("id", docId)
       .eq("workspace_id", id)
       .maybeSingle(),
@@ -124,6 +142,9 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
                 doubtful={doubtful}
                 fails={rules.filter((r) => r.status === "fail").map((r) => ({ code: r.code, message: ruleMessage(r, lookup) }))}
                 rejectReasons={rejectReasons}
+                category={doc.category ?? ""}
+                categoryMaxLength={CATEGORY_MAX_LENGTH}
+                categoryProposals={categoryProposals(user.id, doc.id)}
               />
             </AppIntlProvider>
           )}
