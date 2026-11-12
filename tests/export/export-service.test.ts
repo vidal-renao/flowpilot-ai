@@ -31,7 +31,14 @@ const draft: Json = {
 type Opts = {
   workspace?: { id: string; name: string } | null;
   canExport?: boolean;
-  docs?: { id: string; original_name: string; extracted: Json | null; reviewed: Json | null; reviewed_at: string | null }[];
+  docs?: {
+    id: string;
+    original_name: string;
+    extracted: Json | null;
+    reviewed: Json | null;
+    reviewed_at: string | null;
+    category: string | null;
+  }[];
 };
 
 function fake(opts: Opts = {}) {
@@ -42,7 +49,18 @@ function fake(opts: Opts = {}) {
     canExport: async () => opts.canExport ?? true,
     listApproved: async (_ws, includeExported) => {
       listed.push(includeExported);
-      return opts.docs ?? [{ id: DOC, original_name: "factura.pdf", extracted: draft, reviewed: null, reviewed_at: "2026-11-09T18:07:28.494Z" }];
+      return (
+        opts.docs ?? [
+          {
+            id: DOC,
+            original_name: "factura.pdf",
+            extracted: draft,
+            reviewed: null,
+            reviewed_at: "2026-11-09T18:07:28.494Z",
+            category: "Material",
+          },
+        ]
+      );
     },
     markExported: async (a) => {
       marked.push(a);
@@ -68,9 +86,30 @@ describe("buildExport", () => {
     expect(marked).toEqual([{ actorId: ACTOR, workspaceId: WS, ids: [DOC] }]);
   });
 
+  // B11: la categoría la decide la persona en la revisión y viaja en la última columna.
+  it("lleva la categoría contable del documento al CSV", async () => {
+    const { result } = await run({
+      docs: [
+        { id: DOC, original_name: "f.pdf", extracted: draft, reviewed: null, reviewed_at: null, category: "Fahrzeugkosten" },
+      ],
+    });
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.csv.trimEnd().split("\r\n").at(-1)?.endsWith(";Fahrzeugkosten")).toBe(true);
+  });
+
+  it("sin categoría deja la última celda vacía", async () => {
+    const { result } = await run({
+      docs: [{ id: DOC, original_name: "f.pdf", extracted: draft, reviewed: null, reviewed_at: null, category: null }],
+    });
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.csv.trimEnd().split("\r\n").at(-1)?.endsWith(";")).toBe(true);
+  });
+
   it("exporta la corrección humana, no el borrador", async () => {
     const reviewed: Json = { ...(draft as object), supplier_name: { value: "Corregido AG", confidence: 1 } } as Json;
-    const { result } = await run({ docs: [{ id: DOC, original_name: "f.pdf", extracted: draft, reviewed, reviewed_at: null }] });
+    const { result } = await run({
+      docs: [{ id: DOC, original_name: "f.pdf", extracted: draft, reviewed, reviewed_at: null, category: null }],
+    });
     if (result.status !== "ok") throw new Error(result.status);
     expect(result.csv).toContain("Corregido AG");
     expect(result.csv).not.toContain("Muster Elektro AG");

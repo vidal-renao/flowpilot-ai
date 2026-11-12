@@ -251,6 +251,7 @@
       "archivo": "Archivo",
       "tamano": "Tamaño",
       "origen": "Origen",
+      "categoria": "Categoría",
       "estado": "Estado"
     },
     "origen": {
@@ -313,6 +314,7 @@
       "numero": "Número",
       "total": "Total",
       "confianza": "Confianza",
+      "categoria": "Categoría",
       "estado": "Estado"
     },
     "resumen": {
@@ -338,6 +340,17 @@
     "sinPermiso": "Tu rol no permite revisar documentos.",
     "dudoso": "· dudoso",
     "sinDatos": "Este documento no tiene datos extraídos. Solo se puede rechazar.",
+    "categoria": {
+      "etiqueta": "Categoría contable",
+      "ejemplo": "Ej.: Material",
+      "aviso": "Es una propuesta a partir de facturas ya aprobadas. Decides tú: solo se guarda lo que escribas aquí.",
+      "propuestas": "Propuestas",
+      "usar": "Usar la propuesta: {categoria}",
+      "fuente": {
+        "proveedor": "ya usada en facturas anteriores de este proveedor",
+        "similitud": "facturas parecidas · {parecido} de parecido"
+      }
+    },
     "guardar": "Guardar correcciones",
     "aprobar": "Aprobar",
     "guardado": "Correcciones guardadas. Las reglas se han recalculado.",
@@ -363,6 +376,8 @@
     "errores": {
       "solicitud": "Solicitud no válida. Recarga la página.",
       "campos": "Revisa estos campos: {campos}.",
+      "categoriaConflicto": "No se ha guardado la categoría: este documento ya no está en revisión. Recarga la página.",
+      "categoriaLarga": "La categoría puede tener como máximo {maximo} caracteres.",
       "sinConfirmar": "Hay errores sin confirmar. Marca cada uno y escribe un motivo, o corrige los datos.",
       "conflicto": "Otra persona ha cambiado este documento. Recarga la página para ver la versión actual.",
       "conflictoCorto": "Otra persona ha cambiado este documento. Recarga la página.",

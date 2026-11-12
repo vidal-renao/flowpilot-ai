@@ -251,6 +251,7 @@
       "archivo": "Datei",
       "tamano": "Grösse",
       "origen": "Herkunft",
+      "categoria": "Kategorie",
       "estado": "Status"
     },
     "origen": {
@@ -313,6 +314,7 @@
       "numero": "Nummer",
       "total": "Total",
       "confianza": "Sicherheit",
+      "categoria": "Kategorie",
       "estado": "Status"
     },
     "resumen": {
@@ -338,6 +340,17 @@
     "sinPermiso": "Ihre Rolle erlaubt das Prüfen von Dokumenten nicht.",
     "dudoso": "· unsicher",
     "sinDatos": "Für dieses Dokument wurden keine Daten extrahiert. Es kann nur abgelehnt werden.",
+    "categoria": {
+      "etiqueta": "Buchhaltungskategorie",
+      "ejemplo": "z. B.: Material",
+      "aviso": "Vorschlag aus bereits freigegebenen Rechnungen. Sie entscheiden: gespeichert wird nur, was hier steht.",
+      "propuestas": "Vorschläge",
+      "usar": "Vorschlag übernehmen: {categoria}",
+      "fuente": {
+        "proveedor": "bereits in früheren Rechnungen dieses Lieferanten verwendet",
+        "similitud": "ähnliche Rechnungen · {parecido} Übereinstimmung"
+      }
+    },
     "guardar": "Korrekturen speichern",
     "aprobar": "Freigeben",
     "guardado": "Korrekturen gespeichert. Die Regeln wurden neu berechnet.",
@@ -363,6 +376,8 @@
     "errores": {
       "solicitud": "Ungültige Anfrage. Laden Sie die Seite neu.",
       "campos": "Prüfen Sie diese Felder: {campos}.",
+      "categoriaConflicto": "Die Kategorie wurde nicht gespeichert: dieses Dokument ist nicht mehr in Prüfung. Laden Sie die Seite neu.",
+      "categoriaLarga": "Die Kategorie darf höchstens {maximo} Zeichen lang sein.",
       "sinConfirmar": "Es gibt unbestätigte Fehler. Markieren Sie jeden einzelnen und geben Sie einen Grund an, oder korrigieren Sie die Daten.",
       "conflicto": "Eine andere Person hat dieses Dokument geändert. Laden Sie die Seite neu, um die aktuelle Version zu sehen.",
       "conflictoCorto": "Eine andere Person hat dieses Dokument geändert. Laden Sie die Seite neu.",

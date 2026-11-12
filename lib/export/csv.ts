@@ -21,6 +21,8 @@ export const CSV_COLUMNS = [
   "total",
   "iban",
   "aprobado_el",
+  // B11: la categoría contable va al final para no mover las columnas que ya importa alguien.
+  "categoria",
 ] as const;
 
 export type ExportRow = {
@@ -29,6 +31,8 @@ export type ExportRow = {
   /** Datos vigentes (corregidos si los hay); null si nunca se extrajo nada. */
   invoice: InvoiceExtraction | null;
   approvedAt: string | null;
+  /** Categoría contable que decidió la persona (B11); null si no se puso ninguna. */
+  category: string | null;
 };
 
 /** Excel ejecuta las celdas que empiezan por estos signos: se antepone un apóstrofo. */
@@ -63,6 +67,7 @@ function row(r: ExportRow): string {
     money(i?.total_amount.value ?? null),
     i?.iban.value ?? null,
     r.approvedAt,
+    r.category,
   ]
     .map(cell)
     .join(";");
