@@ -12,6 +12,23 @@ const nextConfig: NextConfig = {
     // 4,5 MB: allí se limita a 4 MB más el margen de multipart. En local se mantienen los 10 MB.
     serverActions: { bodySizeLimit: process.env.VERCEL ? "4.4mb" : "11mb" },
   },
+  // Cabeceras de seguridad en todas las respuestas (hallazgo M-5 de la auditoría del 2026-11-12).
+  // No se define `script-src`: Next inyecta scripts propios y una política mal puesta rompería la app
+  // en silencio. Lo que sí se cierra es el marcado de la aplicación en sitios de terceros.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
