@@ -142,10 +142,10 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 | RR-12 | Enlace firmado de Storage válido 5 minutos: reenviable | Baja | Medio | Aceptado; el visor incrustado evita que el enlace salga del navegador en el caso normal |
 | RR-13 | Sin cuota de Storage por espacio: un cliente puede llenar el proyecto compartido | Baja | Medio | Apuntado para B8: límite por espacio y alerta de uso |
 | RR-14 | Purgar `extracted` a los 90 días hace que la detección de duplicados deje de ver facturas más antiguas | Cierta | Bajo | Consecuencia buscada de la minimización (nDSG). Queda escrito aquí y en el runbook |
-| RR-15 | **Sin copias ni restauración** del proyecto Supabase (plan gratuito, auditoría A-2) | Media | Alto (pérdida irrecuperable de datos de clientes) | **Abierto, decide Vidal** (coste): Supabase Pro o volcado propio. Ver `docs/runbooks/restaurar.md`. Bloquea el primer cliente real (constitución §6.5) |
+| RR-15 | **Sin copias ni restauración** del proyecto Supabase (plan gratuito, auditoría A-2) | Media | Alto (pérdida irrecuperable de datos de clientes) | **Aceptado con datos de prueba (ADR-0014).** Antes del primer cliente real: Supabase Pro o volcado propio, ver `docs/runbooks/restaurar.md` (constitución §6.5) |
 | RR-16 | Sin MFA ni protección de contraseñas filtradas en el `auth.users` compartido (auditoría A-3) | Media | Medio | **Abierto, decide Vidal**: se activa en el Dashboard de Supabase Auth y afecta a las demás apps del proyecto |
 | RR-17 | `vercel.json` fija `zrh1`, pero puede no aplicarse en Hobby: las funciones correrían en EE. UU. y el PDF se procesaría fuera de Suiza (auditoría M-6) | Media | Alto | Comprobar la región real tras el primer despliegue (cabecera `x-vercel-id`). Si no es `zrh1`, no se procesan facturas reales hasta resolverlo |
-| RR-18 | Hobby es solo uso no comercial (auditoría M-7) | Cierta | Bajo hoy | Pasar a Pro antes del primer cliente de pago; decisión de Vidal |
+| RR-18 | Hobby es solo uso no comercial (auditoría M-7) | Cierta | Bajo hoy | Aceptado para demo y portfolio (ADR-0014). Pro antes del primer cliente de pago |
 | RR-19 | La Edge Function `flowpilot-embed` es el único código fuera de `tsc` y sin Zod (auditoría M-4) | Baja | Bajo | Entrada acotada a 4000 caracteres y bearer service-role; pendiente moverla bajo comprobación de tipos |
 
 ---

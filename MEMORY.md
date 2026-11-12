@@ -31,6 +31,8 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 13 | MVP orquestado: proveedor `local` sin API de pago, migraciones aditivas sin preguntar, Vercel Hobby, embeddings con pgvector + gte-small en Supabase | ADR-0012 |
 | 14 | B7: next-intl sin segmento `[locale]`; idioma del espacio en `/panel/[id]`, `Accept-Language` fuera; `de` por defecto; zona horaria siempre `Europe/Zurich`; sin selector de idioma | — |
 
+- **14 (2026-11-12) · Planes gratuitos.** Vercel Hobby y Supabase Free; schema `flowpilot` en el proyecto de Zúrich ya existente; solo datos de prueba hasta el primer cliente real. ADR-0014.
+
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
 - Aviso aceptado: `authenticated_security_definer_function_executable` para `is_member`, `has_role`, `create_workspace`, `create_invitation`, `accept_invitation`, `my_pending_invitations` y `accept_invitation_by_id`. Intencionado (las políticas los necesitan; solo responden sobre el propio usuario).
@@ -41,7 +43,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich.
 **Lo que necesita a Vidal (no avanza sin él):**
 1. B10: crear el proyecto en Vercel (el conector devuelve 403), pegar las 4 claves secretas solo en Production y comprobar la región real (`zrh1`). `docs/runbooks/desplegar.md`.
-2. Coste: copias de seguridad (Supabase Pro o volcado propio, A-2 / RR-15) y Vercel Pro antes del primer cliente de pago.
+2. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
 3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
 4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
 5. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
