@@ -3,6 +3,11 @@ node_modules/
 out/
 dist/
 coverage/
+# Playwright (E2E, spec 005 T7)
+tests/e2e/.resultados/
+playwright-report/
+blob-report/
+.playwright/
 .env
 .env*.local
 .vercel/
