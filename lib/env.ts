@@ -35,6 +35,8 @@ const optionalToken = z.preprocess(emptyAsMissing, z.string().min(32).optional()
 
 export const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  // Edge Functions (`flowpilot-embed`). Si falta, se deduce de NEXT_PUBLIC_SUPABASE_URL.
+  SUPABASE_EDGE_URL: z.preprocess(emptyAsMissing, z.url().optional()),
   // Obligatoria: nunca se elige proveedor de IA en silencio. Solo `simulated` existe (ADR-0009).
   AI_PROVIDER: z.enum(["simulated", "openai", "anthropic"]),
   AI_MIN_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.8),
