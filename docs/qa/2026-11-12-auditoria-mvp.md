@@ -9,6 +9,11 @@
 
 ---
 
+## 0. Estado tras los arreglos (2026-11-12, posterior a la auditoría)
+
+**Verified:** A-1 y M-1 corregidos con la migración 0014 (`20261112160000`, aplicada en Zúrich; 3 pruebas nuevas en `tests/rls/validation.test.ts`, 200 pruebas RLS en verde). M-3 corregido (la Edge Function exige el bearer `service_role`; la clave publicable devuelve 401). M-5 corregido (cabeceras en `next.config.ts`). CI en verde (app, rls, e2e, compose, worker-image).
+**Pending:** A-2 (sin copias ni PITR en plan gratuito), A-3 (MFA y protección de contraseñas filtradas en `auth.users` compartido), M-2, M-4, M-6, M-7. Los tres primeros requieren decisión o coste de Vidal.
+
 ## 1. Veredicto
 
 **A un cliente suizo de pago, hoy no. A una demo o un piloto con datos que no sean de un cliente real, sí.**
