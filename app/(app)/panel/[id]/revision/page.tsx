@@ -2,41 +2,62 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { z } from "zod";
+import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { effectiveInvoice, isSimulated } from "@/lib/review/corrections";
 import { createClient } from "@/lib/supabase/server";
 import { validationResult } from "@/lib/validation/schema";
 
-export const metadata: Metadata = { title: "Revisión · FlowPilot AI" };
-
-const money = new Intl.NumberFormat("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export async function generateMetadata({ params }: PageProps<"/panel/[id]/revision">): Promise<Metadata> {
+  const { id } = await params;
+  const t = await getTranslations({ locale: await workspaceLocale(id), namespace: "revision" });
+  return { title: t("titulo") };
+}
 
 export default function ReviewInboxPage({ params }: PageProps<"/panel/[id]/revision">) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p className="text-zinc-500">Cargando…</p>}>
-        <Inbox params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-8" aria-busy="true" />}>
+      <Inbox params={params} />
+    </Suspense>
   );
 }
 
-function summary(validation: unknown): { label: string; cls: string } {
+/** Resumen de la validación sin texto: la pantalla decide cómo se dice en cada idioma. */
+type RuleSummary =
+  | { kind: "sinValidar" | "ilegible" | "listo" }
+  | { kind: "errores" | "avisos"; total: number };
+
+function summarise(validation: unknown): RuleSummary {
   const parsed = validationResult.safeParse(validation);
-  if (!parsed.success) return { label: validation == null ? "Sin validar" : "Validación ilegible", cls: "bg-zinc-100" };
+  if (!parsed.success) return { kind: validation == null ? "sinValidar" : "ilegible" };
   const fails = parsed.data.rules.filter((r) => r.status === "fail").length;
   const warns = parsed.data.rules.filter((r) => r.status === "warn").length;
-  if (fails > 0) return { label: `${fails} ${fails === 1 ? "error" : "errores"}`, cls: "bg-red-100 text-red-800" };
-  if (warns > 0) return { label: `${warns} ${warns === 1 ? "aviso" : "avisos"}`, cls: "bg-amber-100 text-amber-800" };
-  return { label: "Listo para aprobar", cls: "bg-emerald-100 text-emerald-800" };
+  if (fails > 0) return { kind: "errores", total: fails };
+  if (warns > 0) return { kind: "avisos", total: warns };
+  return { kind: "listo" };
 }
+
+const SUMMARY_CLASS: Record<RuleSummary["kind"], string> = {
+  sinValidar: "bg-zinc-100",
+  ilegible: "bg-zinc-100",
+  errores: "bg-red-100 text-red-800",
+  avisos: "bg-amber-100 text-amber-800",
+  listo: "bg-emerald-100 text-emerald-800",
+};
 
 async function Inbox({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   await requireUser();
+  const locale = await workspaceLocale(id);
+  const [t, tc, format] = await Promise.all([
+    getTranslations({ locale, namespace: "revision" }),
+    getTranslations({ locale, namespace: "comun" }),
+    getFormatter({ locale }),
+  ]);
   const supabase = await createClient();
   const [{ data: ws }, { data: docs, error }] = await Promise.all([
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
@@ -52,30 +73,32 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
   // Un fallo de lectura no debe parecer una bandeja vacía.
   if (error) throw new Error(`documents: ${error.code}`);
 
+  const money = (value: number) => format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
   return (
-    <>
-      <Link href={`/panel/${ws.id}`} className="text-sm text-zinc-600 underline">← {ws.name}</Link>
+    <main lang={locale} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-8">
+      <Link href={`/panel/${ws.id}`} className="text-sm text-zinc-600 underline">{tc("volverA", { nombre: ws.name })}</Link>
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-semibold">Revisión</h1>
-        <span className="text-sm text-zinc-500">{docs?.length ?? 0} pendientes</span>
+        <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
+        <span className="text-sm text-zinc-500">{t("pendientes", { total: docs?.length ?? 0 })}</span>
       </div>
       {!docs || docs.length === 0 ? (
-        <p className="text-zinc-600">No hay documentos pendientes de revisión.</p>
+        <p className="text-zinc-600">{t("vacio")}</p>
       ) : (
         <table className="w-full text-left text-sm">
           <thead className="border-b border-zinc-200 text-zinc-500">
             <tr>
-              <th className="py-2">Proveedor</th>
-              <th>Número</th>
-              <th className="text-right">Total</th>
-              <th className="text-right">Confianza</th>
-              <th>Estado</th>
+              <th className="py-2">{t("columnas.proveedor")}</th>
+              <th>{t("columnas.numero")}</th>
+              <th className="text-right">{t("columnas.total")}</th>
+              <th className="text-right">{t("columnas.confianza")}</th>
+              <th>{t("columnas.estado")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
             {docs.map((d) => {
               const data = effectiveInvoice(d.extracted, d.reviewed);
-              const state = summary(d.validation);
+              const state = summarise(d.validation);
               const name = data?.supplier_name.value ?? d.original_name;
               return (
                 <tr key={d.id}>
@@ -83,15 +106,26 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
                     <Link href={`/panel/${ws.id}/revision/${d.id}`} className="underline">
                       {name}
                     </Link>
-                    {isSimulated(d.extracted) && !name.includes("simulado") ? <span className="ml-2 text-xs text-zinc-500">(simulado)</span> : null}
+                    {/* `simulado` aquí es el marcador que escribe el proveedor simulado en el nombre, no texto de interfaz. */}
+                    {isSimulated(d.extracted) && !name.includes("simulado") ? (
+                      <span className="ml-2 text-xs text-zinc-500">{t("simulado")}</span>
+                    ) : null}
                   </td>
-                  <td>{data?.invoice_number.value ?? "—"}</td>
+                  <td>{data?.invoice_number.value ?? tc("vacio")}</td>
                   <td className="text-right tabular-nums">
-                    {data?.total_amount.value != null ? `${data.currency.value ?? ""} ${money.format(data.total_amount.value)}` : "—"}
+                    {data?.total_amount.value != null
+                      ? t("importe", { moneda: data.currency.value ?? "", importe: money(data.total_amount.value) })
+                      : tc("vacio")}
                   </td>
-                  <td className="text-right tabular-nums">{d.confidence != null ? `${Math.round(d.confidence * 100)} %` : "—"}</td>
+                  <td className="text-right tabular-nums">
+                    {d.confidence != null ? format.number(d.confidence, { style: "percent", maximumFractionDigits: 0 }) : tc("vacio")}
+                  </td>
                   <td>
-                    <span className={`rounded-full px-2 py-1 text-xs ${state.cls}`}>{state.label}</span>
+                    <span className={`rounded-full px-2 py-1 text-xs ${SUMMARY_CLASS[state.kind]}`}>
+                      {state.kind === "errores" || state.kind === "avisos"
+                        ? t(`resumen.${state.kind}`, { total: state.total })
+                        : t(`resumen.${state.kind}`)}
+                    </span>
                   </td>
                 </tr>
               );
@@ -99,6 +133,6 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
           </tbody>
         </table>
       )}
-    </>
+    </main>
   );
 }

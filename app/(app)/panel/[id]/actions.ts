@@ -3,7 +3,10 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,7 +27,12 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
     email: formData.get("email"),
     role: formData.get("role"),
   });
-  if (!parsed.success) return { error: "Revisa el email y el rol." };
+  if (!parsed.success) {
+    const workspace = z.uuid().safeParse(formData.get("workspaceId"));
+    const locale = workspace.success ? await workspaceLocale(workspace.data) : DEFAULT_LOCALE;
+    const t = await getTranslations({ locale, namespace: "espacio.invitar" });
+    return { error: t("errores.datos") };
+  }
 
   const supabase = await createClient();
   const { data: token, error } = await supabase.rpc("create_invitation", {
@@ -32,7 +40,10 @@ export async function createInvitation(_prev: InviteState, formData: FormData): 
     p_email: parsed.data.email,
     p_role: parsed.data.role,
   });
-  if (error || !token) return { error: "No se pudo crear la invitación. Solo el propietario puede invitar." };
+  if (error || !token) {
+    const t = await getTranslations({ locale: await workspaceLocale(parsed.data.workspaceId), namespace: "espacio.invitar" });
+    return { error: t("errores.crear") };
+  }
 
   const origin = (await headers()).get("origin") ?? "http://localhost:3100";
   revalidatePath(`/panel/${parsed.data.workspaceId}`);

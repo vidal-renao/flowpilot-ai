@@ -1,12 +1,32 @@
 // © 2026 VIDAL ECOSYSTEM
+import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { browserLocale } from "@/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await browserLocale();
+  const t = await getTranslations({ locale, namespace: "portada" });
+  return { title: t("titulo"), description: t("descripcion") };
+}
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-3xl font-semibold">FlowPilot AI</h1>
-      <p className="text-zinc-600">Fase 1 · Núcleo. En construcción.</p>
-      <Link href="/panel" className="rounded-md bg-zinc-900 px-4 py-2 text-white">Entrar al panel</Link>
+    <Suspense fallback={<main className="flex flex-1 flex-col" />}>
+      <Portada />
+    </Suspense>
+  );
+}
+
+async function Portada() {
+  const locale = await browserLocale();
+  const t = await getTranslations({ locale, namespace: "portada" });
+  return (
+    <main lang={locale} className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+      <h1 className="text-3xl font-semibold">{t("titulo")}</h1>
+      <p className="text-zinc-600">{t("subtitulo")}</p>
+      <Link href="/panel" className="rounded-md bg-zinc-900 px-4 py-2 text-white">{t("entrar")}</Link>
     </main>
   );
 }

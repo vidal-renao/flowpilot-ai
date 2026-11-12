@@ -11,6 +11,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - **B4:** cerrado el 2026-11-09; pendiente S7 en `docs/qa/2026-11-09-t9-seguridad-b4.md`.
 - **B3:** cerrado el 2026-11-09 con proveedor simulado; pendientes S5 y S6 en `docs/qa/2026-11-09-t9-seguridad-b3.md`.
 - **B9 (seguridad y nDSG):** modelo de amenazas en `docs/SECURITY.md` (constitución §5.6) y purga por retención. S3, S6 y S7 cerrados; S1, S2 y S5 mitigados con plan escrito; **S4 abierto** (lo cierra la auditoría independiente de Vidal). Estado en `docs/qa/2026-11-12-b9-seguridad.md`. Migración `20261112120000_retention_purge.sql` **sin aplicar**: la aplica Vidal con la lista de `docs/runbooks/purga-de-retencion.md` §5. Contradicciones de ADR-0005 pendientes de ADR: purgar `audit_log` a los 12 meses (los triggers lo impiden) y plazo de los metadatos del documento.
+- **B7:** idiomas DE/EN/ES con next-intl (2026-11-12, `docs/journal/2026-11-12.md`); el idioma sale de `workspaces.locale` y, sin espacio, de `Accept-Language`. Pendiente: Vidal repasa las cadenas alemanas marcadas en el journal.
 
 ## Decisiones cerradas
 | # | Decisión | ADR |
@@ -28,6 +29,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 11 | B4: tolerancia 0,05 CHF; duplicado por CHE + número o archivo; cambio de IBAN = fail; sin aprobación automática | ADR-0010 |
 | 12 | B5: revisan owner/editor/reviewer; aprobar con errores confirmando cada uno; sin aprobación automática; CSV con punto decimal; pantallas en español | ADR-0011 |
 | 13 | MVP orquestado: proveedor `local` sin API de pago, migraciones aditivas sin preguntar, Vercel Hobby, embeddings con pgvector + gte-small en Supabase | ADR-0012 |
+| 14 | B7: next-intl sin segmento `[locale]`; idioma del espacio en `/panel/[id]`, `Accept-Language` fuera; `de` por defecto; zona horaria siempre `Europe/Zurich`; sin selector de idioma | — |
 
 ## Abierto
 - `flowpilot` expuesto en la Data API (Vidal, 2026-10-30 00:41; confirmado por el Security Advisor).
@@ -71,7 +73,7 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 - `SUPABASE_SERVICE_ROLE_KEY` en dev: clave secreta propia `flowpilot_dev` (`sb_secret_`).
 - Clave pública usada: legacy `anon` del proyecto. Pendiente: crear una publishable key propia `flowpilot` en el Dashboard y sustituirla.
 - `auth.users` es compartido con las otras apps del proyecto: cualquier cuenta existente puede entrar (solo ve sus espacios de FlowPilot).
-- UI en español de momento; next-intl DE/EN/ES pendiente.
+- UI en DE/EN/ES con next-intl desde B7 (2026-11-12); por defecto `de`.
 
 ## Invitaciones y auditoría (0004, decisión de Vidal 2026-10-30)
 - Invitación por enlace de un solo uso (7 días); el propietario lo copia y lo envía. Solo se guarda el SHA-256 del token. Email automático (Resend) en fase 2.
@@ -105,7 +107,7 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_
 ## Datos fijos
 - Supabase: `upuhppsbolpdpaighzfq`, eu-central-2. Otros schemas presentes (no tocar): `aura_core`, `cuadrante`, `jobpilot`, `omnisciencia`, `opspilot`, `staypilot`, `private`, `public`.
 - Vercel team: `team_pq3l7uTjuKaC5k0zDjFoS6nz` (Hobby).
-- i18n: next-intl DE / EN / ES.
+- i18n: next-intl 4.15.1, DE / EN / ES, catálogos en `messages/`, configuración en `i18n/`.
 
 ---
 

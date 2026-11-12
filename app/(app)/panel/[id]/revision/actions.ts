@@ -3,7 +3,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { EDITABLE_FIELDS } from "@/lib/review/corrections";
 import { REJECT_REASONS, rejectReview, saveReview, type RejectReason } from "@/lib/server/review";
@@ -13,19 +16,15 @@ export type ReviewState = { error?: string; fields?: string[]; fails?: string[];
 
 const base = z.object({ workspaceId: z.uuid(), documentId: z.uuid(), version: z.coerce.number().int().min(0) });
 
-const FIELD_LABELS: Record<string, string> = {
-  supplier_name: "Proveedor",
-  supplier_vat_id: "Número CHE",
-  invoice_number: "Número de factura",
-  invoice_date: "Fecha",
-  due_date: "Vencimiento",
-  currency: "Moneda",
-  net_amount: "Neto",
-  vat_rate: "Tipo de IVA",
-  vat_amount: "IVA",
-  total_amount: "Total",
-  iban: "IBAN",
-};
+/** Los mensajes de la acción salen en el idioma del espacio de trabajo, no en el del navegador. */
+async function messages(workspaceId: string) {
+  const locale = await workspaceLocale(workspaceId);
+  const [t, tCampos] = await Promise.all([
+    getTranslations({ locale, namespace: "revisionDoc" }),
+    getTranslations({ locale, namespace: "campos" }),
+  ]);
+  return { t, tCampos };
+}
 
 function paths(workspaceId: string, documentId: string) {
   revalidatePath(`/panel/${workspaceId}/revision`);
@@ -36,7 +35,12 @@ function paths(workspaceId: string, documentId: string) {
 export async function reviewAction(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
   const user = await requireUser();
   const ids = base.safeParse(Object.fromEntries(formData));
-  if (!ids.success) return { error: "Solicitud no válida. Recarga la página." };
+  if (!ids.success) {
+    // Sin espacio de trabajo fiable: se usa el idioma por defecto de la aplicación.
+    const t = await getTranslations({ locale: DEFAULT_LOCALE, namespace: "revisionDoc" });
+    return { error: t("errores.solicitud") };
+  }
+  const { t, tCampos } = await messages(ids.data.workspaceId);
   const approve = formData.get("intent") === "approve";
   const confirmed = formData
     .getAll("confirmed")
@@ -67,15 +71,18 @@ export async function reviewAction(_prev: ReviewState, formData: FormData): Prom
       paths(ids.data.workspaceId, ids.data.documentId);
       return { saved: true };
     case "invalid_fields":
-      return { error: `Revisa estos campos: ${result.fields.map((f) => FIELD_LABELS[f] ?? f).join(", ")}.`, fields: result.fields };
+      return {
+        error: t("errores.campos", { campos: result.fields.map((f) => tCampos(f)).join(", ") }),
+        fields: result.fields,
+      };
     case "unconfirmed_errors":
-      return { error: "Hay errores sin confirmar. Marca cada uno y escribe un motivo, o corrige los datos.", fails: result.fails };
+      return { error: t("errores.sinConfirmar"), fails: result.fails };
     case "conflict":
-      return { error: "Otra persona ha cambiado este documento. Recarga la página para ver la versión actual." };
+      return { error: t("errores.conflicto") };
     case "no_data":
-      return { error: "Este documento no tiene datos extraídos. Recházalo o espera a que se procese." };
+      return { error: t("errores.sinDatos") };
     case "not_found":
-      return { error: "No encuentro este documento o no tienes acceso." };
+      return { error: t("errores.noEncontrado") };
   }
 }
 
@@ -84,7 +91,14 @@ const rejectSchema = base.extend({ reason: z.enum(Object.keys(REJECT_REASONS) as
 export async function rejectAction(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
   const user = await requireUser();
   const parsed = rejectSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Elige un motivo de rechazo." };
+  if (!parsed.success) {
+    const workspaceId = z.uuid().safeParse(formData.get("workspaceId"));
+    const t = workspaceId.success
+      ? (await messages(workspaceId.data)).t
+      : await getTranslations({ locale: DEFAULT_LOCALE, namespace: "revisionDoc" });
+    return { error: t("errores.motivo") };
+  }
+  const { t } = await messages(parsed.data.workspaceId);
   const result = await rejectReview({
     actorId: user.id,
     documentId: parsed.data.documentId,
@@ -95,7 +109,5 @@ export async function rejectAction(_prev: ReviewState, formData: FormData): Prom
     paths(parsed.data.workspaceId, parsed.data.documentId);
     redirect(`/panel/${parsed.data.workspaceId}/revision`);
   }
-  return {
-    error: result.status === "conflict" ? "Otra persona ha cambiado este documento. Recarga la página." : "No encuentro este documento o no tienes acceso.",
-  };
+  return { error: result.status === "conflict" ? t("errores.conflictoCorto") : t("errores.noEncontrado") };
 }

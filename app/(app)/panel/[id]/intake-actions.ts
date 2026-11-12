@@ -3,7 +3,10 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { workspaceLocale } from "@/i18n/server";
 import { generateWebhookSecret } from "@/lib/crypto/secrets";
 import { requireUser } from "@/lib/auth";
 import { ingestPdf } from "@/lib/intake";
@@ -14,6 +17,19 @@ export type SourceSecretState = { error?: string; url?: string; secret?: string 
 export type UploadState = { error?: string; ok?: boolean };
 
 const ws = z.uuid();
+
+/** Los mensajes salen en el idioma del espacio; sin espacio fiable, en el idioma por defecto. */
+async function entradas(workspaceId: unknown) {
+  const parsed = ws.safeParse(workspaceId);
+  const locale = parsed.success ? await workspaceLocale(parsed.data) : DEFAULT_LOCALE;
+  return getTranslations({ locale, namespace: "espacio.entradas" });
+}
+
+async function subir(workspaceId: unknown) {
+  const parsed = ws.safeParse(workspaceId);
+  const locale = parsed.success ? await workspaceLocale(parsed.data) : DEFAULT_LOCALE;
+  return getTranslations({ locale, namespace: "espacio.subir" });
+}
 
 async function webhookUrl(sourceId: string): Promise<string> {
   const origin = (await headers()).get("origin") ?? "http://localhost:3100";
@@ -26,7 +42,7 @@ export async function createSource(_prev: SourceSecretState, formData: FormData)
     workspaceId: formData.get("workspaceId"),
     name: formData.get("name"),
   });
-  if (!parsed.success) return { error: "Pon un nombre (máximo 80 caracteres)." };
+  if (!parsed.success) return { error: (await entradas(formData.get("workspaceId")))("errores.nombre") };
 
   const secret = generateWebhookSecret();
   const sealed = sealSecret(secret);
@@ -36,7 +52,7 @@ export async function createSource(_prev: SourceSecretState, formData: FormData)
     .insert({ workspace_id: parsed.data.workspaceId, name: parsed.data.name, secret_ciphertext: sealed.ciphertext, secret_key_version: sealed.version })
     .select("id")
     .single();
-  if (error || !data) return { error: "No se pudo crear la entrada. Solo el propietario puede hacerlo." };
+  if (error || !data) return { error: (await entradas(parsed.data.workspaceId))("errores.crear") };
 
   revalidatePath(`/panel/${parsed.data.workspaceId}`);
   return { url: await webhookUrl(data.id), secret };
@@ -48,7 +64,7 @@ export async function rotateSource(_prev: SourceSecretState, formData: FormData)
     workspaceId: formData.get("workspaceId"),
     sourceId: formData.get("sourceId"),
   });
-  if (!parsed.success) return { error: "Entrada no válida." };
+  if (!parsed.success) return { error: (await entradas(formData.get("workspaceId")))("errores.invalida") };
 
   const secret = generateWebhookSecret();
   const sealed = sealSecret(secret);
@@ -59,7 +75,7 @@ export async function rotateSource(_prev: SourceSecretState, formData: FormData)
     .eq("id", parsed.data.sourceId)
     .eq("workspace_id", parsed.data.workspaceId)
     .select("id");
-  if (error || !data || data.length === 0) return { error: "No se pudo rotar. Solo el propietario puede hacerlo." };
+  if (error || !data || data.length === 0) return { error: (await entradas(parsed.data.workspaceId))("errores.rotar") };
 
   revalidatePath(`/panel/${parsed.data.workspaceId}`);
   return { url: await webhookUrl(parsed.data.sourceId), secret };
@@ -82,25 +98,27 @@ export async function setSourceActive(formData: FormData): Promise<void> {
   revalidatePath(`/panel/${parsed.data.workspaceId}`);
 }
 
-const UPLOAD_ERRORS: Record<string, string> = {
-  too_large: "El PDF supera el tamaño máximo (10 MB).",
-  not_pdf: "El archivo no es un PDF.",
-  empty: "El archivo está vacío.",
-  forbidden: "Solo el propietario o un editor pueden subir documentos.",
-  storage: "No se pudo guardar el archivo. Inténtalo de nuevo.",
-  internal: "No se pudo registrar el documento. Inténtalo de nuevo.",
-};
+/** Motivos de fallo de `ingestPdf` con mensaje propio. */
+const UPLOAD_REASONS = ["too_large", "not_pdf", "empty", "forbidden", "storage", "internal"] as const;
+type UploadReason = (typeof UPLOAD_REASONS)[number];
+
+function isUploadReason(value: string): value is UploadReason {
+  return (UPLOAD_REASONS as readonly string[]).includes(value);
+}
 
 export async function uploadDocument(_prev: UploadState, formData: FormData): Promise<UploadState> {
   const user = await requireUser();
   const workspaceId = ws.safeParse(formData.get("workspaceId"));
   const file = formData.get("file");
-  if (!workspaceId.success || !(file instanceof File)) return { error: "Elige un PDF." };
+  if (!workspaceId.success || !(file instanceof File)) {
+    return { error: (await subir(formData.get("workspaceId")))("errores.elige") };
+  }
+  const t = await subir(workspaceId.data);
 
   // Comprobación previa con la sesión del usuario (RLS); ingest_document lo vuelve a comprobar.
   const supabase = await createClient();
   const { data: allowed } = await supabase.rpc("has_role", { ws: workspaceId.data, roles: ["owner", "editor"] });
-  if (!allowed) return { error: UPLOAD_ERRORS.forbidden };
+  if (!allowed) return { error: t("errores.forbidden") };
 
   const result = await ingestPdf({
     workspaceId: workspaceId.data,
@@ -108,7 +126,7 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
     fileName: file.name,
     bytes: new Uint8Array(await file.arrayBuffer()),
   });
-  if (!result.ok) return { error: UPLOAD_ERRORS[result.reason] ?? UPLOAD_ERRORS.internal };
+  if (!result.ok) return { error: isUploadReason(result.reason) ? t(`errores.${result.reason}`) : t("errores.internal") };
 
   revalidatePath(`/panel/${workspaceId.data}`);
   revalidatePath(`/panel/${workspaceId.data}/documentos`);

@@ -2,8 +2,9 @@
 // Correcciones, recálculo de reglas y mensajes claros (spec 005, REQ-B5-02 y 03; ADR-0011).
 import { describe, expect, it } from "vitest";
 import { applyCorrections, EDITABLE_FIELDS, effectiveInvoice, isSimulated, parseCorrections } from "@/lib/review/corrections";
-import { ruleMessage } from "@/lib/review/messages";
+import { ruleMessage, type RuleMessageLookup } from "@/lib/review/messages";
 import { RULE_CODES, validateInvoice } from "@/lib/validation/rules";
+import es from "@/messages/es.json";
 
 const sure = <T>(value: T) => ({ value, confidence: 0.95 });
 const draft = {
@@ -99,20 +100,26 @@ describe("applyCorrections y recálculo", () => {
 });
 
 describe("mensajes claros", () => {
+  // Desde B7 el texto vive en `messages/<idioma>.json`; aquí se prueba el enlace regla → mensaje
+  // contra el catálogo español, que es el que tenía estos mensajes antes.
+  const lookup: RuleMessageLookup = (code, status) => es.reglas[code][status];
+
   it("cada regla tiene mensaje para aviso y error, sin datos del documento", () => {
     for (const code of RULE_CODES) {
       for (const status of ["warn", "fail"] as const) {
-        const text = ruleMessage({ code, status, field: null });
+        const text = ruleMessage({ code, status, field: null }, lookup);
         expect(text.length).toBeGreaterThan(10);
       }
     }
   });
 
   it("el cambio de IBAN pide confirmarlo con el proveedor (S7)", () => {
-    expect(ruleMessage({ code: "iban_changed", status: "fail", field: "iban" })).toContain("Confírmalo con el proveedor");
+    expect(ruleMessage({ code: "iban_changed", status: "fail", field: "iban" }, lookup)).toContain(
+      "Confírmalo con el proveedor",
+    );
   });
 
   it("una regla en ok no genera mensaje", () => {
-    expect(ruleMessage({ code: "duplicate", status: "ok", field: null })).toBe("");
+    expect(ruleMessage({ code: "duplicate", status: "ok", field: null }, lookup)).toBe("");
   });
 });
