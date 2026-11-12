@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --exclude \"tests/rls/**\"",
     "test:rls": "vitest run tests/rls --fileParallelism=false",
+    "test:e2e": "playwright test",
     "n8n:bootstrap": "node --disable-warning=ExperimentalWarning scripts/n8n-bootstrap.mts"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^22.20.5",
     "@types/pg": "^8.23.1",

@@ -46,6 +46,14 @@ async function doc(ws: string, draft: Draft | null, opts: { sha?: string; status
   return execution;
 }
 
+/** Aplica una corrección humana sobre el documento de esa ejecución (ADR-0011). */
+async function corregir(execution: string, draft: Draft): Promise<void> {
+  await db.query(
+    "update flowpilot.documents d set reviewed = $2::jsonb from flowpilot.executions e where e.id = $1 and d.id = e.document_id",
+    [execution, JSON.stringify(extracted(draft))],
+  );
+}
+
 async function context(execution: string) {
   return (await server<{ duplicate: boolean; iban_changed: boolean }>("select * from flowpilot.validation_context($1)", [execution]))[0];
 }
@@ -109,6 +117,20 @@ describe("validation_context: duplicados", () => {
     expect((await context(await doc(WS, {})))?.duplicate).toBe(false);
   });
 
+  it("la corrección humana manda: corregido el número, el reenvío es duplicado (A-1)", async () => {
+    // Caso real del MVP: el extractor no lee bien el número y una persona lo corrige.
+    const primero = await doc(WS, { number: "ESCANEO-ILEGIBLE" });
+    await corregir(primero, { number: "F-002" });
+    expect((await context(await doc(WS, { number: "F-002" })))?.duplicate).toBe(true);
+  });
+
+  it("corregir el número del documento nuevo también lo compara con el histórico", async () => {
+    await doc(WS, { number: "F-003" });
+    const segundo = await doc(WS, { number: "ILEGIBLE" });
+    await corregir(segundo, { number: "F-003" });
+    expect((await context(segundo))?.duplicate).toBe(true);
+  });
+
   it("otro número de factura no es duplicado", async () => {
     await doc(WS, { number: "R-1" });
     expect((await context(await doc(WS, { number: "R-2" })))?.duplicate).toBe(false);
@@ -116,6 +138,14 @@ describe("validation_context: duplicados", () => {
 });
 
 describe("validation_context: cambio de IBAN", () => {
+  it("un IBAN corregido a mano no se cuenta como cambio de banco (M-1)", async () => {
+    // El extractor leyó mal el IBAN del primer documento y una persona lo arregló:
+    // la segunda factura del mismo proveedor trae ese mismo IBAN, así que no ha cambiado nada.
+    const primero = await doc(WS, { number: "R-1", iban: "CH4431999123000889012" });
+    await corregir(primero, { number: "R-1", iban: "CH9300762011623852957" });
+    expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(false);
+  });
+
   it("el último documento del proveedor tenía otro IBAN", async () => {
     await doc(WS, { number: "R-1", iban: "CH4431999123000889012" });
     expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(true);
