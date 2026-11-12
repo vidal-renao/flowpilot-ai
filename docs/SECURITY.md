@@ -136,9 +136,9 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 | RR-6 | Un documento que se queda en `revision` o en `fallido` conserva `extracted` sin plazo: ADR-0005 solo fija plazo para lo terminal | Media | Medio | La purga no los toca a propósito. Propuesta: rechazar automáticamente lo que lleve más de N días en revisión, decisión de Vidal |
 | RR-7 | `flowpilot` expuesto en la Data API: la RLS es la única barrera ante la clave publicable | Cierta | Alto si una política falla | Aceptado y apuntado en `MEMORY.md`. Lo compensan los tests RLS con pruebas de control, y `force row level security` en todas las tablas |
 | RR-8 | `auth.users` compartido: cualquier cuenta del proyecto puede entrar en FlowPilot | Cierta | Bajo (solo ve sus propios espacios) | Aceptado (decisión de Vidal del 2026-10-30). Documentar en los términos del cliente |
-| RR-9 | `lib/secrets.ts` carga una sola versión de clave (`CURRENT_KEY_VERSION = 1`): no hay rotación con dos claves a la vez | Cierta | Medio (rotar exige volver a cifrar en una pasada) | Procedimiento en el runbook. Arreglo propuesto: `FLOWPILOT_SECRETS_KEY_PREVIOUS` + versión 2, tarea del agente `api` con su ADR |
+| RR-9 | Rotación de `FLOWPILOT_SECRETS_KEY` | — | — | **Cerrado en código**: `FLOWPILOT_SECRETS_KEY_VERSION` + `FLOWPILOT_SECRETS_KEY_PREVIOUS` (anillo de dos claves, `lib/crypto/key-ring.ts`, con pruebas). Procedimiento en el runbook; sin probar con datos reales |
 | RR-10 | Si algún día se rota el JWT secret del proyecto en vez de la clave secreta propia, se invalidan a la vez `anon` y `service_role` heredadas y se ven afectadas **todas** las apps del proyecto compartido | Baja | Alto | El runbook de `service_role` lo prohíbe expresamente: se rota la clave secreta propia `flowpilot_dev`, que no tiene parada (se crean y revocan de una en una) |
-| RR-11 | La purga comparte token con el worker: quien tenga `FLOWPILOT_WORKER_TOKEN` puede provocar un borrado | Baja | Alto (irreversible) | Mitigado: la purga solo alcanza lo que ya pasó de plazo, tiene límite por pasada y deja auditoría. Propuesta para producción: token propio `FLOWPILOT_MAINTENANCE_TOKEN` |
+| RR-11 | La purga compartía token con el worker | — | — | **Cerrado en código**: la purga usa `FLOWPILOT_MAINTENANCE_TOKEN`, distinto de los otros dos (validado en `lib/env.ts`). Hay que configurarlo en Vercel y en el job programado |
 | RR-12 | Enlace firmado de Storage válido 5 minutos: reenviable | Baja | Medio | Aceptado; el visor incrustado evita que el enlace salga del navegador en el caso normal |
 | RR-13 | Sin cuota de Storage por espacio: un cliente puede llenar el proyecto compartido | Baja | Medio | Apuntado para B8: límite por espacio y alerta de uso |
 | RR-14 | Purgar `extracted` a los 90 días hace que la detección de duplicados deje de ver facturas más antiguas | Cierta | Bajo | Consecuencia buscada de la minimización (nDSG). Queda escrito aquí y en el runbook |
@@ -167,7 +167,7 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 2. Decidir las contradicciones 1 y 5 de §6 con el ADR-0013 (propuesto).
 3. Secretos en producción con Sealed Secrets y variables de Vercel (RR-1).
 4. DPA y política de privacidad antes de activar un proveedor de IA externo (RR-4).
-5. Token propio para mantenimiento (RR-11) y cuota de Storage por espacio (RR-13).
+5. Configurar `FLOWPILOT_MAINTENANCE_TOKEN` (RR-11, ya en código) y cuota de Storage por espacio (RR-13).
 6. Programar la purga (`pg_cron`, ver el runbook) y comprobar durante un mes que deja auditoría cada día.
 
 ---

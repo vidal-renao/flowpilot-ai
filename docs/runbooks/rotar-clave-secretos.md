@@ -4,7 +4,11 @@ La clave AES-256 con la que se cifran los secretos HMAC de los webhooks (ADR-000
 
 Rótala cada 12 meses, si sospechas que se ha expuesto, o cuando salga alguien con acceso al `.env.local`.
 
-> **Lo primero que hay que entender.** `flowpilot.sources.secret_ciphertext` guarda `v1:<base64>`, y `lib/secrets.ts` solo carga **una** clave (`CURRENT_KEY_VERSION = 1`). Si cambias la variable y no haces nada más, **todos los webhooks dejan de validar firmas**: el texto cifrado con la clave vieja no se puede descifrar con la nueva. No hay ventana con dos claves como en los tokens. Hay que descifrar con la vieja y volver a cifrar con la nueva en una pasada.
+> **Cómo funciona ahora (rotación con dos claves, sin parada).** Cada texto cifrado lleva su versión (`v1:…`, `v2:…`). La app carga la clave actual (`FLOWPILOT_SECRETS_KEY`, versión `FLOWPILOT_SECRETS_KEY_VERSION`) y, durante la rotación, la anterior (`FLOWPILOT_SECRETS_KEY_PREVIOUS`, versión − 1). Cifra siempre con la actual y descifra con la que indique el texto. Así los webhooks siguen validando mientras vuelves a cifrar.
+>
+> Pasos resumidos: (1) poner la clave nueva en `FLOWPILOT_SECRETS_KEY`, la vieja en `FLOWPILOT_SECRETS_KEY_PREVIOUS` y `FLOWPILOT_SECRETS_KEY_VERSION=2`; (2) reiniciar; (3) volver a cifrar las filas con el guion de §2, usando `v2` en lugar de `v1` y `secret_key_version: 2`; (4) comprobar §4; (5) cuando todas las filas sean `v2`, quitar `FLOWPILOT_SECRETS_KEY_PREVIOUS`. Los secretos que se creen o roten desde el panel ya salen en `v2`.
+>
+> El resto del documento describe el método anterior, con parada, que sigue siendo válido si prefieres no dejar dos claves en vivo.
 
 ## 0. Antes de empezar
 
