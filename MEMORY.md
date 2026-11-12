@@ -10,7 +10,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 - **B4:** cerrado el 2026-11-09; pendiente S7 en `docs/qa/2026-11-09-t9-seguridad-b4.md`.
 - **B3:** cerrado el 2026-11-09 con proveedor simulado; pendientes S5 y S6 en `docs/qa/2026-11-09-t9-seguridad-b3.md`.
-- **B9 (seguridad y nDSG):** modelo de amenazas en `docs/SECURITY.md` (constitución §5.6) y purga por retención. S3, S6 y S7 cerrados; S1, S2 y S5 mitigados con plan escrito; **S4 abierto** (lo cierra la auditoría independiente de Vidal). Estado en `docs/qa/2026-11-12-b9-seguridad.md`. Migración `20261112120000_retention_purge.sql` **sin aplicar**: la aplica Vidal con la lista de `docs/runbooks/purga-de-retencion.md` §5. Contradicciones de ADR-0005 pendientes de ADR: purgar `audit_log` a los 12 meses (los triggers lo impiden) y plazo de los metadatos del documento.
+- **B9 (seguridad y nDSG):** modelo de amenazas en `docs/SECURITY.md` (constitución §5.6) y purga por retención. S3, S6 y S7 cerrados; S1, S2 y S5 mitigados con plan escrito; **S4 abierto** (lo cierra la auditoría independiente de Vidal). Estado en `docs/qa/2026-11-12-b9-seguridad.md`. Migración `20261112120000_retention_purge.sql` aplicada: la aplica Vidal con la lista de `docs/runbooks/purga-de-retencion.md` §5. Contradicciones de ADR-0005 pendientes de ADR: purgar `audit_log` a los 12 meses (los triggers lo impiden) y plazo de los metadatos del documento.
 - **B7:** idiomas DE/EN/ES con next-intl (2026-11-12, `docs/journal/2026-11-12.md`); el idioma sale de `workspaces.locale` y, sin espacio, de `Accept-Language`. Pendiente: Vidal repasa las cadenas alemanas marcadas en el journal.
 
 ## Decisiones cerradas
@@ -38,10 +38,14 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
 ## Siguiente paso
-1. Plan `docs/plans/001-mvp-orquestado.md` en marcha: B5 (T7, T9, T10), B6 extracción local, B7 idiomas, B8 despliegue, B9 seguridad, B10 Puerta 1, B11 embeddings.
-2. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal (no reproducibles fuera); mientras, `npm run build` + `npm start`.
-2. Los 2 documentos de prueba de T11 se conservan para probar B2 (Vidal, 2026-11-06).
-3. Crear la publishable key propia `flowpilot`.
+Plan `docs/plans/001-mvp-orquestado.md`. B6, B7, B9 y B11 integrados el 2026-11-12; migraciones 0011 a 0013 aplicadas en Zúrich.
+1. B8: preparar el despliegue en Vercel (límite de 4,5 MB, región, variables, runbooks).
+2. B11 parte visible: enganchar la sugerencia de categoría en el detalle de revisión.
+3. B5 T7: E2E con Playwright.
+4. B10: desplegar y dejar la demo de la Puerta 1.
+5. Auditoría independiente final (cierra S4).
+6. Vidal repasa las cadenas alemanas marcadas en `docs/journal/2026-11-12.md`.
+7. Diagnosticar las recargas continuas de `npm run dev` en el PC de Vidal; mientras, `npm run build` + `npm start`.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
@@ -63,6 +67,9 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 20261106200802 | `ai_extraction.sql` | `ai_calls` y borrador de extracción (B3); 96 tests RLS |
 | 20261109114316 | `validation.sql` | Validación suiza, duplicados y cambio de IBAN (B4); 116 tests RLS |
 | 20261109181228 | `review_export.sql` | Revisión, rechazo, reintento y exportación (B5); 140 tests RLS. En Supabase figura como `review_export` (sin prefijo `flowpilot_0010_`) |
+| 20261112120000 | `retention_purge.sql` | Purga por retención y marcas de purga (B9); 197 tests RLS |
+| 20261112130000 | `embeddings.sql` | pgvector, categoría y sugerencia (B11) |
+| 20261112140000 | `ai_provider_local.sql` | `ai_calls.provider` admite `local` (B6) |
 
 Advisors tras aplicar: seguridad sin hallazgos nuevos; rendimiento solo `unused_index` (normal en tablas vacías).
 
