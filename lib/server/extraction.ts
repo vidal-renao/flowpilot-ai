@@ -42,6 +42,9 @@ export type ExtractionDeps = { store: ExtractionStore; provider: AiProvider; min
 const log = (message: string, executionId: string, attempt: number, code: string) =>
   console.error(`[extract] ${message}`, { executionId, attempt, code });
 
+/** Proveedores que envían el documento fuera de Suiza y por tanto exigen consentimiento. */
+const EXTERNAL_PROVIDERS = new Set<ProviderName>(["openai", "anthropic"]);
+
 export async function runExtraction(
   input: { executionId: string; attempt: number },
   deps: ExtractionDeps = defaultDeps(),
@@ -61,7 +64,8 @@ export async function runExtraction(
   const call = { executionId, attempt, provider: provider.name, inputTokens: 0, outputTokens: 0, costUsd: 0 };
 
   // nDSG (REQ-B3-08): sin consentimiento, nada sale hacia un proveedor externo.
-  if (provider.name !== "simulated" && !workspace.consentAt) {
+  // `simulated` y `local` corren dentro de la propia aplicación y no envían nada fuera (ADR-0012, decisión 1).
+  if (EXTERNAL_PROVIDERS.has(provider.name) && !workspace.consentAt) {
     await store.recordAiCall({ ...call, model: "none", durationMs: 0, status: "blocked_no_consent", errorCode: "no_consent" });
     const step = await store.recordStep({ executionId, attempt });
     return { status: step === "stale" ? "stale" : "blocked" };
