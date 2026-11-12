@@ -1,0 +1,434 @@
+{
+  "comun": {
+    "vacio": "—",
+    "salir": "Sign out",
+    "copiado": "Copied",
+    "volverEspacios": "← Workspaces",
+    "volverA": "← {nombre}",
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "reviewer": "Reviewer"
+    },
+    "idiomas": {
+      "de": "Deutsch",
+      "en": "English",
+      "es": "Español"
+    },
+    "tamano": {
+      "kb": "{valor} KB",
+      "mb": "{valor} MB"
+    },
+    "duracion": {
+      "segundos": "{segundos} s",
+      "minutos": "{minutos} min {segundos} s"
+    }
+  },
+  "portada": {
+    "titulo": "FlowPilot AI",
+    "descripcion": "Document and lead automation for small businesses in Switzerland and Liechtenstein.",
+    "subtitulo": "Phase 1 · Core. Under construction.",
+    "entrar": "Go to the dashboard"
+  },
+  "login": {
+    "titulo": "Sign in · FlowPilot AI",
+    "email": "Email",
+    "contrasena": "Password",
+    "enlaceInvalido": "The link from the email is not valid: it was already used, it expired, or it was opened in another browser.",
+    "esperando": "One moment…",
+    "entrar": "Sign in",
+    "crearCuenta": "Create account",
+    "irACrear": "No account yet? Create one",
+    "irAEntrar": "I already have an account",
+    "olvidada": "Forgot your password?",
+    "errores": {
+      "credenciales": "Enter a valid email address and a password of at least 8 characters.",
+      "entrada": "Wrong email or password, or the account is not confirmed.",
+      "registro": "The account could not be created. Try again later."
+    },
+    "avisos": {
+      "registro": "If the email address is valid, we have sent you a link to confirm the account. If you already have an account, use «I already have an account»."
+    }
+  },
+  "recuperar": {
+    "titulo": "Reset password · FlowPilot AI",
+    "encabezado": "Reset password",
+    "volver": "Back to sign in",
+    "enlaceInvalido": "The link was already used, it expired, or it was opened in another browser. Request a new one here and open it in this same browser.",
+    "email": "Email address of your account",
+    "enviando": "Sending…",
+    "enviar": "Send link",
+    "errores": {
+      "email": "Enter a valid email address."
+    },
+    "avisos": {
+      "enviado": "If {email} has an account, the link will arrive in 1–2 minutes. Check your spam folder too and open it in this same browser. If nothing arrives, that address may not be registered: go back and create an account."
+    }
+  },
+  "nuevaContrasena": {
+    "titulo": "New password · FlowPilot AI",
+    "encabezado": "New password",
+    "caducado": "The link expired or was already used. <enlace>Request a new one</enlace>.",
+    "cuenta": "Account: {cuenta}",
+    "nueva": "New password",
+    "repetir": "Repeat it",
+    "guardando": "Saving…",
+    "guardar": "Save password",
+    "errores": {
+      "coincidir": "The passwords must match and be at least 8 characters long.",
+      "cambio": "The password could not be changed. Request a new link and try again."
+    }
+  },
+  "invitacion": {
+    "titulo": "Invitation · FlowPilot AI",
+    "encabezado": "Invitation to FlowPilot AI",
+    "enlaceInvalido": "The invitation link is not valid.",
+    "entra": "Sign in, or create your account, with the email address the invitation was sent to.",
+    "entrarCta": "Sign in to accept",
+    "teUnes": "You are joining with {cuenta}.",
+    "tuCuenta": "your account",
+    "aceptando": "Accepting…",
+    "aceptar": "Accept invitation",
+    "errores": {
+      "enlace": "The link is not valid.",
+      "aceptar": "Could not accept: the link expired, was already used, or is for another email address."
+    }
+  },
+  "panel": {
+    "titulo": "Dashboard · FlowPilot AI",
+    "encabezado": "Workspaces",
+    "sesion": "Signed in: {cuenta}",
+    "sinEspacios": "You have no workspaces yet. Create the first one above.",
+    "errorCarga": "The workspaces could not be loaded.",
+    "miembros": "{total, plural, one {# member} other {# members}}",
+    "pendientes": {
+      "titulo": "Pending invitations",
+      "invita": "<destacado>{espacio}</destacado> invites you as {rol}",
+      "aceptar": "Accept",
+      "aceptando": "Accepting…",
+      "errores": {
+        "invalida": "Invalid invitation.",
+        "aceptar": "Could not accept: the invitation expired or is no longer available."
+      }
+    },
+    "crear": {
+      "nombre": "Workspace name",
+      "nombreEjemplo": "Treuhand Muster AG",
+      "idioma": "Language",
+      "creando": "Creating…",
+      "crear": "Create workspace",
+      "creado": "Workspace created.",
+      "errores": {
+        "nombre": "The name is required (120 characters maximum).",
+        "crear": "The workspace could not be created. Try again."
+      }
+    }
+  },
+  "espacio": {
+    "titulo": "Workspace · FlowPilot AI",
+    "meta": "{idioma} · retention {dias, plural, one {# day} other {# days}} · your role: {rol}",
+    "miembros": {
+      "titulo": "Members",
+      "tu": "You ({email})",
+      "sinEmail": "no email",
+      "otro": "Member {id}"
+    },
+    "ia": {
+      "titulo": "AI extraction",
+      "explicacion": "FlowPilot uses OpenAI and Anthropic (USA) to read the documents. Only the document to be extracted is sent, never histories or data from other workspaces. Without your consent, extraction is disabled (nDSG).",
+      "aceptado": "Accepted on {fecha}.",
+      "desactivada": "Disabled: the owner's consent is missing.",
+      "retirar": "Withdraw consent",
+      "aceptar": "I agree to the use of AI providers outside Switzerland"
+    },
+    "documentos": {
+      "titulo": "Documents",
+      "revision": "Review →",
+      "ejecuciones": "Runs →",
+      "ver": "View documents →",
+      "csv": "Download CSV"
+    },
+    "subir": {
+      "etiqueta": "PDF (max. 10 MB)",
+      "subiendo": "Uploading…",
+      "subir": "Upload PDF",
+      "ok": "Document received and queued.",
+      "errores": {
+        "elige": "Choose a PDF.",
+        "too_large": "The PDF exceeds the maximum size (10 MB).",
+        "not_pdf": "The file is not a PDF.",
+        "empty": "The file is empty.",
+        "forbidden": "Only the owner or an editor can upload documents.",
+        "storage": "The file could not be stored. Try again.",
+        "internal": "The document could not be registered. Try again."
+      }
+    },
+    "invitar": {
+      "titulo": "Invite",
+      "email": "Email address of the person",
+      "rol": "Role",
+      "creando": "Creating…",
+      "crear": "Create invitation link",
+      "generando": "Generating…",
+      "nuevoEnlace": "New link",
+      "retirar": "Withdraw",
+      "fila": "{email} · {rol} · expires {fecha}",
+      "aviso": "Single-use link, valid for 7 days. Send it to the person yourself; it only works with their email address. For security it is not stored: if you lose it, click «New link» on the invitation.",
+      "copiar": "Copy link",
+      "errores": {
+        "datos": "Check the email address and the role.",
+        "crear": "The invitation could not be created. Only the owner can invite."
+      }
+    },
+    "entradas": {
+      "titulo": "Inbound sources (webhooks)",
+      "explicacion": "Each source has its own URL and its own secret. External systems send the PDF signed with HMAC; FlowPilot rejects invalid signatures, replays, and more than 60 deliveries per minute.",
+      "nombre": "Source name",
+      "nombreEjemplo": "ERP Abacus",
+      "creando": "Creating…",
+      "crear": "Create webhook",
+      "desactivada": "(disabled)",
+      "ultimoUso": "last used {cuando}",
+      "nunca": "never",
+      "rotar": "Rotate secret",
+      "rotando": "Rotating…",
+      "desactivar": "Disable",
+      "activar": "Enable",
+      "secreto": {
+        "aviso": "Save the secret now: <destacado>it will not be shown again</destacado>. If you lose it, click «Rotate secret». Sign every delivery with HMAC-SHA256 (see <codigo>scripts/send-webhook.mjs</codigo>).",
+        "url": "URL",
+        "secreto": "Secret",
+        "copiarUrl": "Copy URL",
+        "copiarSecreto": "Copy secret"
+      },
+      "errores": {
+        "nombre": "Enter a name (80 characters maximum).",
+        "crear": "The source could not be created. Only the owner can do that.",
+        "invalida": "Invalid source.",
+        "rotar": "Could not rotate. Only the owner can do that."
+      }
+    },
+    "registro": {
+      "titulo": "Activity log",
+      "acciones": {
+        "workspace": {
+          "created": "Workspace created",
+          "updated": "Workspace changed",
+          "retention_changed": "Retention changed"
+        },
+        "ai_consent": {
+          "granted": "AI consent granted",
+          "revoked": "AI consent withdrawn"
+        },
+        "member": {
+          "added": "Member added",
+          "role_changed": "Role changed",
+          "removed": "Member removed"
+        },
+        "invitation": {
+          "created": "Invitation created",
+          "accepted": "Invitation accepted",
+          "revoked": "Invitation withdrawn"
+        },
+        "source": {
+          "created": "Webhook created",
+          "rotated": "Webhook secret rotated",
+          "disabled": "Webhook disabled",
+          "enabled": "Webhook enabled"
+        },
+        "document": {
+          "received": "Document received"
+        }
+      }
+    }
+  },
+  "documentos": {
+    "titulo": "Documents · FlowPilot AI",
+    "encabezado": "Documents",
+    "vacio": "No documents yet. Upload a PDF or send one through a webhook.",
+    "columnas": {
+      "recibido": "Received",
+      "archivo": "File",
+      "tamano": "Size",
+      "origen": "Source",
+      "estado": "Status"
+    },
+    "origen": {
+      "webhook": "Webhook",
+      "manual": "Manual upload"
+    },
+    "estados": {
+      "recibido": "Received",
+      "extrayendo": "Extracting",
+      "revision": "In review",
+      "aprobado": "Approved",
+      "rechazado": "Rejected",
+      "fallido": "Failed"
+    }
+  },
+  "ejecuciones": {
+    "titulo": "Runs · FlowPilot AI",
+    "encabezado": "Runs",
+    "vacio": "No runs yet.",
+    "columnas": {
+      "documento": "Document",
+      "creada": "Created",
+      "estado": "Status",
+      "intentos": "Attempts",
+      "duracion": "Duration",
+      "pasos": "Steps",
+      "error": "Error"
+    },
+    "estados": {
+      "en_cola": "Queued",
+      "en_curso": "Running",
+      "completado": "Completed",
+      "fallido": "Failed"
+    },
+    "errores": {
+      "extract_failed": "Extraction failed",
+      "validate_failed": "Validation failed",
+      "report_failed": "n8n could not report",
+      "lock_timeout": "Timed out"
+    },
+    "reintentar": {
+      "boton": "Retry",
+      "enCola": "Queued",
+      "errores": {
+        "solicitud": "Invalid request.",
+        "conflict": "This run is no longer failed. Reload the page.",
+        "not_found": "This run was not found.",
+        "forbidden": "Only the owner can retry."
+      }
+    }
+  },
+  "revision": {
+    "titulo": "Review · FlowPilot AI",
+    "encabezado": "Review",
+    "pendientes": "{total} pending",
+    "vacio": "No documents pending review.",
+    "simulado": "(simulated)",
+    "columnas": {
+      "proveedor": "Supplier",
+      "numero": "Number",
+      "total": "Total",
+      "confianza": "Confidence",
+      "estado": "Status"
+    },
+    "resumen": {
+      "sinValidar": "Not validated",
+      "ilegible": "Validation unreadable",
+      "errores": "{total, plural, one {# error} other {# errors}}",
+      "avisos": "{total, plural, one {# warning} other {# warnings}}",
+      "listo": "Ready to approve"
+    },
+    "importe": "{moneda} {importe}"
+  },
+  "revisionDoc": {
+    "titulo": "Review document · FlowPilot AI",
+    "volver": "← Review",
+    "abrirPdf": "Open PDF in a new tab",
+    "pdfTitulo": "PDF {nombre}",
+    "simulado": "Simulated data: it does not come from reading this PDF. It is there to test the flow.",
+    "reglas": "Result of the rules",
+    "error": "Error",
+    "aviso": "Warning",
+    "todoBien": "All rules pass. Ready to approve.",
+    "fueraDeRevision": "This document is no longer in review.",
+    "sinPermiso": "Your role does not allow reviewing documents.",
+    "dudoso": "· uncertain",
+    "sinDatos": "No data was extracted for this document. It can only be rejected.",
+    "guardar": "Save corrections",
+    "aprobar": "Approve",
+    "guardado": "Corrections saved. The rules have been recalculated.",
+    "conErrores": {
+      "titulo": "Approve with errors",
+      "explicacion": "Only if you have checked every error. It is logged with your name and the reason.",
+      "confirmo": "I confirm: {mensaje}",
+      "motivo": "Reason",
+      "motivoEjemplo": "E.g.: the supplier changed bank"
+    },
+    "rechazo": {
+      "etiqueta": "Rejection reason",
+      "elige": "Choose a reason",
+      "boton": "Reject",
+      "motivos": {
+        "duplicado": "Duplicate",
+        "datos_incorrectos": "Wrong data",
+        "no_es_factura": "Not an invoice",
+        "fraude_sospechado": "Suspected fraud",
+        "otro": "Other"
+      }
+    },
+    "errores": {
+      "solicitud": "Invalid request. Reload the page.",
+      "campos": "Check these fields: {campos}.",
+      "sinConfirmar": "There are unconfirmed errors. Tick each one and write a reason, or correct the data.",
+      "conflicto": "Someone else has changed this document. Reload the page to see the current version.",
+      "conflictoCorto": "Someone else has changed this document. Reload the page.",
+      "sinDatos": "No data was extracted for this document. Reject it or wait for it to be processed.",
+      "noEncontrado": "This document was not found, or you do not have access.",
+      "motivo": "Choose a rejection reason."
+    }
+  },
+  "campos": {
+    "supplier_name": "Supplier",
+    "supplier_vat_id": "CHE number",
+    "invoice_number": "Invoice number",
+    "invoice_date": "Invoice date",
+    "due_date": "Due date",
+    "currency": "Currency",
+    "net_amount": "Net",
+    "vat_rate": "VAT rate",
+    "vat_rate_pct": "VAT rate (%)",
+    "vat_amount": "VAT",
+    "total_amount": "Total",
+    "iban": "IBAN"
+  },
+  "reglas": {
+    "required_fields": {
+      "warn": "A required field is missing.",
+      "fail": "A required field is missing: supplier, number, date, total or currency."
+    },
+    "vat_rate": {
+      "warn": "Check the VAT rate.",
+      "fail": "The VAT rate is not a Swiss one (8.1 %, 2.6 %, 3.8 % or 0 %), or it was not read."
+    },
+    "vat_amount": {
+      "warn": "Check the VAT amount.",
+      "fail": "The VAT does not match the net amount and the rate (0.05 tolerance)."
+    },
+    "total_amount": {
+      "warn": "Check the total.",
+      "fail": "The total is not net plus VAT (0.05 tolerance)."
+    },
+    "iban_checksum": {
+      "warn": "The invoice has no IBAN. Check how it is paid.",
+      "fail": "The IBAN is not valid: its check digits or its length do not match."
+    },
+    "iban_qr": {
+      "warn": "This is a QR-IBAN: the payment needs the QR reference from the invoice.",
+      "fail": "Check the QR-IBAN."
+    },
+    "uid_checksum": {
+      "warn": "The invoice has no CHE number. It may be a foreign supplier.",
+      "fail": "The CHE number is not valid: its check digit does not match."
+    },
+    "dates": {
+      "warn": "Check the dates: the invoice is in the future, or it falls due before it was issued.",
+      "fail": "The dates are not consistent."
+    },
+    "duplicate": {
+      "warn": "This may be a duplicate.",
+      "fail": "This invoice was already received in this workspace: same file, or same supplier and number."
+    },
+    "iban_changed": {
+      "warn": "The IBAN has changed compared with earlier invoices.",
+      "fail": "The IBAN differs from the one on the last invoice from this supplier. Confirm it with the supplier before approving."
+    },
+    "low_confidence": {
+      "warn": "The AI is not sure about one of the fields. Check it against the PDF.",
+      "fail": "The AI is not sure about one of the fields."
+    }
+  }
+}

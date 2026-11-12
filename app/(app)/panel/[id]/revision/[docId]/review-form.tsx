@@ -1,26 +1,31 @@
 // © 2026 VIDAL ECOSYSTEM
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import type de from "@/messages/de.json";
 import { rejectAction, reviewAction, type ReviewState } from "../actions";
+
+/** Claves del espacio de nombres `campos`: una etiqueta mal escrita no compila. */
+type FieldLabel = keyof typeof de.campos;
 
 const FIELDS: {
   name: string;
-  label: string;
+  label: FieldLabel;
   type?: string;
   inputMode?: "decimal";
 }[] = [
-  { name: "supplier_name", label: "Proveedor" },
-  { name: "supplier_vat_id", label: "Número CHE" },
-  { name: "invoice_number", label: "Número de factura" },
-  { name: "invoice_date", label: "Fecha", type: "date" },
-  { name: "due_date", label: "Vencimiento", type: "date" },
-  { name: "currency", label: "Moneda" },
-  { name: "net_amount", label: "Neto", inputMode: "decimal" },
-  { name: "vat_rate", label: "Tipo de IVA (%)", inputMode: "decimal" },
-  { name: "vat_amount", label: "IVA", inputMode: "decimal" },
-  { name: "total_amount", label: "Total", inputMode: "decimal" },
-  { name: "iban", label: "IBAN" },
+  { name: "supplier_name", label: "supplier_name" },
+  { name: "supplier_vat_id", label: "supplier_vat_id" },
+  { name: "invoice_number", label: "invoice_number" },
+  { name: "invoice_date", label: "invoice_date", type: "date" },
+  { name: "due_date", label: "due_date", type: "date" },
+  { name: "currency", label: "currency" },
+  { name: "net_amount", label: "net_amount", inputMode: "decimal" },
+  { name: "vat_rate", label: "vat_rate_pct", inputMode: "decimal" },
+  { name: "vat_amount", label: "vat_amount", inputMode: "decimal" },
+  { name: "total_amount", label: "total_amount", inputMode: "decimal" },
+  { name: "iban", label: "iban" },
 ];
 
 const empty: ReviewState = {};
@@ -36,6 +41,8 @@ export function ReviewForm(props: {
   fails: { code: string; message: string }[];
   rejectReasons: { value: string; label: string }[];
 }) {
+  const t = useTranslations("revisionDoc");
+  const tCampos = useTranslations("campos");
   const [state, review, reviewing] = useActionState(reviewAction, empty);
   const [rejected, reject, rejecting] = useActionState(rejectAction, empty);
   const hidden = (
@@ -49,9 +56,7 @@ export function ReviewForm(props: {
   return (
     <div className="flex flex-col gap-6">
       {!props.canEdit ? (
-        <p className="text-sm text-zinc-600">
-          Este documento no tiene datos extraídos. Solo se puede rechazar.
-        </p>
+        <p className="text-sm text-zinc-600">{t("sinDatos")}</p>
       ) : (
         <form action={review} className="flex flex-col gap-3">
           {hidden}
@@ -62,10 +67,8 @@ export function ReviewForm(props: {
               return (
                 <label key={field.name} className="flex flex-col gap-1 text-sm">
                   <span>
-                    {field.label}
-                    {doubtful ? (
-                      <span className="ml-1 text-amber-700">· dudoso</span>
-                    ) : null}
+                    {tCampos(field.label)}
+                    {doubtful ? <span className="ml-1 text-amber-700">{t("dudoso")}</span> : null}
                   </span>
                   <input
                     name={field.name}
@@ -82,29 +85,21 @@ export function ReviewForm(props: {
 
           {props.fails.length > 0 ? (
             <fieldset className="flex flex-col gap-2 rounded-md border border-red-200 p-3 text-sm">
-              <legend className="px-1 font-medium">Aprobar con errores</legend>
-              <p className="text-zinc-600">
-                Solo si has comprobado cada error. Queda registrado con tu
-                nombre y el motivo.
-              </p>
+              <legend className="px-1 font-medium">{t("conErrores.titulo")}</legend>
+              <p className="text-zinc-600">{t("conErrores.explicacion")}</p>
               {props.fails.map((fail) => (
                 <label key={fail.code} className="flex items-start gap-2">
-                  <input
-                    type="checkbox"
-                    name="confirmed"
-                    value={fail.code}
-                    className="mt-1"
-                  />
-                  <span>Confirmo: {fail.message}</span>
+                  <input type="checkbox" name="confirmed" value={fail.code} className="mt-1" />
+                  <span>{t("conErrores.confirmo", { mensaje: fail.message })}</span>
                 </label>
               ))}
               <label className="flex flex-col gap-1">
-                <span>Motivo</span>
+                <span>{t("conErrores.motivo")}</span>
                 <input
                   name="reason"
                   maxLength={200}
                   className="rounded-md border border-zinc-300 px-2 py-1"
-                  placeholder="Ej.: el proveedor cambió de banco"
+                  placeholder={t("conErrores.motivoEjemplo")}
                 />
               </label>
             </fieldset>
@@ -117,7 +112,7 @@ export function ReviewForm(props: {
           ) : null}
           {state.saved ? (
             <p role="status" className="text-sm text-emerald-700">
-              Correcciones guardadas. Las reglas se han recalculado.
+              {t("guardado")}
             </p>
           ) : null}
 
@@ -129,7 +124,7 @@ export function ReviewForm(props: {
               disabled={reviewing}
               className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
             >
-              Guardar correcciones
+              {t("guardar")}
             </button>
             <button
               type="submit"
@@ -138,27 +133,19 @@ export function ReviewForm(props: {
               disabled={reviewing}
               className="rounded-md bg-emerald-700 px-3 py-2 text-sm text-white"
             >
-              Aprobar
+              {t("aprobar")}
             </button>
           </div>
         </form>
       )}
 
-      <form
-        action={reject}
-        className="flex items-end gap-2 border-t border-zinc-200 pt-4"
-      >
+      <form action={reject} className="flex items-end gap-2 border-t border-zinc-200 pt-4">
         {hidden}
         <label className="flex flex-col gap-1 text-sm">
-          <span>Motivo de rechazo</span>
-          <select
-            name="reason"
-            required
-            defaultValue=""
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          >
+          <span>{t("rechazo.etiqueta")}</span>
+          <select name="reason" required defaultValue="" className="rounded-md border border-zinc-300 px-2 py-1">
             <option value="" disabled>
-              Elige un motivo
+              {t("rechazo.elige")}
             </option>
             {props.rejectReasons.map((r) => (
               <option key={r.value} value={r.value}>
@@ -172,7 +159,7 @@ export function ReviewForm(props: {
           disabled={rejecting}
           className="rounded-md border border-red-300 px-3 py-2 text-sm text-red-700"
         >
-          Rechazar
+          {t("rechazo.boton")}
         </button>
         {rejected.error ? (
           <p role="alert" className="text-sm text-red-700">

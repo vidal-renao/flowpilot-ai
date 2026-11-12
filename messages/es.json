@@ -1,0 +1,434 @@
+{
+  "comun": {
+    "vacio": "—",
+    "salir": "Salir",
+    "copiado": "Copiado",
+    "volverEspacios": "← Espacios",
+    "volverA": "← {nombre}",
+    "roles": {
+      "owner": "Propietario",
+      "editor": "Editor",
+      "reviewer": "Revisor"
+    },
+    "idiomas": {
+      "de": "Deutsch",
+      "en": "English",
+      "es": "Español"
+    },
+    "tamano": {
+      "kb": "{valor} KB",
+      "mb": "{valor} MB"
+    },
+    "duracion": {
+      "segundos": "{segundos} s",
+      "minutos": "{minutos} min {segundos} s"
+    }
+  },
+  "portada": {
+    "titulo": "FlowPilot AI",
+    "descripcion": "Automatización de documentos y leads para PYMEs de Suiza y Liechtenstein.",
+    "subtitulo": "Fase 1 · Núcleo. En construcción.",
+    "entrar": "Entrar al panel"
+  },
+  "login": {
+    "titulo": "Entrar · FlowPilot AI",
+    "email": "Email",
+    "contrasena": "Contraseña",
+    "enlaceInvalido": "El enlace del email no es válido: ya se usó, caducó o se abrió en otro navegador.",
+    "esperando": "Un momento…",
+    "entrar": "Entrar",
+    "crearCuenta": "Crear cuenta",
+    "irACrear": "¿No tienes cuenta? Crear una",
+    "irAEntrar": "Ya tengo cuenta",
+    "olvidada": "¿Has olvidado tu contraseña?",
+    "errores": {
+      "credenciales": "Introduce un email válido y una contraseña de al menos 8 caracteres.",
+      "entrada": "Email o contraseña incorrectos, o cuenta sin confirmar.",
+      "registro": "No se pudo crear la cuenta. Inténtalo de nuevo más tarde."
+    },
+    "avisos": {
+      "registro": "Si el email es válido, te hemos enviado un enlace para confirmar la cuenta. Si ya tienes cuenta, usa «Ya tengo cuenta»."
+    }
+  },
+  "recuperar": {
+    "titulo": "Recuperar contraseña · FlowPilot AI",
+    "encabezado": "Recuperar contraseña",
+    "volver": "Volver a entrar",
+    "enlaceInvalido": "El enlace ya se había usado, ha caducado o se abrió en otro navegador. Pide uno nuevo aquí y ábrelo en este mismo navegador.",
+    "email": "Email de tu cuenta",
+    "enviando": "Enviando…",
+    "enviar": "Enviar enlace",
+    "errores": {
+      "email": "Introduce un email válido."
+    },
+    "avisos": {
+      "enviado": "Si {email} tiene cuenta, el enlace llegará en 1–2 minutos. Revisa también Correo no deseado y ábrelo en este mismo navegador. Si no llega, puede que ese email no esté registrado: vuelve y crea una cuenta."
+    }
+  },
+  "nuevaContrasena": {
+    "titulo": "Nueva contraseña · FlowPilot AI",
+    "encabezado": "Nueva contraseña",
+    "caducado": "El enlace ha caducado o ya se usó. <enlace>Pide uno nuevo</enlace>.",
+    "cuenta": "Cuenta: {cuenta}",
+    "nueva": "Contraseña nueva",
+    "repetir": "Repítela",
+    "guardando": "Guardando…",
+    "guardar": "Guardar contraseña",
+    "errores": {
+      "coincidir": "Las contraseñas deben coincidir y tener al menos 8 caracteres.",
+      "cambio": "No se pudo cambiar la contraseña. Pide un enlace nuevo e inténtalo otra vez."
+    }
+  },
+  "invitacion": {
+    "titulo": "Invitación · FlowPilot AI",
+    "encabezado": "Invitación a FlowPilot AI",
+    "enlaceInvalido": "El enlace de invitación no es válido.",
+    "entra": "Entra o crea tu cuenta con el email al que se envió la invitación.",
+    "entrarCta": "Entrar para aceptar",
+    "teUnes": "Vas a unirte con {cuenta}.",
+    "tuCuenta": "tu cuenta",
+    "aceptando": "Aceptando…",
+    "aceptar": "Aceptar invitación",
+    "errores": {
+      "enlace": "El enlace no es válido.",
+      "aceptar": "No se pudo aceptar: el enlace ha caducado, ya se usó o es para otro email."
+    }
+  },
+  "panel": {
+    "titulo": "Panel · FlowPilot AI",
+    "encabezado": "Espacios de trabajo",
+    "sesion": "Sesión: {cuenta}",
+    "sinEspacios": "Todavía no tienes espacios. Crea el primero arriba.",
+    "errorCarga": "No se pudieron cargar los espacios.",
+    "miembros": "{total, plural, one {# miembro} other {# miembros}}",
+    "pendientes": {
+      "titulo": "Invitaciones pendientes",
+      "invita": "<destacado>{espacio}</destacado> te invita como {rol}",
+      "aceptar": "Aceptar",
+      "aceptando": "Aceptando…",
+      "errores": {
+        "invalida": "Invitación no válida.",
+        "aceptar": "No se pudo aceptar: la invitación ha caducado o ya no está disponible."
+      }
+    },
+    "crear": {
+      "nombre": "Nombre del espacio",
+      "nombreEjemplo": "Treuhand Muster AG",
+      "idioma": "Idioma",
+      "creando": "Creando…",
+      "crear": "Crear espacio",
+      "creado": "Espacio creado.",
+      "errores": {
+        "nombre": "El nombre es obligatorio (máximo 120 caracteres).",
+        "crear": "No se pudo crear el espacio. Inténtalo de nuevo."
+      }
+    }
+  },
+  "espacio": {
+    "titulo": "Espacio · FlowPilot AI",
+    "meta": "{idioma} · retención {dias, plural, one {# día} other {# días}} · tu rol: {rol}",
+    "miembros": {
+      "titulo": "Miembros",
+      "tu": "Tú ({email})",
+      "sinEmail": "sin email",
+      "otro": "Miembro {id}"
+    },
+    "ia": {
+      "titulo": "Extracción con IA",
+      "explicacion": "FlowPilot usa OpenAI y Anthropic (EE. UU.) para leer los documentos. Solo se envía el documento a extraer, nunca historiales ni datos de otros espacios. Sin tu consentimiento la extracción está desactivada (nDSG).",
+      "aceptado": "Aceptado el {fecha}.",
+      "desactivada": "Desactivada: falta el consentimiento del propietario.",
+      "retirar": "Retirar consentimiento",
+      "aceptar": "Acepto el uso de proveedores de IA fuera de Suiza"
+    },
+    "documentos": {
+      "titulo": "Documentos",
+      "revision": "Revisión →",
+      "ejecuciones": "Ejecuciones →",
+      "ver": "Ver documentos →",
+      "csv": "Descargar CSV"
+    },
+    "subir": {
+      "etiqueta": "PDF (máx. 10 MB)",
+      "subiendo": "Subiendo…",
+      "subir": "Subir PDF",
+      "ok": "Documento recibido y en cola.",
+      "errores": {
+        "elige": "Elige un PDF.",
+        "too_large": "El PDF supera el tamaño máximo (10 MB).",
+        "not_pdf": "El archivo no es un PDF.",
+        "empty": "El archivo está vacío.",
+        "forbidden": "Solo el propietario o un editor pueden subir documentos.",
+        "storage": "No se pudo guardar el archivo. Inténtalo de nuevo.",
+        "internal": "No se pudo registrar el documento. Inténtalo de nuevo."
+      }
+    },
+    "invitar": {
+      "titulo": "Invitar",
+      "email": "Email de la persona",
+      "rol": "Rol",
+      "creando": "Creando…",
+      "crear": "Crear enlace de invitación",
+      "generando": "Generando…",
+      "nuevoEnlace": "Nuevo enlace",
+      "retirar": "Retirar",
+      "fila": "{email} · {rol} · caduca {fecha}",
+      "aviso": "Enlace de un solo uso, válido 7 días. Envíalo tú a la persona; solo funciona con su email. Por seguridad no se guarda: si lo pierdes, pulsa «Nuevo enlace» en la invitación.",
+      "copiar": "Copiar enlace",
+      "errores": {
+        "datos": "Revisa el email y el rol.",
+        "crear": "No se pudo crear la invitación. Solo el propietario puede invitar."
+      }
+    },
+    "entradas": {
+      "titulo": "Entradas (webhooks)",
+      "explicacion": "Cada entrada tiene su URL y su secreto. Los sistemas externos envían el PDF firmado con HMAC; FlowPilot rechaza firmas inválidas, reenvíos y más de 60 envíos por minuto.",
+      "nombre": "Nombre de la entrada",
+      "nombreEjemplo": "ERP Abacus",
+      "creando": "Creando…",
+      "crear": "Crear webhook",
+      "desactivada": "(desactivada)",
+      "ultimoUso": "último uso {cuando}",
+      "nunca": "nunca",
+      "rotar": "Rotar secreto",
+      "rotando": "Rotando…",
+      "desactivar": "Desactivar",
+      "activar": "Activar",
+      "secreto": {
+        "aviso": "Guarda el secreto ahora: <destacado>no se volverá a mostrar</destacado>. Si lo pierdes, pulsa «Rotar secreto». Firma cada envío con HMAC-SHA256 (ver <codigo>scripts/send-webhook.mjs</codigo>).",
+        "url": "URL",
+        "secreto": "Secreto",
+        "copiarUrl": "Copiar URL",
+        "copiarSecreto": "Copiar secreto"
+      },
+      "errores": {
+        "nombre": "Pon un nombre (máximo 80 caracteres).",
+        "crear": "No se pudo crear la entrada. Solo el propietario puede hacerlo.",
+        "invalida": "Entrada no válida.",
+        "rotar": "No se pudo rotar. Solo el propietario puede hacerlo."
+      }
+    },
+    "registro": {
+      "titulo": "Registro de actividad",
+      "acciones": {
+        "workspace": {
+          "created": "Espacio creado",
+          "updated": "Espacio modificado",
+          "retention_changed": "Retención modificada"
+        },
+        "ai_consent": {
+          "granted": "Consentimiento de IA aceptado",
+          "revoked": "Consentimiento de IA retirado"
+        },
+        "member": {
+          "added": "Miembro añadido",
+          "role_changed": "Rol cambiado",
+          "removed": "Miembro eliminado"
+        },
+        "invitation": {
+          "created": "Invitación creada",
+          "accepted": "Invitación aceptada",
+          "revoked": "Invitación retirada"
+        },
+        "source": {
+          "created": "Webhook creado",
+          "rotated": "Secreto de webhook rotado",
+          "disabled": "Webhook desactivado",
+          "enabled": "Webhook activado"
+        },
+        "document": {
+          "received": "Documento recibido"
+        }
+      }
+    }
+  },
+  "documentos": {
+    "titulo": "Documentos · FlowPilot AI",
+    "encabezado": "Documentos",
+    "vacio": "Todavía no hay documentos. Sube un PDF o envíalo por un webhook.",
+    "columnas": {
+      "recibido": "Recibido",
+      "archivo": "Archivo",
+      "tamano": "Tamaño",
+      "origen": "Origen",
+      "estado": "Estado"
+    },
+    "origen": {
+      "webhook": "Webhook",
+      "manual": "Subida manual"
+    },
+    "estados": {
+      "recibido": "Recibido",
+      "extrayendo": "Extrayendo",
+      "revision": "En revisión",
+      "aprobado": "Aprobado",
+      "rechazado": "Rechazado",
+      "fallido": "Fallido"
+    }
+  },
+  "ejecuciones": {
+    "titulo": "Ejecuciones · FlowPilot AI",
+    "encabezado": "Ejecuciones",
+    "vacio": "Todavía no hay ejecuciones.",
+    "columnas": {
+      "documento": "Documento",
+      "creada": "Creada",
+      "estado": "Estado",
+      "intentos": "Intentos",
+      "duracion": "Duración",
+      "pasos": "Pasos",
+      "error": "Error"
+    },
+    "estados": {
+      "en_cola": "En cola",
+      "en_curso": "En curso",
+      "completado": "Completado",
+      "fallido": "Fallido"
+    },
+    "errores": {
+      "extract_failed": "Falló la extracción",
+      "validate_failed": "Falló la validación",
+      "report_failed": "n8n no pudo informar",
+      "lock_timeout": "Se agotó el tiempo"
+    },
+    "reintentar": {
+      "boton": "Reintentar",
+      "enCola": "En cola",
+      "errores": {
+        "solicitud": "Solicitud no válida.",
+        "conflict": "Esta ejecución ya no está fallida. Recarga la página.",
+        "not_found": "No encuentro esta ejecución.",
+        "forbidden": "Solo el propietario puede reintentar."
+      }
+    }
+  },
+  "revision": {
+    "titulo": "Revisión · FlowPilot AI",
+    "encabezado": "Revisión",
+    "pendientes": "{total} pendientes",
+    "vacio": "No hay documentos pendientes de revisión.",
+    "simulado": "(simulado)",
+    "columnas": {
+      "proveedor": "Proveedor",
+      "numero": "Número",
+      "total": "Total",
+      "confianza": "Confianza",
+      "estado": "Estado"
+    },
+    "resumen": {
+      "sinValidar": "Sin validar",
+      "ilegible": "Validación ilegible",
+      "errores": "{total, plural, one {# error} other {# errores}}",
+      "avisos": "{total, plural, one {# aviso} other {# avisos}}",
+      "listo": "Listo para aprobar"
+    },
+    "importe": "{moneda} {importe}"
+  },
+  "revisionDoc": {
+    "titulo": "Revisar documento · FlowPilot AI",
+    "volver": "← Revisión",
+    "abrirPdf": "Abrir PDF en otra pestaña",
+    "pdfTitulo": "PDF {nombre}",
+    "simulado": "Datos simulados: no proceden de leer este PDF. Sirven para probar el flujo.",
+    "reglas": "Resultado de las reglas",
+    "error": "Error",
+    "aviso": "Aviso",
+    "todoBien": "Todas las reglas están bien. Listo para aprobar.",
+    "fueraDeRevision": "Este documento ya no está en revisión.",
+    "sinPermiso": "Tu rol no permite revisar documentos.",
+    "dudoso": "· dudoso",
+    "sinDatos": "Este documento no tiene datos extraídos. Solo se puede rechazar.",
+    "guardar": "Guardar correcciones",
+    "aprobar": "Aprobar",
+    "guardado": "Correcciones guardadas. Las reglas se han recalculado.",
+    "conErrores": {
+      "titulo": "Aprobar con errores",
+      "explicacion": "Solo si has comprobado cada error. Queda registrado con tu nombre y el motivo.",
+      "confirmo": "Confirmo: {mensaje}",
+      "motivo": "Motivo",
+      "motivoEjemplo": "Ej.: el proveedor cambió de banco"
+    },
+    "rechazo": {
+      "etiqueta": "Motivo de rechazo",
+      "elige": "Elige un motivo",
+      "boton": "Rechazar",
+      "motivos": {
+        "duplicado": "Duplicado",
+        "datos_incorrectos": "Datos incorrectos",
+        "no_es_factura": "No es una factura",
+        "fraude_sospechado": "Sospecha de fraude",
+        "otro": "Otro"
+      }
+    },
+    "errores": {
+      "solicitud": "Solicitud no válida. Recarga la página.",
+      "campos": "Revisa estos campos: {campos}.",
+      "sinConfirmar": "Hay errores sin confirmar. Marca cada uno y escribe un motivo, o corrige los datos.",
+      "conflicto": "Otra persona ha cambiado este documento. Recarga la página para ver la versión actual.",
+      "conflictoCorto": "Otra persona ha cambiado este documento. Recarga la página.",
+      "sinDatos": "Este documento no tiene datos extraídos. Recházalo o espera a que se procese.",
+      "noEncontrado": "No encuentro este documento o no tienes acceso.",
+      "motivo": "Elige un motivo de rechazo."
+    }
+  },
+  "campos": {
+    "supplier_name": "Proveedor",
+    "supplier_vat_id": "Número CHE",
+    "invoice_number": "Número de factura",
+    "invoice_date": "Fecha",
+    "due_date": "Vencimiento",
+    "currency": "Moneda",
+    "net_amount": "Neto",
+    "vat_rate": "Tipo de IVA",
+    "vat_rate_pct": "Tipo de IVA (%)",
+    "vat_amount": "IVA",
+    "total_amount": "Total",
+    "iban": "IBAN"
+  },
+  "reglas": {
+    "required_fields": {
+      "warn": "Falta un dato obligatorio.",
+      "fail": "Falta un dato obligatorio: proveedor, número, fecha, total o moneda."
+    },
+    "vat_rate": {
+      "warn": "Revisa el tipo de IVA.",
+      "fail": "El tipo de IVA no es suizo (8,1 %, 2,6 %, 3,8 % o 0 %) o no se ha leído."
+    },
+    "vat_amount": {
+      "warn": "Revisa el importe del IVA.",
+      "fail": "El IVA no cuadra con el neto y el tipo (margen de 0,05)."
+    },
+    "total_amount": {
+      "warn": "Revisa el total.",
+      "fail": "El total no es neto más IVA (margen de 0,05)."
+    },
+    "iban_checksum": {
+      "warn": "La factura no trae IBAN. Comprueba cómo se paga.",
+      "fail": "El IBAN no es válido: su dígito de control o su longitud no cuadran."
+    },
+    "iban_qr": {
+      "warn": "Es un IBAN QR: el pago necesita la referencia QR de la factura.",
+      "fail": "Revisa el IBAN QR."
+    },
+    "uid_checksum": {
+      "warn": "La factura no trae número CHE. Puede ser un proveedor extranjero.",
+      "fail": "El número CHE no es válido: su dígito de control no cuadra."
+    },
+    "dates": {
+      "warn": "Revisa las fechas: la factura es futura o vence antes de emitirse.",
+      "fail": "Las fechas no son coherentes."
+    },
+    "duplicate": {
+      "warn": "Puede ser un duplicado.",
+      "fail": "Esta factura ya se recibió en este espacio: mismo archivo o mismo proveedor y número."
+    },
+    "iban_changed": {
+      "warn": "El IBAN ha cambiado respecto a facturas anteriores.",
+      "fail": "El IBAN es distinto del de la última factura de este proveedor. Confírmalo con el proveedor antes de aprobar."
+    },
+    "low_confidence": {
+      "warn": "La IA no está segura de algún campo. Compruébalo con el PDF.",
+      "fail": "La IA no está segura de algún campo."
+    }
+  }
+}
