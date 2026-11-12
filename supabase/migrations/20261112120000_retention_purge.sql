@@ -9,7 +9,8 @@
 --
 -- Qué borra:
 --   · Datos extraídos de documentos terminales (`aprobado`, `rechazado`) pasados de plazo:
---     `extracted`, `reviewed`, `validation` y `confidence` a null. Los metadatos se quedan.
+--     `extracted`, `reviewed`, `validation` y `confidence` a null, y su embedding se borra.
+--     Los metadatos se quedan.
 --   · Ejecuciones terminales (`completado`, `fallido`) de más de 12 meses, y con ellas
 --     sus pasos (`execution_steps`), sus llamadas a la IA (`ai_calls`) y su trabajo (`jobs`),
 --     todos por cascada.
@@ -155,6 +156,14 @@ begin
   select coalesce(jsonb_object_agg(g.workspace_id::text, g.n), '{}'::jsonb), coalesce(sum(g.n), 0)::integer
     into v_by_ws_docs, v_docs
     from (select c.workspace_id, count(*) as n from cleared c group by c.workspace_id) g;
+
+  -- 1b) Los embeddings son dato personal derivado (ADR-0012 §4): se van con los datos extraídos.
+  -- La guarda permite aplicar esta migración antes que la de embeddings (0011).
+  if to_regclass('flowpilot.document_embeddings') is not null then
+    delete from flowpilot.document_embeddings e
+     using flowpilot.documents d
+     where d.id = e.document_id and d.purged_at is not null;
+  end if;
 
   -- 2) Borrar ejecuciones terminales de más de 12 meses (pasos, ai_calls y jobs por cascada).
   with expired as materialized (

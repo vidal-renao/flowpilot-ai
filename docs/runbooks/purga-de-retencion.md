@@ -167,5 +167,10 @@ La migración **no está aplicada**. Es aditiva (dos columnas, dos índices, cua
 - No intentar borrar de `audit_log`: fallará con `42501` y está bien que falle.
 - No purgar antes de que el cliente tenga su CSV: FlowPilot no es su archivo contable, pero tampoco se le quita lo que aún no se ha llevado.
 
+## Embeddings
+
+La purga borra también el vector del documento (`flowpilot.document_embeddings`): lleva el nombre del proveedor
+y las descripciones de las líneas, así que caduca con los datos extraídos.
+
 ---
 © 2026 VIDAL ECOSYSTEM.

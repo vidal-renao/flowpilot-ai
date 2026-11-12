@@ -153,6 +153,25 @@ afterAll(async () => {
 });
 
 describe("privilegios: la purga solo la ejecuta service_role", () => {
+  it("borra también el embedding del documento purgado y deja los de los vigentes", async () => {
+    const viejo = await doc({ daysAgo: 200 });
+    const reciente = await doc({ daysAgo: 5 });
+    const vector = `[${Array.from({ length: 384 }, (_, i) => (i % 7) / 7).join(",")}]`;
+    for (const d of [viejo, reciente]) {
+      await server("select flowpilot.save_embedding($1, $2, $3::extensions.vector, $4)", [
+        d.id,
+        "Muster Elektro AG",
+        vector,
+        "gte-small",
+      ]);
+    }
+
+    await purge({ dryRun: false });
+
+    const quedan = await server<{ document_id: string }>("select document_id from flowpilot.document_embeddings");
+    expect(quedan.map((r) => r.document_id)).toEqual([reciente.id]);
+  });
+
   it("anon no puede ejecutar purge_expired", async () => {
     const code = await as(db, { role: "anon" }, () => sqlState(() => db.query("select flowpilot.purge_expired(null, 10, true)")));
     expect(code).toBe(DENIED);
