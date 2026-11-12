@@ -114,6 +114,11 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
             <Link href={`/panel/${ws.id}/revision`} className="text-sm underline">Revisión →</Link>
             <Link href={`/panel/${ws.id}/ejecuciones`} className="text-sm underline">Ejecuciones →</Link>
             <Link href={`/panel/${ws.id}/documentos`} className="text-sm underline">Ver documentos →</Link>
+            {myRole === "owner" || myRole === "editor" ? (
+              <a href={`/api/exports/${ws.id}/csv`} className="text-sm underline" download>
+                Descargar CSV
+              </a>
+            ) : null}
           </div>
         </div>
         {myRole === "owner" || myRole === "editor" ? <UploadForm workspaceId={ws.id} /> : null}
