@@ -58,3 +58,27 @@ describe("isAuthorized", () => {
     expect(isAuthorized("Bearer undefined", "worker", none)).toBe(false);
   });
 });
+
+describe("isAuthorized · mantenimiento", () => {
+  const MAINT = "m".repeat(40);
+  const MAINT_OLD = "q".repeat(40);
+  const all: ServiceTokens = { ...tokens, FLOWPILOT_MAINTENANCE_TOKEN: MAINT };
+
+  it("solo vale el token de mantenimiento", () => {
+    expect(isAuthorized(`Bearer ${MAINT}`, "maintenance", all)).toBe(true);
+    expect(isAuthorized(`Bearer ${WORKER}`, "maintenance", all)).toBe(false);
+    expect(isAuthorized(`Bearer ${N8N}`, "maintenance", all)).toBe(false);
+    expect(isAuthorized(`Bearer ${MAINT}`, "worker", all)).toBe(false);
+    expect(isAuthorized(`Bearer ${MAINT}`, "n8n", all)).toBe(false);
+  });
+
+  it("sin token configurado, la ruta rechaza todo", () => {
+    expect(isAuthorized(`Bearer ${MAINT}`, "maintenance", tokens)).toBe(false);
+  });
+
+  it("durante la rotación valen el actual y el anterior", () => {
+    const rotating = { ...all, FLOWPILOT_MAINTENANCE_TOKEN_PREVIOUS: MAINT_OLD };
+    expect(isAuthorized(`Bearer ${MAINT_OLD}`, "maintenance", rotating)).toBe(true);
+    expect(isAuthorized(`Bearer ${MAINT_OLD}`, "maintenance", all)).toBe(false);
+  });
+});

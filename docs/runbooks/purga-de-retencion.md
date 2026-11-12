@@ -3,7 +3,7 @@
 Cumple ADR-0005 y la constitución §5.5. **Borra datos y no hay vuelta atrás.** Antes de la primera pasada real, lee este runbook entero.
 
 - Migración: `supabase/migrations/20261112120000_retention_purge.sql` (versión `20261112120000`).
-- Ruta: `POST /api/maintenance/purge`, protegida por `FLOWPILOT_WORKER_TOKEN`.
+- Ruta: `POST /api/maintenance/purge`, protegida por `FLOWPILOT_MAINTENANCE_TOKEN`, un token propio (distinto del de n8n y del worker). Sin él configurado, la ruta rechaza todo.
 - Funciones: `flowpilot.purge_expired`, `flowpilot.mark_storage_purged`, `flowpilot.retention_candidates`, `flowpilot.retention_expired_executions`. **Solo `service_role`.**
 
 ## 1. Qué borra y qué no
@@ -27,7 +27,7 @@ Solo se purgan documentos en estado **`aprobado`** o **`rechazado`**, y ejecucio
 Siempre en seco primero. La prueba en seco no escribe nada, **tampoco auditoría**.
 
 ```powershell
-$token = "<FLOWPILOT_WORKER_TOKEN>"   # del gestor de contraseñas, nunca pegado en un archivo
+$token = "<FLOWPILOT_MAINTENANCE_TOKEN>"   # del gestor de contraseñas, nunca pegado en un archivo
 curl.exe -s -X POST http://localhost:3100/api/maintenance/purge `
   -H "authorization: Bearer $token" -H "content-type: application/json" `
   -d '{\"dryRun\": true}'
@@ -126,7 +126,7 @@ Importante: con esto los objetos de Storage **no** se borran. Hay que llamar ade
 
 ### n8n (alternativa sin SQL)
 
-Un workflow con un nodo *Schedule Trigger* diario y un *HTTP Request* a `POST /api/maintenance/purge` con la cabecera `Authorization: Bearer <FLOWPILOT_WORKER_TOKEN>`. El token se guarda como credencial de n8n, nunca dentro del JSON del workflow (constitución §2.3 y el test que lo comprueba).
+Un workflow con un nodo *Schedule Trigger* diario y un *HTTP Request* a `POST /api/maintenance/purge` con la cabecera `Authorization: Bearer <FLOWPILOT_MAINTENANCE_TOKEN>`. El token se guarda como credencial de n8n, nunca dentro del JSON del workflow (constitución §2.3 y el test que lo comprueba).
 
 Contra: n8n hoy corre en el PC de Vidal, así que la purga no se ejecutaría con el portátil apagado.
 
@@ -154,7 +154,7 @@ La migración **no está aplicada**. Es aditiva (dos columnas, dos índices, cua
 
 | Síntoma | Causa | Qué hacer |
 |---|---|---|
-| `401` | Token incorrecto o se usó el de n8n | La purga va con `FLOWPILOT_WORKER_TOKEN`, no con `FLOWPILOT_SERVICE_TOKEN` |
+| `401` | Token incorrecto o se usó el de n8n o el del worker | La purga va con `FLOWPILOT_MAINTENANCE_TOKEN`, no con `FLOWPILOT_SERVICE_TOKEN` |
 | `400` | Cuerpo que no cumple el esquema (`workspaceId` no es un uuid, `limit` fuera de rango) | Corrige el cuerpo |
 | `500` y nada borrado | La migración no está aplicada, o la función devolvió algo inesperado | Comprueba que existe `flowpilot.purge_expired`; el servicio no purga a medias cuando el resultado no cuadra |
 | `storagePending` sigue subiendo pasada tras pasada | El bucket no responde o la clave `service_role` está revocada | `docs/runbooks/rotar-service-role.md` §6 |

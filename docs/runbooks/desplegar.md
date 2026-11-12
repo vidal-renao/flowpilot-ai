@@ -51,6 +51,7 @@ En el panel de Vercel, en Settings → Environment Variables.
 | `FLOWPILOT_SECRETS_KEY` | **La misma que hay en `.env.local`.** Si se pone otra, los secretos de webhook ya cifrados quedan ilegibles y hay que rotarlos con `docs/runbooks/rotar-clave-secretos.md` |
 | `FLOWPILOT_SERVICE_TOKEN` | La misma que usa n8n en `docker/.env` |
 | `FLOWPILOT_WORKER_TOKEN` | La misma que usa el worker en `docker/.env` |
+| `FLOWPILOT_MAINTENANCE_TOKEN` | Propia de la purga por retención; distinta de las dos anteriores. Sin ella, `POST /api/maintenance/purge` rechaza todo |
 
 ### De configuración
 

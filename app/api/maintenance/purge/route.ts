@@ -1,12 +1,12 @@
 // © 2026 VIDAL ECOSYSTEM
-// Purga por retención (ADR-0005). Mismo token que el worker: lo dispara un cron, no una persona.
+// Purga por retención (ADR-0005). Token propio (`FLOWPILOT_MAINTENANCE_TOKEN`), distinto del de n8n y del worker.
 // Se puede llamar en seco con `{"dryRun": true}` para ver qué se borraría sin borrar nada.
 import { NextResponse, type NextRequest } from "next/server";
 import { purgeBody, runPurge } from "@/lib/server/retention";
 import { internal, readServiceRequest } from "@/lib/server/service-route";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const input = await readServiceRequest(request, "worker", purgeBody);
+  const input = await readServiceRequest(request, "maintenance", purgeBody);
   if (!input.ok) return input.response;
 
   const result = await runPurge(input.data);

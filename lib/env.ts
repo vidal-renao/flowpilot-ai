@@ -46,9 +46,18 @@ export const serverEnvSchema = publicEnvSchema.extend({
   FLOWPILOT_SERVICE_TOKEN_PREVIOUS: optionalToken,
   FLOWPILOT_WORKER_TOKEN: optionalToken,
   FLOWPILOT_WORKER_TOKEN_PREVIOUS: optionalToken,
+  // Token propio de la purga por retención: quien tenga el del worker no puede borrar (SECURITY RR-11).
+  FLOWPILOT_MAINTENANCE_TOKEN: optionalToken,
+  FLOWPILOT_MAINTENANCE_TOKEN_PREVIOUS: optionalToken,
   JOB_LOCK_TIMEOUT_S: z.coerce.number().int().positive().max(86400).default(900),
   NTFY_URL: z.preprocess(emptyAsMissing, z.url().optional()),
   FLOWPILOT_SECRETS_KEY: z.base64().refine((v) => Buffer.from(v, "base64").length === 32, "32 bytes en base64"),
+  // Rotación con dos claves (SECURITY RR-9): la actual cifra con esta versión; la anterior (versión - 1) solo descifra.
+  FLOWPILOT_SECRETS_KEY_VERSION: z.coerce.number().int().min(1).max(9999).default(1),
+  FLOWPILOT_SECRETS_KEY_PREVIOUS: z.preprocess(
+    emptyAsMissing,
+    z.base64().refine((v) => Buffer.from(v, "base64").length === 32, "32 bytes en base64").optional(),
+  ),
   WEBHOOK_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().max(10000).default(60),
   N8N_WEBHOOK_BASE_URL: z.url().default("http://localhost:5678"),
   WEBHOOK_MAX_FILE_MB: z.coerce.number().int().positive().max(50).default(10),
@@ -67,6 +76,18 @@ export const serverEnvSchema = publicEnvSchema.extend({
   // mientras no haya clave y OK de gasto de Vidal (ADR-0009, ADR-0012 decisión 1).
   if (env.AI_PROVIDER !== "simulated" && env.AI_PROVIDER !== "local") {
     ctx.addIssue({ code: "custom", path: ["AI_PROVIDER"], message: "Proveedor no implementado todavía (ADR-0009)" });
+  }
+  if (env.FLOWPILOT_SECRETS_KEY_PREVIOUS !== undefined && env.FLOWPILOT_SECRETS_KEY_VERSION < 2) {
+    ctx.addIssue({ code: "custom", path: ["FLOWPILOT_SECRETS_KEY_PREVIOUS"], message: "Exige FLOWPILOT_SECRETS_KEY_VERSION >= 2" });
+  }
+  if (env.FLOWPILOT_SECRETS_KEY_PREVIOUS !== undefined && env.FLOWPILOT_SECRETS_KEY_PREVIOUS === env.FLOWPILOT_SECRETS_KEY) {
+    ctx.addIssue({ code: "custom", path: ["FLOWPILOT_SECRETS_KEY_PREVIOUS"], message: "Debe ser distinta de FLOWPILOT_SECRETS_KEY" });
+  }
+  if (
+    env.FLOWPILOT_MAINTENANCE_TOKEN !== undefined &&
+    (env.FLOWPILOT_MAINTENANCE_TOKEN === env.FLOWPILOT_SERVICE_TOKEN || env.FLOWPILOT_MAINTENANCE_TOKEN === env.FLOWPILOT_WORKER_TOKEN)
+  ) {
+    ctx.addIssue({ code: "custom", path: ["FLOWPILOT_MAINTENANCE_TOKEN"], message: "Debe ser distinto de los tokens de n8n y del worker" });
   }
   if (env.FLOWPILOT_WORKER_TOKEN === env.FLOWPILOT_SERVICE_TOKEN) {
     ctx.addIssue({ code: "custom", path: ["FLOWPILOT_WORKER_TOKEN"], message: "Debe ser distinto de FLOWPILOT_SERVICE_TOKEN" });

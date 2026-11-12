@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const env = vi.hoisted(() => ({
   FLOWPILOT_SERVICE_TOKEN: "n".repeat(40),
   FLOWPILOT_WORKER_TOKEN: "w".repeat(40),
+  FLOWPILOT_MAINTENANCE_TOKEN: "m".repeat(40),
 }));
 const rpc = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
@@ -129,18 +130,19 @@ describe("POST /api/maintenance/purge", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it("con el token de n8n responde 401: la purga es solo del worker", async () => {
+  it("con el token de n8n o del worker responde 401: la purga tiene su propio token", async () => {
     expect((await purgeRoute(post({}, `Bearer ${env.FLOWPILOT_SERVICE_TOKEN}`))).status).toBe(401);
+    expect((await purgeRoute(post({}, `Bearer ${env.FLOWPILOT_WORKER_TOKEN}`))).status).toBe(401);
     expect(rpc).not.toHaveBeenCalled();
   });
 
   it("rechaza un cuerpo que no cumple el esquema", async () => {
-    const res = await purgeRoute(post({ workspaceId: "no-es-uuid" }, `Bearer ${env.FLOWPILOT_WORKER_TOKEN}`));
+    const res = await purgeRoute(post({ workspaceId: "no-es-uuid" }, `Bearer ${env.FLOWPILOT_MAINTENANCE_TOKEN}`));
     expect(res.status).toBe(400);
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it("con el token del worker ejecuta la purga y devuelve los contadores", async () => {
+  it("con el token de mantenimiento ejecuta la purga y devuelve los contadores", async () => {
     rpc.mockImplementation(async (fn: string) =>
       fn === "purge_expired"
         ? { data: { dryRun: false, documentsCleared: 1, executionsDeleted: 2, storage: [item(1)] }, error: null }
@@ -148,7 +150,7 @@ describe("POST /api/maintenance/purge", () => {
     );
     remove.mockResolvedValue({ data: [], error: null });
 
-    const res = await purgeRoute(post({}, `Bearer ${env.FLOWPILOT_WORKER_TOKEN}`));
+    const res = await purgeRoute(post({}, `Bearer ${env.FLOWPILOT_MAINTENANCE_TOKEN}`));
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({
       dryRun: false,
@@ -161,7 +163,7 @@ describe("POST /api/maintenance/purge", () => {
 
   it("un resultado de la base fuera de esquema es 500, no una purga a medias", async () => {
     rpc.mockResolvedValue({ data: { documentsCleared: "muchos" }, error: null });
-    expect((await purgeRoute(post({}, `Bearer ${env.FLOWPILOT_WORKER_TOKEN}`))).status).toBe(500);
+    expect((await purgeRoute(post({}, `Bearer ${env.FLOWPILOT_MAINTENANCE_TOKEN}`))).status).toBe(500);
     expect(remove).not.toHaveBeenCalled();
   });
 });

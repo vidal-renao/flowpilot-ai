@@ -76,4 +76,22 @@ describe("parsePublicEnv", () => {
     expect(() => parsePublicEnv({})).toThrow(/NEXT_PUBLIC_SUPABASE_URL/);
     expect(parsePublicEnv({ NEXT_PUBLIC_SUPABASE_URL: valid.NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "k" }).NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).toBe("k");
   });
+
+  it("rotación de la clave de secretos: la anterior exige versión >= 2 y distinta de la actual", () => {
+    const previous = Buffer.alloc(32, 9).toString("base64");
+    expect(() => parseServerEnv({ ...valid, FLOWPILOT_SECRETS_KEY_PREVIOUS: previous })).toThrow(/FLOWPILOT_SECRETS_KEY_PREVIOUS/);
+    expect(() =>
+      parseServerEnv({ ...valid, FLOWPILOT_SECRETS_KEY_VERSION: "2", FLOWPILOT_SECRETS_KEY_PREVIOUS: valid.FLOWPILOT_SECRETS_KEY }),
+    ).toThrow(/FLOWPILOT_SECRETS_KEY_PREVIOUS/);
+    const env = parseServerEnv({ ...valid, FLOWPILOT_SECRETS_KEY_VERSION: "2", FLOWPILOT_SECRETS_KEY_PREVIOUS: previous });
+    expect(env.FLOWPILOT_SECRETS_KEY_VERSION).toBe(2);
+    expect(parseServerEnv(valid).FLOWPILOT_SECRETS_KEY_VERSION).toBe(1);
+  });
+
+  it("el token de mantenimiento debe ser distinto del de n8n y del worker", () => {
+    expect(() => parseServerEnv({ ...valid, FLOWPILOT_MAINTENANCE_TOKEN: valid.FLOWPILOT_SERVICE_TOKEN })).toThrow(
+      /FLOWPILOT_MAINTENANCE_TOKEN/,
+    );
+    expect(parseServerEnv({ ...valid, FLOWPILOT_MAINTENANCE_TOKEN: "m".repeat(32) }).FLOWPILOT_MAINTENANCE_TOKEN).toBe("m".repeat(32));
+  });
 });
