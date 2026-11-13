@@ -39,6 +39,9 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - `vidal-standards/scripts/new-project.mjs` no existe: crearlo a partir de este repo.
 - Antes del primer despliegue en Vercel: resolver el límite de 4,5 MB por petición (hoy aceptamos 10 MB) y elegir región de funciones (por defecto `iad1`).
 
+## Vercel (2026-11-13)
+Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `vidal-renao/flowpilot-ai` (despliega `main`). En Production: 7 variables de configuración y 5 secretas (`SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY`, `FLOWPILOT_SERVICE_TOKEN`, `FLOWPILOT_WORKER_TOKEN`, `FLOWPILOT_MAINTENANCE_TOKEN`), puestas por Vidal. Los tres tokens y la clave de secretos son **nuevos** (no coinciden con `.env.local` ni `docker/.env` del otro PC): al volver a ese PC hay que copiarlos allí, y los secretos de webhook de las fuentes de prueba se rotan desde el panel. Clave pública usada: la `anon` legacy del proyecto.
+
 ## Siguiente paso
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich.
 **Lo que necesita a Vidal (no avanza sin él):**
