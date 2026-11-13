@@ -45,7 +45,7 @@ Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `
 ## Siguiente paso
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich.
 **Lo que necesita a Vidal (no avanza sin él):**
-1. B10: crear el proyecto en Vercel (el conector devuelve 403), pegar las 4 claves secretas solo en Production y comprobar la región real (`zrh1`). `docs/runbooks/desplegar.md`.
+1. B10: proyecto y variables de Production listos (ver «Vercel»). El primer despliegue falló por `zrh1` (no existe región suiza en Vercel); corregido a `fra1`. Pendiente comprobar el despliegue y recorrer `desplegar.md` §5. Con `fra1` el PDF se procesa en la UE: solo datos de prueba (SECURITY RR-17).
 2. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
 3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
 4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.

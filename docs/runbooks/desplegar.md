@@ -21,7 +21,7 @@ Consecuencia: en Vercel la aplicación recibe y guarda documentos, pero nada los
 | Límite | Cómo se resuelve |
 |---|---|
 | El cuerpo de una petición no puede pasar de 4,5 MB | `next.config.ts` baja `bodySizeLimit` a 4,4 MB cuando detecta Vercel, y `lib/env.ts` **no deja arrancar** con `WEBHOOK_MAX_FILE_MB` mayor que 4. En local se mantienen los 10 MB |
-| Las funciones corren en `iad1` (Virginia) por defecto | `vercel.json` fija `zrh1` (Zúrich), al lado de la base de datos. **No está comprobado que Hobby lo respete**: tras desplegar, mira la cabecera `x-vercel-id` de cualquier respuesta (debe empezar por `zrh1`). Si no es así, no se procesan facturas reales (SECURITY RR-17) |
+| Las funciones corren en `iad1` (Virginia) por defecto | `vercel.json` fija `fra1` (Fráncfort, la región de Vercel más cercana). **Vercel no tiene región en Suiza**: `zrh1` no existe y rompía el despliegue (error «Invalid region selector», 2026-11-13). Con `fra1` el PDF se procesa en la UE, fuera de Suiza: aceptable solo con documentos de prueba (ADR-0014). Antes de facturas reales hay que decidirlo (SECURITY RR-17) |
 
 Para aceptar facturas de más de 4 MB habría que subirlas del navegador a Storage con una URL firmada,
 sin pasar por la función. Queda anotado como mejora, no es del MVP.
