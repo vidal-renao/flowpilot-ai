@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -76,4 +76,17 @@ export async function setAiConsent(formData: FormData): Promise<void> {
     .update({ ai_external_consent_at: parsed.data.accept === "yes" ? new Date().toISOString() : null })
     .eq("id", parsed.data.workspaceId);
   revalidatePath(`/panel/${parsed.data.workspaceId}`);
+}
+
+/** Solo el propietario: la política RLS `workspaces_update` lo exige y el trigger de auditoría registra el cambio. */
+export async function setWorkspaceLocale(formData: FormData): Promise<void> {
+  await requireUser();
+  const parsed = z.object({ workspaceId, locale: z.enum(LOCALES) }).safeParse({
+    workspaceId: formData.get("workspaceId"),
+    locale: formData.get("locale"),
+  });
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  await supabase.from("workspaces").update({ locale: parsed.data.locale }).eq("id", parsed.data.workspaceId);
+  revalidatePath(`/panel/${parsed.data.workspaceId}`, "layout");
 }

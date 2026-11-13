@@ -244,6 +244,12 @@
           "categorized": "Accounting category set"
         }
       }
+    },
+    "idioma": {
+      "titulo": "Workspace language",
+      "explicacion": "Default language of this workspace for all its members. Each person can pick their own with the DE/EN/ES selector in the corner, which takes priority.",
+      "etiqueta": "Workspace language",
+      "guardar": "Save language"
     }
   },
   "documentos": {

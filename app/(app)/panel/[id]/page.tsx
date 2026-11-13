@@ -10,7 +10,8 @@ import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/supabase/database.types";
-import { revokeInvitation, setAiConsent } from "./actions";
+import { LOCALE_NAMES, LOCALES } from "@/i18n/locales";
+import { revokeInvitation, setAiConsent, setWorkspaceLocale } from "./actions";
 import { InviteForm, RenewInvitation } from "./invite-form";
 import { setSourceActive } from "./intake-actions";
 import { CreateSourceForm, RotateSourceButton, UploadForm } from "./intake-forms";
@@ -113,6 +114,23 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
               ))}
             </ul>
           </section>
+
+          {isOwner ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-lg font-medium">{t("idioma.titulo")}</h2>
+              <p className="text-sm text-zinc-600">{t("idioma.explicacion")}</p>
+              <form action={setWorkspaceLocale} className="flex items-center gap-2">
+                <input type="hidden" name="workspaceId" value={ws.id} />
+                <label htmlFor="ws-locale" className="sr-only">{t("idioma.etiqueta")}</label>
+                <select id="ws-locale" name="locale" defaultValue={ws.locale} className="rounded-md border border-zinc-300 px-3 py-2 text-sm">
+                  {LOCALES.map((l) => (
+                    <option key={l} value={l} lang={l}>{LOCALE_NAMES[l]}</option>
+                  ))}
+                </select>
+                <button type="submit" className="rounded-md border border-zinc-300 px-3 py-2 text-sm">{t("idioma.guardar")}</button>
+              </form>
+            </section>
+          ) : null}
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-medium">{t("ia.titulo")}</h2>

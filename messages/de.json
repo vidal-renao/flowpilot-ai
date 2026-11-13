@@ -244,6 +244,12 @@
           "categorized": "Buchhaltungskategorie gesetzt"
         }
       }
+    },
+    "idioma": {
+      "titulo": "Sprache des Arbeitsbereichs",
+      "explicacion": "Standardsprache dieses Arbeitsbereichs für alle Mitglieder. Jede Person kann mit dem DE/EN/ES-Schalter oben rechts eine eigene Sprache wählen; diese hat Vorrang.",
+      "etiqueta": "Sprache des Arbeitsbereichs",
+      "guardar": "Sprache speichern"
     }
   },
   "documentos": {
