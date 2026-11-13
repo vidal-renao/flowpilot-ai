@@ -4,6 +4,12 @@ import { expect, test } from "@playwright/test";
 import { entrar, reiniciarDatos } from "./apoyo.ts";
 
 test.describe("Selector de idioma", () => {
+  test("impide que el traductor del navegador toque la página", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator("html")).toHaveAttribute("translate", "no");
+    await expect(page.locator('meta[name="google"]')).toHaveAttribute("content", "notranslate");
+  });
+
   test("cambia el idioma de la pantalla de acceso y lo recuerda", async ({ page, request }) => {
     await reiniciarDatos(request);
     await page.goto("/login");
