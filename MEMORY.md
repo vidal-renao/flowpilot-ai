@@ -41,11 +41,12 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Vercel (2026-11-13)
 Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `vidal-renao/flowpilot-ai` (despliega `main`). En Production: 7 variables de configuración y 5 secretas (`SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY`, `FLOWPILOT_SERVICE_TOKEN`, `FLOWPILOT_WORKER_TOKEN`, `FLOWPILOT_MAINTENANCE_TOKEN`), puestas por Vidal. Los tres tokens y la clave de secretos son **nuevos** (no coinciden con `.env.local` ni `docker/.env` del otro PC): al volver a ese PC hay que copiarlos allí, y los secretos de webhook de las fuentes de prueba se rotan desde el panel. Clave pública usada: la `anon` legacy del proyecto.
+**Primer despliegue de producción (2026-11-13): READY.** URL: https://flowpilot-ai-vidal-renaos-projects.vercel.app (alias `flowpilot-ai-teal-seven.vercel.app`). Región de funciones `fra1` (no hay región suiza en Vercel). Verificado: `/api/health` 200, cabeceras de seguridad presentes, `/login` en alemán con estilos, `/panel` sin sesión redirige al login. Sin verificar todavía: entrar con cuenta real, subir un PDF, CSV, y que no haya datos de factura en los logs.
 
 ## Siguiente paso
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich.
 **Lo que necesita a Vidal (no avanza sin él):**
-1. B10: proyecto y variables de Production listos (ver «Vercel»). El primer despliegue falló por `zrh1` (no existe región suiza en Vercel); corregido a `fra1`. Pendiente comprobar el despliegue y recorrer `desplegar.md` §5. Con `fra1` el PDF se procesa en la UE: solo datos de prueba (SECURITY RR-17).
+1. B10: desplegado (ver «Vercel»). Falta que Vidal pruebe el flujo con su cuenta (`desplegar.md` §5, pasos 3 a 7), rote los secretos de webhook de las fuentes de prueba y active 2FA en Vercel. Con `fra1` el PDF se procesa en la UE: solo datos de prueba (SECURITY RR-17).
 2. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
 3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
 4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
