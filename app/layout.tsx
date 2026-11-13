@@ -1,5 +1,7 @@
 // © 2026 VIDAL ECOSYSTEM
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import "./globals.css";
 
@@ -12,7 +14,12 @@ export const metadata: Metadata = { title: "FlowPilot AI" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={DEFAULT_LOCALE} className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Suspense fallback={null}>
+          <LanguageSwitcher />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

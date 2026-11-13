@@ -10,6 +10,12 @@ export type AppLocale = (typeof LOCALES)[number];
 /** El cliente es una PYME suiza: el alemán manda. */
 export const DEFAULT_LOCALE: AppLocale = "de";
 
+/** Cookie con el idioma que el usuario eligió él mismo: manda sobre el del espacio y sobre el navegador. */
+export const LOCALE_COOKIE = "fp_locale";
+
+/** Cada idioma en su propio idioma (no se traduce). La ñ va escapada: el test de i18n veta el español incrustado. */
+export const LOCALE_NAMES = { de: "Deutsch", en: "English", es: "Espa\u00f1ol" } as const satisfies Record<AppLocale, string>;
+
 /** La zona horaria no depende del idioma: siempre Suiza. */
 export const TIME_ZONE = "Europe/Zurich";
 

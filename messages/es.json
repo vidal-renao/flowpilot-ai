@@ -244,6 +244,12 @@
           "categorized": "Categoría contable asignada"
         }
       }
+    },
+    "idioma": {
+      "titulo": "Idioma del espacio",
+      "explicacion": "Idioma por defecto de este espacio para todos sus miembros. Cada persona puede elegir el suyo con el selector DE/EN/ES de la esquina, que tiene prioridad.",
+      "etiqueta": "Idioma del espacio",
+      "guardar": "Guardar idioma"
     }
   },
   "documentos": {
