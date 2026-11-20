@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Diagnóstico 2026-11-20: empaquetado (Next en Vercel) rompe el "fake worker" interno de
+  // pdfjs-dist — intenta importar pdf.worker.mjs desde una ruta que el build no incluye
+  // ("Setting up fake worker failed: Cannot find module '.../pdf.worker.mjs'"). Al dejarlo
+  // fuera del empaquetado, Next lo sirve desde node_modules tal cual, como en local.
+  serverExternalPackages: ["pdfjs-dist"],
   experimental: {
     // Subida manual de PDF (ADR-0007). En Vercel el cuerpo de una función no puede pasar de
     // 4,5 MB: allí se limita a 4 MB más el margen de multipart. En local se mantienen los 10 MB.
