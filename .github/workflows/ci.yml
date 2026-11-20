@@ -87,6 +87,17 @@ jobs:
           N8N_TRIGGER_TOKEN: ci-only
         run: docker compose -f docker/compose.dev.yml config --quiet
 
+  edge-function:
+    # M-4 (auditoría 2026-11-12): `supabase/functions` queda fuera de `tsc` (tsconfig.json),
+    # porque Deno no comparte su resolución de módulos con Next.js. Este job es su red propia.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check --config supabase/functions/deno.json supabase/functions/flowpilot-embed/index.ts
+
   worker-image:
     runs-on: ubuntu-latest
     steps:
