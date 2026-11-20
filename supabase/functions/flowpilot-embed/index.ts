@@ -7,12 +7,20 @@
 // en el navegador, así que aquí se exige además la clave de servicio (hallazgo M-3 de la auditoría
 // del 2026-11-12). La comparación es en tiempo constante.
 // nDSG: no se registra el texto recibido en ningún log.
+//
+// Único borde sin Zod y único TypeScript fuera de `tsc` (hallazgo M-4, auditoría 2026-11-12):
+// corregido con Zod por `npm:` (Deno lo soporta de forma nativa, sin bundler) y `deno check` en
+// el pipeline (`.github/workflows/ci.yml`, job `edge-function`), con `deno.json` propio en esta
+// carpeta para que el chequeo de tipos sea tan estricto como el resto del repo.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { z } from "npm:zod@4";
 
 const MODEL = "gte-small";
 const MAX_INPUT = 4000;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const session = new Supabase.ai.Session(MODEL);
+
+const requestBody = z.object({ input: z.string().trim().min(1).max(MAX_INPUT) });
 
 function fail(error: string, status: number): Response {
   return new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json" } });
@@ -43,10 +51,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return fail("invalid_json", 400);
   }
 
-  const input = (body as { input?: unknown } | null)?.input;
-  if (typeof input !== "string") return fail("invalid_input", 400);
-  const text = input.trim();
-  if (text.length === 0 || text.length > MAX_INPUT) return fail("invalid_input", 400);
+  const parsed = requestBody.safeParse(body);
+  if (!parsed.success) return fail("invalid_input", 400);
+  const text = parsed.data.input;
 
   try {
     const embedding = await session.run(text, { mean_pool: true, normalize: true });
