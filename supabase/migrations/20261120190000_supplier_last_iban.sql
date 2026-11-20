@@ -105,11 +105,17 @@ begin
     end if;
   end if;
 
+  -- Compara solo `value` cuando el campo tiene esa forma (migración 0015): el formulario de
+  -- revisión manda los 11 campos con confianza 1, así que comparar el objeto entero marcaría
+  -- como «corregidos» campos que la persona solo confirmó sin tocar su valor.
   v_base := coalesce(v_doc.reviewed, v_doc.extracted, '{}'::jsonb);
   if p_reviewed is not null then
     select coalesce(array_agg(k order by k), '{}') into v_fields
       from jsonb_object_keys(p_reviewed) k
-     where p_reviewed -> k is distinct from v_base -> k;
+     where case when jsonb_typeof(p_reviewed -> k) = 'object' and (p_reviewed -> k) ? 'value'
+                then p_reviewed -> k -> 'value' is distinct from v_base -> k -> 'value'
+                else p_reviewed -> k is distinct from v_base -> k
+           end;
   else
     v_fields := '{}';
   end if;
