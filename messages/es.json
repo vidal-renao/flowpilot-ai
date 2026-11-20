@@ -316,6 +316,7 @@
   "revision": {
     "titulo": "Revisión · FlowPilot AI",
     "encabezado": "Revisión",
+    "csv": "Descargar CSV",
     "pendientes": "{total} pendientes",
     "vacio": "No hay documentos pendientes de revisión.",
     "simulado": "(simulado)",

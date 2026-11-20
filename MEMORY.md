@@ -30,6 +30,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 12 | B5: revisan owner/editor/reviewer; aprobar con errores confirmando cada uno; sin aprobación automática; CSV con punto decimal; pantallas en español | ADR-0011 |
 | 13 | MVP orquestado: proveedor `local` sin API de pago, migraciones aditivas sin preguntar, Vercel Hobby, embeddings con pgvector + gte-small en Supabase | ADR-0012 |
 | 14 | B7: next-intl sin segmento `[locale]`; idioma del espacio en `/panel/[id]`, `Accept-Language` fuera; `de` por defecto; zona horaria siempre `Europe/Zurich`; sin selector de idioma | — |
+| 15 | Cabeceras del CSV fijas en español (no se traducen); categoría contable sigue como texto libre con sugerencias (sin catálogo cerrado); enlace de CSV añadido a la bandeja de revisión | ADR-0015 |
 
 - **14 (2026-11-12) · Planes gratuitos.** Vercel Hobby y Supabase Free; schema `flowpilot` en el proyecto de Zúrich ya existente; solo datos de prueba hasta el primer cliente real. ADR-0014.
 
@@ -61,17 +62,19 @@ Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `
 - Confirmado con dos facturas de prueba distintas: la primera con UID inválido a propósito (dato de prueba, no bug) dio `confidence 0.60` con 2 avisos esperados (`uid_checksum`, `duplicate`); la segunda, con UID válido (checksum real de `lib/validation/uid.ts`) y número de factura distinto, salió **con todas las reglas en verde** salvo el aviso por diseño `low_confidence` en `supplier_name`.
 - PR #53 (2026-11-20): corregida la terminología alemana marcada en `docs/journal/2026-11-12.md` — `MwSt` → `MWST` (mayúsculas, uso oficial suizo) y `Sicherheit` → `Konfidenz` en la columna de confianza de Revisión (evita confundirlo con «seguridad»). El resto de cadenas señaladas ya eran alemán de negocios suizo correcto; se dejaron como están. Punto 7 del «Siguiente paso» cerrado.
 - Pendiente de ejecutar: aviso ya repetido de que `next build` sigue disparando el `SecurityFatalError` de Next.js en cada worktree nuevo (se resuelve reintentando el mismo comando); sigue sin actuarse una actualización de versión sin el OK de Vidal.
+- **Despliegue de producción confirmado (2026-11-20, después de #53):** `dpl_H2vuapE4oKNKVNiaqZrU6wXNBtaR` (commit `2cf740e`, #53), `READY`, alias `flowpilot-ai-vidal-renaos-projects.vercel.app` correcto. El proyecto autodespliega `main` al hacer push (GitHub ↔ Vercel); no hace falta `vercel deploy --prod` manual salvo para forzar un redespliegue sin cambios en el repo.
+- **`.gitignore` (`.vercel/`): ya estaba en `main` desde el commit `14a5a58`**, mucho antes de esta sesión. El `git stash` local de Vidal del 2026-11-20 es un no-op redundante; no hace falta aplicarlo, se puede descartar.
+- **ADR-0015 (2026-11-20), por delegación explícita de Vidal:** cabeceras del CSV fijas en español (contrato técnico con Abacus/bexio/Excel, no se traducen por espacio); categoría contable se queda como texto libre con sugerencias por similitud (un catálogo cerrado por espacio sería sobreingeniería para el MVP); añadido el enlace de descarga de CSV a la bandeja de revisión (`/revision`), mismo control de rol (owner/editor) que en la página del espacio. Punto 5 del «Siguiente paso» cerrado.
 
 ## Siguiente paso
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich. **Prueba de extremo a extremo con documento real: hecha y verificada el 2026-11-20 (ver arriba) — los 7 criterios del «MVP óptimo» (`docs/plans/001-mvp-orquestado.md` §1) están cerrados.** Plan MVP (B5–B11) completo. Siguiente hito del plan: B10 (demo de extremo a extremo + vídeo para Upwork), que Vidal pidió aplazar a cuando se haga «un recorrido funcional más completo».
 **Lo que necesita a Vidal (no avanza sin él):**
-1. Rotar los secretos de webhook de las fuentes de prueba (guiado, pendiente de confirmación de Vidal) y activar 2FA en Vercel.
-2. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
-3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
-4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
-5. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
+1. Confirmar la rotación del secreto de webhook de `prueba-11` (acción de propietario en el panel; esta sesión no tiene navegador ni dispositivo enlazados para hacerlo por él — guiado paso a paso, ver informe).
+2. Activar 2FA en su cuenta de Vercel (acción de cuenta que exige su propio segundo factor; no se puede delegar en un agente).
+3. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
+4. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
+5. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
 6. T9: aceptación en su PC (Zúrich + Excel) e informe final.
-7. Aplicar en una rama propia el cambio de `.gitignore` (añadir `.vercel/`) que quedó aparcado en un `git stash` de su checkout local el 2026-11-20.
 8. Antes de publicar nada (portfolio/Upwork/LinkedIn): pasada de privacidad, porque el proyecto Supabase es compartido con datos reales de otras apps de clientes.
 **Pendiente de Claude (sin decisión de Vidal):** Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 

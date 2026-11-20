@@ -316,6 +316,7 @@
   "revision": {
     "titulo": "Review · FlowPilot AI",
     "encabezado": "Review",
+    "csv": "Download CSV",
     "pendientes": "{total} pending",
     "vacio": "No documents pending review.",
     "simulado": "(simulated)",
