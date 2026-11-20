@@ -316,6 +316,7 @@
   "revision": {
     "titulo": "Prüfung · FlowPilot AI",
     "encabezado": "Prüfung",
+    "csv": "CSV herunterladen",
     "pendientes": "{total} offen",
     "vacio": "Keine Dokumente zur Prüfung offen.",
     "simulado": "(simuliert)",

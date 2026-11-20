@@ -59,7 +59,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
     getFormatter({ locale }),
   ]);
   const supabase = await createClient();
-  const [{ data: ws }, { data: docs, error }] = await Promise.all([
+  const [{ data: ws }, { data: docs, error }, { data: canExport }] = await Promise.all([
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("documents")
@@ -68,6 +68,8 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
       .eq("status", "revision")
       .order("created_at", { ascending: true })
       .limit(200),
+    // Mismo control que en /panel/[id]: solo owner/editor pueden exportar (RPC `has_role`, repetido en el servidor).
+    supabase.rpc("has_role", { ws: id, roles: ["owner", "editor"] }),
   ]);
   if (!ws) notFound();
   // Un fallo de lectura no debe parecer una bandeja vacía.
@@ -80,7 +82,14 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
       <Link href={`/panel/${ws.id}`} className="text-sm text-zinc-600 underline">{tc("volverA", { nombre: ws.name })}</Link>
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
-        <span className="text-sm text-zinc-500">{t("pendientes", { total: docs?.length ?? 0 })}</span>
+        <div className="flex items-baseline gap-4">
+          <span className="text-sm text-zinc-500">{t("pendientes", { total: docs?.length ?? 0 })}</span>
+          {canExport ? (
+            <a href={`/api/exports/${ws.id}/csv`} className="text-sm underline" download>
+              {t("csv")}
+            </a>
+          ) : null}
+        </div>
       </div>
       {!docs || docs.length === 0 ? (
         <p className="text-zinc-600">{t("vacio")}</p>
