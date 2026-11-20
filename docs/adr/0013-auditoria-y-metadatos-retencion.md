@@ -1,6 +1,8 @@
 # ADR-0013 · Retención de `audit_log` y de los metadatos del documento
 
-- **Estado:** **propuesto** el 2026-11-12. Necesita la decisión de Vidal; no se implementa nada hasta entonces.
+- **Estado:** Aceptado
+- **Decide:** Vidal Reñao Lopelo
+- **Fecha de la decisión:** 2026-11-20 (propuesto el 2026-11-12)
 - **Contexto:** `docs/SECURITY.md` §6 recoge dos contradicciones con ADR-0005.
   1. ADR-0005 pide purgar `audit_log` a los 12 meses «con rol dedicado», pero la migración 0004 pone triggers de solo inserción que fallan siempre, y la constitución §5.3 no admite excepción.
   2. ADR-0005 vacía los campos extraídos pero no pone plazo a los metadatos del documento (nombre, tamaño, SHA-256, quién lo subió).
@@ -16,10 +18,10 @@
 - **2b. Plazo propio (p. ej. 12 meses) y anonimizar el nombre del archivo.** Más estricto con nDSG, pero la detección de duplicados por hash deja de ver facturas antiguas (se suma a RR-14).
 
 ## Decisión
-Pendiente de Vidal.
+**1a + 2a.** `audit_log` se conserva sin plazo (solo ids, acciones y nombres de campo, nunca valores). Los metadatos del documento (nombre, tamaño, SHA-256, quién lo subió) se conservan mientras exista el espacio de trabajo.
 
 ## Consecuencias
-Con 1a + 2a no hay cambios de código ni de schema: solo se actualiza ADR-0005 y `docs/SECURITY.md` §6. Con 1b o 2b hay migración y, en 1b, enmienda de la constitución.
+Sin cambios de código ni de schema: ya era el comportamiento actual. Se actualizan ADR-0005 (fila `audit_log` → «sin plazo») y `docs/SECURITY.md` §6 (contradicciones 1 y 5, ahora resueltas) y §7 (punto 2, cerrado).
 
 ---
 © 2026 VIDAL ECOSYSTEM.

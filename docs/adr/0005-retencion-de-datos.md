@@ -14,7 +14,8 @@ nDSG exige minimización y plazos de conservación definidos. Además el proyect
 | Campos extraídos (`documents.extracted`) | 90 días tras `completado` | Se vacían; quedan metadatos |
 | Leads | 90 días tras cerrar | Anonimización |
 | `executions`, `execution_steps`, `ai_calls` | 12 meses | Borrado (sin datos personales) |
-| `audit_log` | 12 meses mínimo | Solo inserción; purga por job con rol dedicado |
+| `audit_log` | **sin plazo** (ADR-0013) | Solo inserción; nunca se purga — solo guarda ids, acciones y nombres de campo, nunca valores |
+| Metadatos del documento (nombre, tamaño, SHA-256, quién lo subió) | **mientras exista el espacio** (ADR-0013) | No se purgan con los campos extraídos; el SHA-256 es lo que detecta reenvíos después de la purga |
 
 - Plazo configurable por espacio (30–365 días), por defecto 90.
 - Job diario de purga en la app (no en n8n), con entrada en `audit_log` por lote.
@@ -22,6 +23,7 @@ nDSG exige minimización y plazos de conservación definidos. Además el proyect
 
 ## Aprobación
 - 2026-10-29: Vidal aprueba 90 días por defecto para documentos y leads, y 12 meses para auditoría y ejecuciones.
+- 2026-11-20: Vidal aprueba ADR-0013 — `audit_log` sin plazo y metadatos del documento mientras exista el espacio, en lugar de los 12 meses de este ADR (que los triggers de solo-inserción nunca permitieron cumplir).
 
 ---
 © 2026 VIDAL ECOSYSTEM.

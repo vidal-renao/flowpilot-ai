@@ -153,11 +153,11 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 
 ## 6. Contradicciones entre ADR-0005 y el schema
 
-1. **Auditoría a los 12 meses.** ADR-0005 dice «`audit_log`: 12 meses mínimo · solo inserción; purga por job con rol dedicado». La migración 0004 pone triggers `before delete` y `before truncate` que fallan con `42501` sin mirar quién llama, así que **hoy no hay rol que pueda purgar**, y la constitución §5.3 dice «`audit_log` solo inserción» sin excepción. La purga de B9 **no toca** `audit_log`. Para resolverlo hace falta decidir, con un ADR: o la auditoría se conserva sin plazo, o se crea un rol dedicado y los triggers lo exceptúan.
+1. **Auditoría a los 12 meses.** ~~ADR-0005 decía «`audit_log`: 12 meses mínimo · solo inserción; purga por job con rol dedicado». La migración 0004 pone triggers `before delete` y `before truncate` que fallan con `42501` sin mirar quién llama, así que no había rol que pudiera purgar, y la constitución §5.3 dice «`audit_log` solo inserción» sin excepción.~~ **Resuelto por ADR-0013 (2026-11-20): `audit_log` se conserva sin plazo.** La purga de B9 no lo toca y así se queda; ADR-0005 ya refleja «sin plazo».
 2. **«Tras `completado` o `rechazado`».** ADR-0005 usa `completado`, que es un estado de **ejecución**, no de documento. En `flowpilot.documents` los estados terminales son `aprobado` y `rechazado`. La purga usa esos dos y mide desde `reviewed_at` (en su defecto `updated_at`).
 3. **Leads.** ADR-0005 fija 90 días y anonimización para los leads. No hay tabla de leads: el primer destino es CSV (ADR-0004). Queda pendiente para cuando exista.
 4. **Plazo configurable.** ADR-0005 hace el plazo configurable por espacio (30–365 días), y así está en `workspaces.retention_days`, pero fija 12 meses para ejecuciones y auditoría sin opción. La purga respeta `retention_days` para documentos y usa 12 meses fijos para ejecuciones.
-5. **Metadatos del documento.** ADR-0005 dice que los campos extraídos «se vacían; quedan metadatos», pero no pone plazo a esos metadatos (nombre del archivo, tamaño, SHA-256, quién lo subió). Hoy se conservan sin límite. Si se quiere un plazo, es otra decisión.
+5. **Metadatos del documento.** ~~ADR-0005 dice que los campos extraídos «se vacían; quedan metadatos», pero no pone plazo a esos metadatos (nombre del archivo, tamaño, SHA-256, quién lo subió).~~ **Resuelto por ADR-0013 (2026-11-20): se conservan mientras exista el espacio** — el SHA-256 es lo que detecta reenvíos después de la purga de los campos extraídos.
 6. **Vectores de embeddings.** ADR-0012 dice que heredan la retención de 90 días y «se borran con su documento». Cuando llegue B11, la purga tendrá que incluirlos: hoy no existen.
 
 ---
@@ -165,11 +165,12 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 ## 7. Qué revisar antes del primer cliente real
 
 1. Cerrar RR-3 (S4) con la auditoría independiente de Vidal.
-2. Decidir las contradicciones 1 y 5 de §6 con el ADR-0013 (propuesto).
+2. ~~Decidir las contradicciones 1 y 5 de §6 con el ADR-0013 (propuesto).~~ Cerrado: ADR-0013 aceptado el 2026-11-20 (1a + 2a).
 3. Secretos en producción con Sealed Secrets y variables de Vercel (RR-1).
 4. DPA y política de privacidad antes de activar un proveedor de IA externo (RR-4).
 5. Configurar `FLOWPILOT_MAINTENANCE_TOKEN` (RR-11, ya en código) y cuota de Storage por espacio (RR-13).
 6. Programar la purga (`pg_cron`, ver el runbook) y comprobar durante un mes que deja auditoría cada día.
+7. Activar «Leaked Password Protection» en Supabase Auth (A-3, confirmado seguir pendiente por el Security Advisor el 2026-11-20) — ajuste de la cuenta/dashboard, afecta a todas las apps del proyecto compartido; lo hace Vidal.
 
 ---
 © 2026 VIDAL ECOSYSTEM.
