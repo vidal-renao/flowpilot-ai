@@ -323,7 +323,7 @@
       "proveedor": "Lieferant",
       "numero": "Nummer",
       "total": "Total",
-      "confianza": "Sicherheit",
+      "confianza": "Konfidenz",
       "categoria": "Kategorie",
       "estado": "Status"
     },
@@ -404,9 +404,9 @@
     "due_date": "Fälligkeitsdatum",
     "currency": "Währung",
     "net_amount": "Netto",
-    "vat_rate": "MwSt-Satz",
-    "vat_rate_pct": "MwSt-Satz (%)",
-    "vat_amount": "MwSt-Betrag",
+    "vat_rate": "MWST-Satz",
+    "vat_rate_pct": "MWST-Satz (%)",
+    "vat_amount": "MWST-Betrag",
     "total_amount": "Total",
     "iban": "IBAN"
   },
@@ -416,16 +416,16 @@
       "fail": "Es fehlt eine Pflichtangabe: Lieferant, Nummer, Datum, Total oder Währung."
     },
     "vat_rate": {
-      "warn": "Prüfen Sie den MwSt-Satz.",
-      "fail": "Der MwSt-Satz ist nicht schweizerisch (8,1 %, 2,6 %, 3,8 % oder 0 %) oder wurde nicht gelesen."
+      "warn": "Prüfen Sie den MWST-Satz.",
+      "fail": "Der MWST-Satz ist nicht schweizerisch (8,1 %, 2,6 %, 3,8 % oder 0 %) oder wurde nicht gelesen."
     },
     "vat_amount": {
-      "warn": "Prüfen Sie den MwSt-Betrag.",
-      "fail": "Der MwSt-Betrag passt nicht zu Netto und Satz (Toleranz 0,05)."
+      "warn": "Prüfen Sie den MWST-Betrag.",
+      "fail": "Der MWST-Betrag passt nicht zu Netto und Satz (Toleranz 0,05)."
     },
     "total_amount": {
       "warn": "Prüfen Sie das Total.",
-      "fail": "Das Total ist nicht Netto plus MwSt (Toleranz 0,05)."
+      "fail": "Das Total ist nicht Netto plus MWST (Toleranz 0,05)."
     },
     "iban_checksum": {
       "warn": "Die Rechnung enthält keine IBAN. Prüfen Sie, wie sie bezahlt wird.",

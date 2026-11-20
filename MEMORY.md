@@ -11,7 +11,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 - **B4:** cerrado el 2026-11-09; pendiente S7 en `docs/qa/2026-11-09-t9-seguridad-b4.md`.
 - **B3:** cerrado el 2026-11-09 con proveedor simulado; pendientes S5 y S6 en `docs/qa/2026-11-09-t9-seguridad-b3.md`.
 - **B9 (seguridad y nDSG):** modelo de amenazas en `docs/SECURITY.md` (constitución §5.6) y purga por retención. S3, S6 y S7 cerrados; S1, S2 y S5 mitigados con plan escrito; **S4 abierto** (lo cierra la auditoría independiente de Vidal). Estado en `docs/qa/2026-11-12-b9-seguridad.md`. Migración `20261112120000_retention_purge.sql` aplicada: la aplica Vidal con la lista de `docs/runbooks/purga-de-retencion.md` §5. Contradicciones de ADR-0005 pendientes de ADR: purgar `audit_log` a los 12 meses (los triggers lo impiden) y plazo de los metadatos del documento.
-- **B7:** idiomas DE/EN/ES con next-intl (2026-11-12, `docs/journal/2026-11-12.md`); el idioma sale de `workspaces.locale` y, sin espacio, de `Accept-Language`. Pendiente: Vidal repasa las cadenas alemanas marcadas en el journal.
+- **B7:** idiomas DE/EN/ES con next-intl (2026-11-12, `docs/journal/2026-11-12.md`); el idioma sale de `workspaces.locale` y, sin espacio, de `Accept-Language`. Cadenas alemanas marcadas en el journal: revisadas y corregidas por Claude (PR #53, 2026-11-20), por delegación explícita de Vidal.
 
 ## Decisiones cerradas
 | # | Decisión | ADR |
@@ -51,19 +51,29 @@ Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `
 - Los nodos `HTTP Request` de `n8n/workflows/documents-a.json` y `errors-c.json` también apuntaban a `http://host.docker.internal:3100`: corregidos en el repo (PR pendiente de que Vidal los reimporte en su n8n, el fichero del repo no sincroniza en caliente con el workflow ya importado).
 - De paso, `FLOWPILOT_WORKER_TOKEN` se rotó (sin necesidad real: coincidía) y un despliegue manual con `vercel deploy --prod` mandó por error a producción un commit antiguo de una rama local sin hacer `git pull` antes; corregido redesplegando desde `main` al día. Añadido como paso explícito del checklist en `desplegar.md` §4.
 
+**Prueba de extremo a extremo completada y pipeline limpio en producción (2026-11-20, PRs #49–#53). Punto 1 del «Siguiente paso» (2026-11-13) cerrado.**
+- Reimportados (a mano, con «Publish») `documents-a` y `errors-c` en el n8n local de Vidal con las URLs de Vercel ya corregidas (PR #49).
+- 401 entre n8n y Vercel: el `Value` de la credencial «FlowPilot API» en n8n no coincidía con `FLOWPILOT_SERVICE_TOKEN`. Token rotado y aislado el lado correcto con una prueba `curl` directa (devolvió `400 invalid` y no `401`, confirmando que Vercel ya estaba bien); corregido retecleando el valor en n8n.
+- **Causa raíz real, la que importaba: extracción silenciosa a confianza 0.** `pdfjs-dist` falla al montar su «fake worker» de Node dentro del runtime serverless de Vercel (`nodejs26.x`) porque el bundling de Next.js no conserva la ruta interna a su propio `pdf.worker.mjs`. El pipeline mostraba «Completed» en Ejecuciones (ni n8n ni el worker veían error) porque `localProvider.extractInvoice` (`lib/ai/providers/local.ts`) atrapa cualquier excepción de `pdfTextLines()` y la trata igual que un PDF escaneado sin texto: confianza 0, todos los campos `null`, a revisión humana, sin aviso. Corregido en tres PRs, cada uno verificado en local antes de mergear y confirmado en producción con consultas SQL directas a `flowpilot.documents` (no solo la UI):
+  - PR #50 — log de diagnóstico del motivo técnico real (sin volcar nunca el contenido del PDF).
+  - PR #51 — `serverExternalPackages: ["pdfjs-dist"]` en `next.config.ts` (cambia la ruta del error, no lo arregla del todo).
+  - PR #52 — `outputFileTracingIncludes` para `/api/steps/extract` apuntando a `pdf.worker.mjs` (arregla el trazado de Vercel; aquí sí quedó resuelto).
+- Confirmado con dos facturas de prueba distintas: la primera con UID inválido a propósito (dato de prueba, no bug) dio `confidence 0.60` con 2 avisos esperados (`uid_checksum`, `duplicate`); la segunda, con UID válido (checksum real de `lib/validation/uid.ts`) y número de factura distinto, salió **con todas las reglas en verde** salvo el aviso por diseño `low_confidence` en `supplier_name`.
+- PR #53 (2026-11-20): corregida la terminología alemana marcada en `docs/journal/2026-11-12.md` — `MwSt` → `MWST` (mayúsculas, uso oficial suizo) y `Sicherheit` → `Konfidenz` en la columna de confianza de Revisión (evita confundirlo con «seguridad»). El resto de cadenas señaladas ya eran alemán de negocios suizo correcto; se dejaron como están. Punto 7 del «Siguiente paso» cerrado.
+- Pendiente de ejecutar: aviso ya repetido de que `next build` sigue disparando el `SecurityFatalError` de Next.js en cada worktree nuevo (se resuelve reintentando el mismo comando); sigue sin actuarse una actualización de versión sin el OK de Vidal.
+
 ## Siguiente paso
-Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich. Pipeline de producción verificado hasta el worker y n8n (ver arriba); falta la prueba de extremo a extremo con un documento real.
+Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich. **Prueba de extremo a extremo con documento real: hecha y verificada el 2026-11-20 (ver arriba) — los 7 criterios del «MVP óptimo» (`docs/plans/001-mvp-orquestado.md` §1) están cerrados.** Plan MVP (B5–B11) completo. Siguiente hito del plan: B10 (demo de extremo a extremo + vídeo para Upwork), que Vidal pidió aplazar a cuando se haga «un recorrido funcional más completo».
 **Lo que necesita a Vidal (no avanza sin él):**
-1. Reimportar (o editar a mano) `documents-a` y `errors-c` en su n8n local con las URLs ya corregidas, y entonces sí probar el flujo completo: subir PDF, revisión, CSV (`desplegar.md` §5, pasos 3 a 7).
-2. Rotar los secretos de webhook de las fuentes de prueba y activar 2FA en Vercel.
-3. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
-4. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
-5. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
-6. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
-7. Repasar las cadenas alemanas marcadas en `docs/journal/2026-11-12.md`.
-8. T9: aceptación en su PC (Zúrich + Excel) e informe final.
-9. Aplicar en una rama propia el cambio de `.gitignore` (añadir `.vercel/`) que quedó aparcado en un `git stash` de su checkout local el 2026-11-20.
-**Pendiente de Claude (sin decisión de Vidal):** Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago.
+1. Rotar los secretos de webhook de las fuentes de prueba (guiado, pendiente de confirmación de Vidal) y activar 2FA en Vercel.
+2. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
+3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
+4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
+5. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
+6. T9: aceptación en su PC (Zúrich + Excel) e informe final.
+7. Aplicar en una rama propia el cambio de `.gitignore` (añadir `.vercel/`) que quedó aparcado en un `git stash` de su checkout local el 2026-11-20.
+8. Antes de publicar nada (portfolio/Upwork/LinkedIn): pasada de privacidad, porque el proyecto Supabase es compartido con datos reales de otras apps de clientes.
+**Pendiente de Claude (sin decisión de Vidal):** Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.
