@@ -28,7 +28,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:3100/api/engine-errors",
+        "url": "https://flowpilot-ai-vidal-renaos-projects.vercel.app/api/engine-errors",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,

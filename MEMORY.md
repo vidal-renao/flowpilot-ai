@@ -41,19 +41,29 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 
 ## Vercel (2026-11-13)
 Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `vidal-renao/flowpilot-ai` (despliega `main`). En Production: 7 variables de configuración y 5 secretas (`SUPABASE_SERVICE_ROLE_KEY`, `FLOWPILOT_SECRETS_KEY`, `FLOWPILOT_SERVICE_TOKEN`, `FLOWPILOT_WORKER_TOKEN`, `FLOWPILOT_MAINTENANCE_TOKEN`), puestas por Vidal. Los tres tokens y la clave de secretos son **nuevos** (no coinciden con `.env.local` ni `docker/.env` del otro PC): al volver a ese PC hay que copiarlos allí, y los secretos de webhook de las fuentes de prueba se rotan desde el panel. Clave pública usada: la `anon` legacy del proyecto.
-**Primer despliegue de producción (2026-11-13): READY.** URL: https://flowpilot-ai-vidal-renaos-projects.vercel.app (alias `flowpilot-ai-teal-seven.vercel.app`). Región de funciones `fra1` (no hay región suiza en Vercel). Verificado: `/api/health` 200, cabeceras de seguridad presentes, `/login` en alemán con estilos, `/panel` sin sesión redirige al login. Sin verificar todavía: entrar con cuenta real, subir un PDF, CSV, y que no haya datos de factura en los logs.
+**Primer despliegue de producción (2026-11-13): READY.** URL: https://flowpilot-ai-vidal-renaos-projects.vercel.app (alias `flowpilot-ai-teal-seven.vercel.app`). Región de funciones `fra1` (no hay región suiza en Vercel). Verificado: `/api/health` 200, cabeceras de seguridad presentes, `/login` en alemán con estilos, `/panel` sin sesión redirige al login.
+
+**Selector de idioma y traductor del navegador (2026-11-13/14, #47/#48):** selector DE/EN/ES por usuario (cookie `fp_locale`) y cambio del idioma del espacio por el propietario; `translate="no"` para que Chrome no reescriba el DOM.
+
+**Pipeline de procesado verificado en producción (2026-11-20).** Dos fallos reales, los dos corregidos:
+- El worker (`docker/.env`, `API_BASE_URL`) llevaba desde el 13 de noviembre apuntando a `http://host.docker.internal:3100` (el Next local) en vez de a la URL de Vercel: ni un solo documento se procesó esa semana. Corregido por Vidal.
+- **«Vercel Authentication» (protección de despliegue) estaba activa en Production desde la creación del proyecto**, exigiendo sesión de Vercel para cualquier petición: ningún webhook de cliente ni el worker han podido llegar nunca a `/api/*` en producción. Desactivada para Production, queda solo en Preview (SECURITY RR-20, cerrado).
+- Los nodos `HTTP Request` de `n8n/workflows/documents-a.json` y `errors-c.json` también apuntaban a `http://host.docker.internal:3100`: corregidos en el repo (PR pendiente de que Vidal los reimporte en su n8n, el fichero del repo no sincroniza en caliente con el workflow ya importado).
+- De paso, `FLOWPILOT_WORKER_TOKEN` se rotó (sin necesidad real: coincidía) y un despliegue manual con `vercel deploy --prod` mandó por error a producción un commit antiguo de una rama local sin hacer `git pull` antes; corregido redesplegando desde `main` al día. Añadido como paso explícito del checklist en `desplegar.md` §4.
 
 ## Siguiente paso
-Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich.
+Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich. Pipeline de producción verificado hasta el worker y n8n (ver arriba); falta la prueba de extremo a extremo con un documento real.
 **Lo que necesita a Vidal (no avanza sin él):**
-1. B10: desplegado (ver «Vercel»). Falta que Vidal pruebe el flujo con su cuenta (`desplegar.md` §5, pasos 3 a 7), rote los secretos de webhook de las fuentes de prueba y active 2FA en Vercel. Con `fra1` el PDF se procesa en la UE: solo datos de prueba (SECURITY RR-17).
-2. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
-3. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
-4. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
-5. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
-6. Repasar las cadenas alemanas marcadas en `docs/journal/2026-11-12.md`.
-7. T9: aceptación en su PC (Zúrich + Excel) e informe final.
-**Pendiente de Claude (sin decisión de Vidal):** rotación con dos claves (`FLOWPILOT_SECRETS_KEY_PREVIOUS`), token propio de mantenimiento, Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago.
+1. Reimportar (o editar a mano) `documents-a` y `errors-c` en su n8n local con las URLs ya corregidas, y entonces sí probar el flujo completo: subir PDF, revisión, CSV (`desplegar.md` §5, pasos 3 a 7).
+2. Rotar los secretos de webhook de las fuentes de prueba y activar 2FA en Vercel.
+3. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
+4. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
+5. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
+6. Producto: ¿cabeceras del CSV en español?, ¿plan de cuentas por espacio?, ¿enlace al CSV desde la bandeja de revisión?
+7. Repasar las cadenas alemanas marcadas en `docs/journal/2026-11-12.md`.
+8. T9: aceptación en su PC (Zúrich + Excel) e informe final.
+9. Aplicar en una rama propia el cambio de `.gitignore` (añadir `.vercel/`) que quedó aparcado en un `git stash` de su checkout local el 2026-11-20.
+**Pendiente de Claude (sin decisión de Vidal):** Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago.
 
 ## Modelo de acceso (0002)
 - Alta de espacio solo vía `flowpilot.create_workspace(name, locale)`: crea espacio + propietario en una transacción.

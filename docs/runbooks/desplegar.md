@@ -16,6 +16,15 @@ Constitución §1.3: se despliega cuando Vidal lo pide. ADR-0012 decisión 3 aut
 Consecuencia: en Vercel la aplicación recibe y guarda documentos, pero nada los procesa mientras el
 `docker compose` de Vidal no esté encendido y apuntando a la URL de Vercel. Llevar n8n a un VPS es B12.
 
+**Apuntando a la URL de Vercel significa en los dos sitios, no solo uno** (hallazgo 2026-11-20: el
+worker llevaba una semana sin procesar nada porque solo se había corregido el primero):
+- `docker/.env`: `API_BASE_URL` del `worker`, hacia la URL de producción.
+- Los nodos `HTTP Request` de `n8n/workflows/documents-a.json` y `errors-c.json`, que llaman de
+  vuelta a `/api/steps/*`, `/api/executions/*/failed` y `/api/engine-errors`. Estos viven en la base
+  de datos propia de n8n (el contenedor `postgres`), no se leen en caliente de la carpeta montada:
+  tras cambiar el JSON del repo hay que **volver a importarlo en la interfaz de n8n** (o editar a mano
+  esos nodos) para que el workflow ya importado recoja la URL nueva.
+
 ## 2. Límites de la plataforma, ya resueltos en el código
 
 | Límite | Cómo se resuelve |
@@ -73,7 +82,18 @@ falla con el nombre de la que falta. Es a propósito.
 1. Comprueba que `main` está en verde en la CI.
 2. En Vercel, importa el repositorio `vidal-renao/flowpilot-ai`. Framework: Next.js, detectado solo.
 3. Pon las variables de la §3 **antes** del primer despliegue.
-4. Lanza el despliegue y espera a que termine.
+4. En Vercel, Settings → Deployment Protection → **«Vercel Authentication» debe estar desactivada
+   para Production** (puede quedar activa en Preview). Si está activa en Production, toda petición
+   sin sesión de Vercel recibe 401 antes de llegar a la aplicación — incluidos los webhooks de
+   clientes y las llamadas del worker (hallazgo 2026-11-20, SECURITY RR-20). No es una excepción que
+   se marque y se olvide: es un paso de este checklist, porque un futuro proyecto nuevo en Vercel
+   puede volver a traerla activada por defecto.
+5. Despliega **desde `main`, nunca con `vercel deploy --prod` sobre un checkout local sin comprobar
+   antes `git log -1` y `git status`** (hallazgo 2026-11-20: un despliegue manual mandó a producción
+   un commit de una rama de hace meses). La vía normal es un push a `main`, que dispara la CI; usar
+   el CLI a mano solo para forzar que un cambio de variables de entorno surta efecto ya, y siempre
+   verificando después el `githubCommitSha` del despliegue resultante.
+6. Lanza el despliegue y espera a que termine.
 
 ## 5. Comprobar que quedó bien
 
