@@ -31,6 +31,7 @@ Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al t
 | 13 | MVP orquestado: proveedor `local` sin API de pago, migraciones aditivas sin preguntar, Vercel Hobby, embeddings con pgvector + gte-small en Supabase | ADR-0012 |
 | 14 | B7: next-intl sin segmento `[locale]`; idioma del espacio en `/panel/[id]`, `Accept-Language` fuera; `de` por defecto; zona horaria siempre `Europe/Zurich`; sin selector de idioma | — |
 | 15 | Cabeceras del CSV fijas en español (no se traducen); categoría contable sigue como texto libre con sugerencias (sin catálogo cerrado); enlace de CSV añadido a la bandeja de revisión | ADR-0015 |
+| 16 | `audit_log` sin plazo (solo ids, acciones y nombres de campo, nunca valores); metadatos del documento mientras exista el espacio | ADR-0013 |
 
 - **14 (2026-11-12) · Planes gratuitos.** Vercel Hobby y Supabase Free; schema `flowpilot` en el proyecto de Zúrich ya existente; solo datos de prueba hasta el primer cliente real. ADR-0014.
 
@@ -65,17 +66,19 @@ Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `
 - **Despliegue de producción confirmado (2026-11-20, después de #53):** `dpl_H2vuapE4oKNKVNiaqZrU6wXNBtaR` (commit `2cf740e`, #53), `READY`, alias `flowpilot-ai-vidal-renaos-projects.vercel.app` correcto. El proyecto autodespliega `main` al hacer push (GitHub ↔ Vercel); no hace falta `vercel deploy --prod` manual salvo para forzar un redespliegue sin cambios en el repo.
 - **`.gitignore` (`.vercel/`): ya estaba en `main` desde el commit `14a5a58`**, mucho antes de esta sesión. El `git stash` local de Vidal del 2026-11-20 es un no-op redundante; no hace falta aplicarlo, se puede descartar.
 - **ADR-0015 (2026-11-20), por delegación explícita de Vidal:** cabeceras del CSV fijas en español (contrato técnico con Abacus/bexio/Excel, no se traducen por espacio); categoría contable se queda como texto libre con sugerencias por similitud (un catálogo cerrado por espacio sería sobreingeniería para el MVP); añadido el enlace de descarga de CSV a la bandeja de revisión (`/revision`), mismo control de rol (owner/editor) que en la página del espacio. Punto 5 del «Siguiente paso» cerrado.
+- **ADR-0013 aceptado (2026-11-20), decisión de Vidal vía `AskUserQuestion`: 1a + 2a.** `audit_log` se conserva sin plazo (solo ids, acciones y nombres de campo, nunca valores). Metadatos del documento (nombre, tamaño, SHA-256, quién lo subió) se conservan mientras exista el espacio. Sin cambios de código ni de schema — ya era el comportamiento actual (los triggers de solo-inserción de la migración 0004 nunca permitieron la purga a los 12 meses que pedía ADR-0005). Actualizados ADR-0005 (fila `audit_log` → «sin plazo», nueva fila de metadatos) y `docs/SECURITY.md` §6 (contradicciones 1 y 5, resueltas) y §7 (punto 2, cerrado). Punto 5 del «Siguiente paso» cerrado.
+- **Coste (2026-11-20): Vidal confirma esperar al primer cliente real** (recomendado, coherente con ADR-0014) — sin cambios de plan: sigue Vercel Hobby y Supabase Free, sin backups de pago. Punto 3 del «Siguiente paso» queda confirmado sin cambios, no cerrado (se reabre cuando haya cliente real).
+- **Security Advisor (2026-11-20): `auth_leaked_password_protection` sigue desactivado** en el proyecto Supabase compartido `upuhppsbolpdpaighzfq` (confirmado de nuevo con `get_advisors`). No existe herramienta MCP para tocar ajustes del dashboard de Auth (MFA, protección de contraseñas filtradas): acción exclusiva de Vidal. Añadido como punto 7 nuevo en `docs/SECURITY.md` §7.
 
 ## Siguiente paso
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich. **Prueba de extremo a extremo con documento real: hecha y verificada el 2026-11-20 (ver arriba) — los 7 criterios del «MVP óptimo» (`docs/plans/001-mvp-orquestado.md` §1) están cerrados.** Plan MVP (B5–B11) completo. Siguiente hito del plan: B10 (demo de extremo a extremo + vídeo para Upwork), que Vidal pidió aplazar a cuando se haga «un recorrido funcional más completo».
 **Lo que necesita a Vidal (no avanza sin él):**
 1. Confirmar la rotación del secreto de webhook de `prueba-11` (acción de propietario en el panel; esta sesión no tiene navegador ni dispositivo enlazados para hacerlo por él — guiado paso a paso, ver informe).
 2. Activar 2FA en su cuenta de Vercel (acción de cuenta que exige su propio segundo factor; no se puede delegar en un agente).
-3. Coste (solo cuando haya cliente real, ADR-0014): copias de seguridad (A-2 / RR-15) y Vercel Pro.
-4. Activar MFA y protección de contraseñas filtradas en Supabase Auth (A-3), que afecta a las demás apps.
-5. ADR-0013 (propuesto): retención de `audit_log` y metadatos.
-6. T9: aceptación en su PC (Zúrich + Excel) e informe final.
-8. Antes de publicar nada (portfolio/Upwork/LinkedIn): pasada de privacidad, porque el proyecto Supabase es compartido con datos reales de otras apps de clientes.
+3. Coste (confirmado 2026-11-20: esperar al primer cliente real, ADR-0014 — sin cambios por ahora): copias de seguridad (A-2 / RR-15) y Vercel Pro, cuando llegue ese momento.
+4. Activar «Leaked Password Protection» y MFA en Supabase Auth (A-3; confirmado seguir desactivado por el Security Advisor el 2026-11-20) — ajuste de dashboard/cuenta, afecta a las demás apps del proyecto compartido; sin herramienta MCP para hacerlo, acción exclusiva de Vidal (`docs/SECURITY.md` §7, punto 7).
+5. T9: aceptación en su PC (Zúrich + Excel) e informe final.
+6. Antes de publicar nada (portfolio/Upwork/LinkedIn): pasada de privacidad, porque el proyecto Supabase es compartido con datos reales de otras apps de clientes.
 **Pendiente de Claude (sin decisión de Vidal):** Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 
 ## Modelo de acceso (0002)
