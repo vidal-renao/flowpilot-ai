@@ -27,10 +27,16 @@ export default function ReviewInboxPage({ params }: PageProps<"/panel/[id]/revis
 
 /** Resumen de la validación sin texto: la pantalla decide cómo se dice en cada idioma. */
 type RuleSummary =
-  | { kind: "sinValidar" | "ilegible" | "listo" }
+  | { kind: "sinTexto" | "sinValidar" | "ilegible" | "listo" }
   | { kind: "errores" | "avisos"; total: number };
 
-function summarise(validation: unknown): RuleSummary {
+/**
+ * Spec 006 (decisión de Vidal 2026-11-20): un documento sin capa de texto se marca aparte, antes
+ * de mirar las reglas de validación — no tiene sentido mostrar "errores" cuando no se pudo leer
+ * nada del PDF.
+ */
+function summarise(validation: unknown, diagnostic: "no_text_layer" | null): RuleSummary {
+  if (diagnostic === "no_text_layer") return { kind: "sinTexto" };
   const parsed = validationResult.safeParse(validation);
   if (!parsed.success) return { kind: validation == null ? "sinValidar" : "ilegible" };
   const fails = parsed.data.rules.filter((r) => r.status === "fail").length;
@@ -41,6 +47,7 @@ function summarise(validation: unknown): RuleSummary {
 }
 
 const SUMMARY_CLASS: Record<RuleSummary["kind"], string> = {
+  sinTexto: "bg-zinc-100",
   sinValidar: "bg-zinc-100",
   ilegible: "bg-zinc-100",
   errores: "bg-red-100 text-red-800",
@@ -63,7 +70,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
     supabase.from("workspaces").select("id, name").eq("id", id).maybeSingle(),
     supabase
       .from("documents")
-      .select("id, original_name, created_at, extracted, reviewed, confidence, validation, category")
+      .select("id, original_name, created_at, extracted, reviewed, confidence, validation, category, extraction_diagnostic")
       .eq("workspace_id", id)
       .eq("status", "revision")
       .order("created_at", { ascending: true })
@@ -108,7 +115,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
           <tbody className="divide-y divide-zinc-100">
             {docs.map((d) => {
               const data = effectiveInvoice(d.extracted, d.reviewed);
-              const state = summarise(d.validation);
+              const state = summarise(d.validation, d.extraction_diagnostic);
               const name = data?.supplier_name.value ?? d.original_name;
               return (
                 <tr key={d.id}>

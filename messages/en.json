@@ -329,6 +329,7 @@
       "estado": "Status"
     },
     "resumen": {
+      "sinTexto": "No readable text",
       "sinValidar": "Not validated",
       "ilegible": "Validation unreadable",
       "errores": "{total, plural, one {# error} other {# errors}}",
@@ -343,6 +344,7 @@
     "abrirPdf": "Open PDF in a new tab",
     "pdfTitulo": "PDF {nombre}",
     "simulado": "Simulated data: it does not come from reading this PDF. It is there to test the flow.",
+    "sinTextoLegible": "This PDF has no readable text (likely scanned): nothing could be extracted automatically. Please review and fill in the data by hand.",
     "reglas": "Result of the rules",
     "error": "Error",
     "aviso": "Warning",

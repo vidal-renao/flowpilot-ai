@@ -329,6 +329,7 @@
       "estado": "Status"
     },
     "resumen": {
+      "sinTexto": "Kein lesbarer Text",
       "sinValidar": "Nicht validiert",
       "ilegible": "Validierung nicht lesbar",
       "errores": "{total, plural, one {# Fehler} other {# Fehler}}",
@@ -343,6 +344,7 @@
     "abrirPdf": "PDF in neuem Tab öffnen",
     "pdfTitulo": "PDF {nombre}",
     "simulado": "Simulierte Daten: sie stammen nicht aus dem Lesen dieses PDF. Sie dienen zum Testen des Ablaufs.",
+    "sinTextoLegible": "Dieses PDF hat keinen lesbaren Text (wahrscheinlich gescannt): Es konnte nichts automatisch extrahiert werden. Bitte die Daten von Hand prüfen und ausfüllen.",
     "reglas": "Ergebnis der Regeln",
     "error": "Fehler",
     "aviso": "Warnung",

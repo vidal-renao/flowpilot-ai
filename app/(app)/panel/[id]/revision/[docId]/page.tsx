@@ -60,7 +60,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
   const [{ data: doc, error }, { data: role }] = await Promise.all([
     supabase
       .from("documents")
-      .select("id, workspace_id, original_name, status, extracted, reviewed, validation, review_version, category")
+      .select("id, workspace_id, original_name, status, extracted, reviewed, validation, review_version, category, extraction_diagnostic")
       .eq("id", docId)
       .eq("workspace_id", id)
       .maybeSingle(),
@@ -104,6 +104,11 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
       {isSimulated(doc.extracted) ? (
         <p role="note" className="rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
           {t("simulado")}
+        </p>
+      ) : null}
+      {doc.extraction_diagnostic === "no_text_layer" ? (
+        <p role="note" className="rounded-md border border-zinc-300 bg-zinc-50 p-2 text-sm text-zinc-900">
+          {t("sinTextoLegible")}
         </p>
       ) : null}
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-2">

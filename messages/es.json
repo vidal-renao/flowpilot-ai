@@ -329,6 +329,7 @@
       "estado": "Estado"
     },
     "resumen": {
+      "sinTexto": "Sin texto legible",
       "sinValidar": "Sin validar",
       "ilegible": "Validación ilegible",
       "errores": "{total, plural, one {# error} other {# errores}}",
@@ -343,6 +344,7 @@
     "abrirPdf": "Abrir PDF en otra pestaña",
     "pdfTitulo": "PDF {nombre}",
     "simulado": "Datos simulados: no proceden de leer este PDF. Sirven para probar el flujo.",
+    "sinTextoLegible": "Este PDF no tiene texto legible (probablemente escaneado): no se pudo extraer nada automáticamente. Revisa y rellena los datos a mano.",
     "reglas": "Resultado de las reglas",
     "error": "Error",
     "aviso": "Aviso",

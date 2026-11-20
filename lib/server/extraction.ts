@@ -4,7 +4,7 @@
 import "server-only";
 import { providerFor } from "@/lib/ai";
 import { doubtfulFields, invoiceExtraction, requiredConfidence, SCHEMA_VERSION } from "@/lib/ai/schema";
-import type { AiProvider, ProviderName } from "@/lib/ai/types";
+import type { AiProvider, ExtractionDiagnostic, ProviderName } from "@/lib/ai/types";
 import { getServerEnv } from "@/lib/env";
 import { createAdminClient, DOCUMENTS_BUCKET } from "@/lib/supabase/admin";
 import type { Json, Locale } from "@/lib/supabase/database.types";
@@ -34,7 +34,14 @@ export interface ExtractionStore {
   downloadPdf(path: string): Promise<Uint8Array | null>;
   recordAiCall(call: AiCallRecord): Promise<void>;
   recordStep(step: { executionId: string; attempt: number }): Promise<string>;
-  saveExtraction(draft: { executionId: string; attempt: number; kind: "factura"; extracted: Json; confidence: number }): Promise<string>;
+  saveExtraction(draft: {
+    executionId: string;
+    attempt: number;
+    kind: "factura";
+    extracted: Json;
+    confidence: number;
+    diagnostic: ExtractionDiagnostic | null;
+  }): Promise<string>;
 }
 
 export type ExtractionDeps = { store: ExtractionStore; provider: AiProvider; minConfidence: number };
@@ -117,6 +124,7 @@ export async function runExtraction(
     kind: "factura",
     extracted,
     confidence: requiredConfidence(parsed.data),
+    diagnostic: result.diagnostic ?? null,
   });
   if (saved === "stale") return { status: "stale" };
   return { status: saved === "duplicate" ? "duplicate" : "recorded" };
@@ -191,7 +199,14 @@ function supabaseStore(): ExtractionStore {
     },
     async saveExtraction(d) {
       return required(
-        await admin.rpc("save_extraction", { p_execution: d.executionId, p_attempt: d.attempt, p_kind: d.kind, p_extracted: d.extracted, p_confidence: d.confidence }),
+        await admin.rpc("save_extraction", {
+          p_execution: d.executionId,
+          p_attempt: d.attempt,
+          p_kind: d.kind,
+          p_extracted: d.extracted,
+          p_confidence: d.confidence,
+          p_diagnostic: d.diagnostic,
+        }),
         "save_extraction",
       );
     },

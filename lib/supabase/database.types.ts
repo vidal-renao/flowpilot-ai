@@ -125,6 +125,8 @@ export type Database = {
           status: DocumentStatus;
           extracted: Json | null;
           confidence: number | null;
+          /** Spec 006: `no_text_layer` si el PDF se abrió pero no tenía capa de texto. */
+          extraction_diagnostic: "no_text_layer" | null;
           validation: Json | null;
           reviewed: Json | null;
           reviewed_by: string | null;
@@ -261,7 +263,14 @@ export type Database = {
       validation_context: { Args: { p_execution: string }; Returns: { duplicate: boolean; iban_changed: boolean }[] };
       save_validation: { Args: { p_execution: string; p_attempt: number; p_validation: Json; p_duration: number }; Returns: string };
       save_extraction: {
-        Args: { p_execution: string; p_attempt: number; p_kind: DocumentKind; p_extracted: Json; p_confidence: number };
+        Args: {
+          p_execution: string;
+          p_attempt: number;
+          p_kind: DocumentKind;
+          p_extracted: Json;
+          p_confidence: number;
+          p_diagnostic: "no_text_layer" | null;
+        };
         Returns: string;
       };
       record_ai_call: {
