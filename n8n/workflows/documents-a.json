@@ -42,7 +42,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:3100/api/steps/extract",
+        "url": "https://flowpilot-ai-vidal-renaos-projects.vercel.app/api/steps/extract",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -72,7 +72,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:3100/api/steps/validate",
+        "url": "https://flowpilot-ai-vidal-renaos-projects.vercel.app/api/steps/validate",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -153,7 +153,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=http://host.docker.internal:3100/api/executions/{{ $('Webhook').first().json.body.executionId }}/failed",
+        "url": "=https://flowpilot-ai-vidal-renaos-projects.vercel.app/api/executions/{{ $('Webhook').first().json.body.executionId }}/failed",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -182,7 +182,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=http://host.docker.internal:3100/api/executions/{{ $('Webhook').first().json.body.executionId }}/failed",
+        "url": "=https://flowpilot-ai-vidal-renaos-projects.vercel.app/api/executions/{{ $('Webhook').first().json.body.executionId }}/failed",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
