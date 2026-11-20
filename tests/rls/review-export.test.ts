@@ -20,6 +20,7 @@ const draft = {
   supplier_name: { value: "Muster Elektro AG", confidence: 0.95 },
   invoice_number: { value: "R-1", confidence: 0.95 },
   total_amount: { value: 1081, confidence: 0.95 },
+  iban: { value: "CH9300762011623852957", confidence: 0.95 },
 };
 const validation = (fails: string[] = []) => ({
   schema_version: 1,
@@ -173,6 +174,59 @@ describe("review_document: aprobar", () => {
     const { doc } = await inReview();
     await review(OWNER, doc, { approve: true });
     expect(await review(OWNER, doc, { version: 1, approve: true })).toBe("conflict");
+  });
+});
+
+describe("review_document: recuerda el último IBAN (M-2)", () => {
+  const lastIban = async (ws: string, key: string) =>
+    (await server<{ iban: string }>("select iban from flowpilot.supplier_last_iban where workspace_id = $1 and supplier_key = $2", [ws, key]))[0]?.iban;
+  const supplierKey = "name:muster elektro ag";
+
+  it("al aprobar guarda el IBAN del proveedor", async () => {
+    const { doc } = await inReview();
+    expect(await review(REVIEWER, doc, { approve: true })).toBe("approved");
+    expect(await lastIban(WS, supplierKey)).toBe("CH9300762011623852957");
+  });
+
+  it("guardar correcciones sin aprobar no toca la tabla (M-2: solo al aprobar)", async () => {
+    const { doc } = await inReview();
+    await review(EDITOR, doc, { reviewed: { ...draft, iban: { value: "CH4431999123000889012", confidence: 1 } } });
+    expect(await lastIban(WS, supplierKey)).toBeUndefined();
+  });
+
+  it("al aprobar, usa el IBAN corregido por la persona, no el borrador", async () => {
+    const { doc } = await inReview();
+    await review(EDITOR, doc, { reviewed: { ...draft, iban: { value: "CH4431999123000889012", confidence: 1 } } });
+    await review(REVIEWER, doc, { version: 1, approve: true });
+    expect(await lastIban(WS, supplierKey)).toBe("CH4431999123000889012");
+  });
+
+  it("un rechazo no guarda el IBAN", async () => {
+    const { doc } = await inReview();
+    await db.query("select flowpilot.reject_document($1, $2, $3, $4)", [REVIEWER, doc, 0, "duplicado"]);
+    expect(await lastIban(WS, supplierKey)).toBeUndefined();
+  });
+
+  it("sin IBAN en los datos aprobados no escribe nada", async () => {
+    const sinIban = { ...draft, iban: { value: null, confidence: 0 } };
+    const doc = randomUUID();
+    await db.query("select flowpilot.ingest_document($1, $2, null, $3, 'f.pdf', 100, $4)", [doc, WS, OWNER, createHash("sha256").update(randomUUID()).digest("hex")]);
+    await db.query("update flowpilot.documents set status = 'revision', extracted = $2::jsonb, validation = $3::jsonb where id = $1", [doc, JSON.stringify(sinIban), JSON.stringify(validation())]);
+    expect(await review(REVIEWER, doc, { approve: true })).toBe("approved");
+    expect(await lastIban(WS, supplierKey)).toBeUndefined();
+  });
+
+  it("una aprobación posterior más antigua no retrocede el IBAN guardado", async () => {
+    await server("select flowpilot.remember_supplier_iban($1, $2, $3, now())", [WS, supplierKey, "CH9300762011623852957"]);
+    await server("select flowpilot.remember_supplier_iban($1, $2, $3, now() - interval '1 day')", [WS, supplierKey, "CH4431999123000889012"]);
+    expect(await lastIban(WS, supplierKey)).toBe("CH9300762011623852957");
+  });
+
+  it("nadie autenticado puede leer ni escribir la tabla directamente", async () => {
+    await as(db, { role: "authenticated", userId: OWNER }, async () => {
+      expect(await sqlState(() => db.query("select * from flowpilot.supplier_last_iban"))).toBe(DENIED);
+      expect(await sqlState(() => db.query("select flowpilot.remember_supplier_iban($1, 'x', 'CH00', now())", [WS]))).toBe(DENIED);
+    });
   });
 });
 
