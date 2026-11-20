@@ -71,15 +71,15 @@ Proyecto `flowpilot-ai` en el equipo Hobby `vidal-renaos-projects`, enlazado a `
 - **Secreto del webhook `prueba-11` rotado por Vidal (2026-11-20)**, confirmado por él mismo tras el guiado paso a paso; no verificable desde esta sesión (sin navegador ni dispositivo enlazados). Punto 1 del «Siguiente paso» cerrado.
 - **Security Advisor (2026-11-20): `auth_leaked_password_protection` sigue desactivado** en el proyecto Supabase compartido `upuhppsbolpdpaighzfq` (confirmado de nuevo con `get_advisors`). No existe herramienta MCP para tocar ajustes del dashboard de Auth (MFA, protección de contraseñas filtradas): acción exclusiva de Vidal. Añadido como punto 7 nuevo en `docs/SECURITY.md` §7.
 - **2FA activado en la cuenta de Vercel de Vidal (2026-11-20)**, confirmado por captura de `vercel.com/account/settings/authentication`: «Two-Factor Authentication: Active», «Authenticator App (TOTP): Enrolled». No verificable por API desde esta sesión (el token de Vercel MCP está limitado a proyecto/equipo, `GET /v2/user` da 404). Punto 2 del «Siguiente paso» cerrado.
+- **«Leaked Password Protection» bloqueado por plan (2026-11-20).** Requiere Supabase Pro (en Free el control aparece deshabilitado, confirmado por la documentación y la comunidad de Supabase). Vidal confirma sin pagos: se pliega en la misma decisión de coste que backups/Vercel Pro (ADR-0014) y se revisa cuando haya primer cliente real. `docs/SECURITY.md` §7 punto 7 actualizado. Punto 4 del «Siguiente paso» deja de ser una acción separada.
 
 ## Siguiente paso
 Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados; auditoría independiente hecha (`docs/qa/2026-11-12-auditoria-mvp.md`, S4 cerrado); migraciones 0011 a 0015 aplicadas en Zúrich. **Prueba de extremo a extremo con documento real: hecha y verificada el 2026-11-20 (ver arriba) — los 7 criterios del «MVP óptimo» (`docs/plans/001-mvp-orquestado.md` §1) están cerrados.** Plan MVP (B5–B11) completo. Siguiente hito del plan: B10 (demo de extremo a extremo + vídeo para Upwork), que Vidal pidió aplazar a cuando se haga «un recorrido funcional más completo».
 **Lo que necesita a Vidal (no avanza sin él):**
 1. ~~Confirmar la rotación del secreto de webhook de `prueba-11`~~ **Hecho (2026-11-20):** Vidal rotó el secreto en el panel y lo confirmó.
 2. ~~Activar 2FA en su cuenta de Vercel~~ **Hecho (2026-11-20):** confirmado por captura — Active, TOTP Enrolled.
-3. Coste (confirmado 2026-11-20: esperar al primer cliente real, ADR-0014 — sin cambios por ahora): copias de seguridad (A-2 / RR-15) y Vercel Pro, cuando llegue ese momento.
-4. Activar «Leaked Password Protection» y MFA en Supabase Auth (A-3; confirmado seguir desactivado por el Security Advisor el 2026-11-20) — ajuste de dashboard/cuenta, afecta a las demás apps del proyecto compartido; sin herramienta MCP para hacerlo, acción exclusiva de Vidal (`docs/SECURITY.md` §7, punto 7).
-5. T9: aceptación en su PC (Zúrich + Excel) e informe final.
+3. Coste (confirmado 2026-11-20: esperar al primer cliente real, ADR-0014 — sin cambios por ahora): copias de seguridad (A-2 / RR-15), Vercel Pro y «Leaked Password Protection» de Supabase Auth (A-3, requiere plan Pro), todo junto, cuando llegue ese momento.
+4. T9: aceptación en su PC (Zúrich + Excel) e informe final.
 6. Antes de publicar nada (portfolio/Upwork/LinkedIn): pasada de privacidad, porque el proyecto Supabase es compartido con datos reales de otras apps de clientes.
 **Pendiente de Claude (sin decisión de Vidal):** Edge Function bajo `tsc` (M-4), duplicados tras la purga (M-2), diagnosticar las recargas de `npm run dev` en el PC de Vidal. B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 

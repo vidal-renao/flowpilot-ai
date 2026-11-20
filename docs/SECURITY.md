@@ -170,7 +170,7 @@ Reglas comunes a cualquier filtración: el valor expuesto deja de valer **de inm
 4. DPA y política de privacidad antes de activar un proveedor de IA externo (RR-4).
 5. Configurar `FLOWPILOT_MAINTENANCE_TOKEN` (RR-11, ya en código) y cuota de Storage por espacio (RR-13).
 6. Programar la purga (`pg_cron`, ver el runbook) y comprobar durante un mes que deja auditoría cada día.
-7. Activar «Leaked Password Protection» en Supabase Auth (A-3, confirmado seguir pendiente por el Security Advisor el 2026-11-20) — ajuste de la cuenta/dashboard, afecta a todas las apps del proyecto compartido; lo hace Vidal.
+7. ~~Activar «Leaked Password Protection» en Supabase Auth (A-3)~~ **Bloqueado por plan (2026-11-20):** requiere Supabase Pro (en Free el control aparece deshabilitado). Vidal confirma sin pagos — se revisa junto con el resto de la decisión de coste (ADR-0014) cuando haya primer cliente real.
 
 ---
 © 2026 VIDAL ECOSYSTEM.
