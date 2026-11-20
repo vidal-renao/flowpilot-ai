@@ -10,7 +10,15 @@ export type ExtractionContext = { locale: Locale };
 
 export type ProviderUsage = { model: string; inputTokens: number; outputTokens: number; costUsd: number };
 
-export type ProviderResult = { raw: unknown; usage: ProviderUsage };
+/**
+ * Diagnóstico técnico del intento de extracción (spec 006, decisión de Vidal 2026-11-20).
+ * `no_text_layer`: el PDF se abrió sin problema pero no tiene capa de texto (p. ej. un escaneado).
+ * Un fallo real al abrir el PDF no se representa aquí: el proveedor lanza y `runExtraction` ya lo
+ * trata como `provider_error` (reintento automático, REQ-B5-09).
+ */
+export type ExtractionDiagnostic = "no_text_layer";
+
+export type ProviderResult = { raw: unknown; usage: ProviderUsage; diagnostic?: ExtractionDiagnostic };
 
 export interface AiProvider {
   readonly name: ProviderName;

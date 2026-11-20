@@ -492,18 +492,15 @@ export function extractFromLines(lines: readonly string[]): InvoiceExtraction {
 export const localProvider: AiProvider = {
   name: "local",
   async extractInvoice(pdf) {
-    let lines: string[] = [];
-    try {
-      lines = await pdfTextLines(pdf);
-    } catch (error) {
-      // PDF ilegible o sin capa de texto: se trata como documento sin texto, sin OCR.
-      // Diagnóstico 2026-11-20: solo se registra el motivo técnico (nunca contenido del PDF).
-      const detail = error instanceof Error ? { name: error.name, message: error.message } : { name: "unknown", message: String(error) };
-      console.error("[local] PDF sin texto legible", { code: "pdf_unreadable", model: LOCAL_MODEL, ...detail });
-    }
+    // Spec 006 (decisión de Vidal 2026-11-20): un PDF que no se puede abrir es un fallo técnico
+    // recuperable, no un documento sin texto. Se deja propagar: `runExtraction` ya lo registra como
+    // `provider_error` y dispara el reintento automático existente (ADR-0008, REQ-B5-09). No se
+    // atrapa aquí para no volver a confundirlo con un escaneado sin capa de texto.
+    const lines = await pdfTextLines(pdf);
     return {
       raw: extractFromLines(lines),
       usage: { model: LOCAL_MODEL, inputTokens: 0, outputTokens: 0, costUsd: 0 },
+      ...(lines.length === 0 ? { diagnostic: "no_text_layer" as const } : {}),
     };
   },
 };

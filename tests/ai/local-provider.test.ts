@@ -224,18 +224,18 @@ describe("localProvider: factura en EUR con dos líneas", () => {
 });
 
 describe("localProvider: PDF escaneado sin capa de texto", () => {
-  it("devuelve todos los campos a null con confianza 0 y no lanza", async () => {
-    const data = await parsed("factura-escaneada-sin-texto.pdf");
+  it("devuelve todos los campos a null con confianza 0 y marca el diagnóstico no_text_layer", async () => {
+    const result = await run("factura-escaneada-sin-texto.pdf");
+    const data = invoiceExtraction.parse(result.raw);
     for (const field of Object.values(data)) {
       expect(field.value).toBeNull();
       expect(field.confidence).toBe(0);
     }
+    expect(result.diagnostic).toBe("no_text_layer");
   });
 
-  it("un PDF ilegible tampoco lanza: se trata como documento sin texto", async () => {
-    const { raw } = await localProvider.extractInvoice(new Uint8Array([1, 2, 3]), { locale: "de" });
-    const data = invoiceExtraction.parse(raw);
-    expect(data.total_amount.value).toBeNull();
+  it("un PDF ilegible lanza: es un fallo técnico recuperable, no un documento sin texto (decisión Vidal 2026-11-20)", async () => {
+    await expect(localProvider.extractInvoice(new Uint8Array([1, 2, 3]), { locale: "de" })).rejects.toThrow();
   });
 });
 

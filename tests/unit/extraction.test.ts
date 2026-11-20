@@ -95,6 +95,28 @@ describe("camino correcto", () => {
   });
 });
 
+describe("diagnóstico técnico (spec 006)", () => {
+  it("documento sin texto: pasa el diagnóstico no_text_layer a saveExtraction", async () => {
+    const withoutText: AiProvider = {
+      name: "local",
+      extractInvoice: async () => ({
+        raw: (await simulatedProvider.extractInvoice(PDF, { locale: "de" })).raw,
+        usage: { model: "local-rules-v1", inputTokens: 0, outputTokens: 0, costUsd: 0 },
+        diagnostic: "no_text_layer",
+      }),
+    };
+    const { deps: d, calls } = deps(base(), withoutText);
+    expect(await runExtraction(input, d)).toEqual({ status: "recorded" });
+    expect(first(calls, "saveExtraction")).toMatchObject({ diagnostic: "no_text_layer" });
+  });
+
+  it("documento con texto: no manda ningún diagnóstico a saveExtraction", async () => {
+    const { deps: d, calls } = deps(base());
+    await runExtraction(input, d);
+    expect(first(calls, "saveExtraction")).toMatchObject({ diagnostic: null });
+  });
+});
+
 describe("idempotencia e intentos", () => {
   it("si el paso ya existe, no vuelve a llamar a la IA", async () => {
     const extractInvoice = vi.fn(simulatedProvider.extractInvoice);
