@@ -495,9 +495,11 @@ export const localProvider: AiProvider = {
     let lines: string[] = [];
     try {
       lines = await pdfTextLines(pdf);
-    } catch {
+    } catch (error) {
       // PDF ilegible o sin capa de texto: se trata como documento sin texto, sin OCR.
-      console.error("[local] PDF sin texto legible", { code: "pdf_unreadable", model: LOCAL_MODEL });
+      // Diagnóstico 2026-11-20: solo se registra el motivo técnico (nunca contenido del PDF).
+      const detail = error instanceof Error ? { name: error.name, message: error.message } : { name: "unknown", message: String(error) };
+      console.error("[local] PDF sin texto legible", { code: "pdf_unreadable", model: LOCAL_MODEL, ...detail });
     }
     return {
       raw: extractFromLines(lines),
