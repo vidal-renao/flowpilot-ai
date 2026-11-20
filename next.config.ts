@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
   // ("Setting up fake worker failed: Cannot find module '.../pdf.worker.mjs'"). Al dejarlo
   // fuera del empaquetado, Next lo sirve desde node_modules tal cual, como en local.
   serverExternalPackages: ["pdfjs-dist"],
+  // El fichero anterior ya resuelve la ruta correcta, pero el rastreo de Next (nft) no detecta
+  // la importación dinámica interna de pdfjs-dist (su "fake worker") y la deja fuera del paquete
+  // que sube a Vercel ("Cannot find module '.../pdfjs-dist/legacy/build/pdf.worker.mjs'" incluso
+  // con la ruta ya correcta). Hay que decírselo explícitamente.
+  outputFileTracingIncludes: {
+    "/api/steps/extract": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+  },
   experimental: {
     // Subida manual de PDF (ADR-0007). En Vercel el cuerpo de una función no puede pasar de
     // 4,5 MB: allí se limita a 4 MB más el margen de multipart. En local se mantienen los 10 MB.
