@@ -78,6 +78,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await db.query("delete from flowpilot.documents");
+  await db.query("delete from flowpilot.supplier_last_iban"); // M-2: sobrevive a `documents`, aislar tests
 });
 
 afterAll(async () => {
@@ -174,6 +175,35 @@ describe("validation_context: cambio de IBAN", () => {
 
   it("ejecución desconocida: sin filas", async () => {
     expect(await context(randomUUID())).toBeUndefined();
+  });
+
+  describe("tras la purga (M-2)", () => {
+    // La purga de 90 días vacía extracted/reviewed (ADR-0005), así que el documento anterior
+    // deja de servir como referencia; `supplier_last_iban` es lo único que sobrevive.
+    it("el documento anterior se purgó: usa el último IBAN guardado para el proveedor", async () => {
+      await server("select flowpilot.remember_supplier_iban($1, 'uid:109322551', $2, now())", [WS, "CH4431999123000889012"]);
+      expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(true);
+    });
+
+    it("el IBAN guardado coincide: no hay cambio", async () => {
+      await server("select flowpilot.remember_supplier_iban($1, 'uid:109322551', $2, now())", [WS, "CH9300762011623852957"]);
+      expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(false);
+    });
+
+    it("un documento anterior vigente manda sobre la tabla de respaldo", async () => {
+      await doc(WS, { number: "R-1", iban: "CH9300762011623852957" });
+      await server("select flowpilot.remember_supplier_iban($1, 'uid:109322551', $2, now())", [WS, "CH4431999123000889012"]);
+      expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(false);
+    });
+
+    it("la tabla de respaldo de otro espacio no cuenta", async () => {
+      await server("select flowpilot.remember_supplier_iban($1, 'uid:109322551', $2, now())", [WS2, "CH4431999123000889012"]);
+      expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(false);
+    });
+
+    it("sin nada guardado para el proveedor no hay cambio", async () => {
+      expect((await context(await doc(WS, { number: "R-2" })))?.iban_changed).toBe(false);
+    });
   });
 });
 
