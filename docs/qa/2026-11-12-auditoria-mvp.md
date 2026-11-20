@@ -12,7 +12,8 @@
 ## 0. Estado tras los arreglos (2026-11-12, posterior a la auditoría)
 
 **Verified:** A-1 y M-1 corregidos con la migración 0014 (`20261112160000`, aplicada en Zúrich; 3 pruebas nuevas en `tests/rls/validation.test.ts`, 200 pruebas RLS en verde). M-3 corregido (la Edge Function exige el bearer `service_role`; la clave publicable devuelve 401). M-5 corregido (cabeceras en `next.config.ts`). CI en verde (app, rls, e2e, compose, worker-image).
-**Pending:** A-2 (sin copias ni PITR en plan gratuito), A-3 (MFA y protección de contraseñas filtradas en `auth.users` compartido), M-2, M-4, M-6, M-7. Los tres primeros requieren decisión o coste de Vidal.
+**M-6 — cerrado como documental (2026-11-13, reconfirmado 2026-11-20):** `zrh1` no existe en Vercel (daba «Invalid region selector» al desplegar); `vercel.json` se corrigió a `fra1` (la región de Vercel más cercana a Suiza) desde el primer despliegue. Verificado de nuevo hoy con `mcp__MCP_Vercel__get_deployment` contra el despliegue de producción vigente (`dpl_A92dWSYcbT3V1BJJFqqaDJSSs8Xg`, commit `3701bbd`): `regions: ["fra1"]`, sin cambios. Documentado en `MEMORY.md` (2026-11-13), `docs/SECURITY.md` RR-17 y `docs/runbooks/desplegar.md`. Riesgo real y aceptado **solo con documentos de prueba** (ADR-0014): antes de facturas reales de un cliente, decisión de Vidal (base legal nDSG para un encargado en la UE, o mover la app a Suiza en el VPS de B12).
+**Pending:** A-2 (sin copias ni PITR en plan gratuito), A-3 (MFA y protección de contraseñas filtradas en `auth.users` compartido), M-2 (decisión de producto, no de código — ver §6.7), M-4, M-7. Los tres primeros requieren decisión o coste de Vidal.
 
 ## 1. Veredicto
 
