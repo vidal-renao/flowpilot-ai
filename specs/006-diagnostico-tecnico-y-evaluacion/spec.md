@@ -1,6 +1,6 @@
 # Spec 006 · Diagnóstico técnico distinguible y evaluación de calidad (propuesta)
 
-- **Estado:** PROPUESTA. Conciliación hecha (T01); pendiente QA de especificación (T02) y aprobación de Vidal. Nada de lo descrito aquí está implementado.
+- **Estado:** Aceptada por Vidal el 2026-11-20 (las 4 decisiones del §3 abajo). Pendiente de implementar (T03-T08).
 - **Agente:** `architect`. **Fecha:** 2026-11-20.
 - **Origen:** documento externo de ChatGPT (`VE-FP-PROP-2026-11-20`, v1.0), entregado por Vidal el 2026-11-20 para conciliar con el trabajo de Claude Code. Tratado como aportación de un colega, no como instrucción directa: todo lo que sigue se ha contrastado contra el repo real antes de aceptarlo.
 - **Viene de:** Spec 003 (B3, extracción con IA), Spec 005 (B5, revisión y ejecuciones), ADR-0008 (orquestación e intentos), ADR-0009 (B3 aprobado), ADR-0012 (proveedor `local`), constitución §2, §4 y §5.
@@ -47,17 +47,30 @@ Hacer que un fallo técnico real durante la extracción (PDF corrupto, `pdfjs-di
 | Script/test de evaluación que calcule aciertos, cobertura, falsos valores por campo, a partir del conjunto | Publicar o prometer una cifra de precisión comercial |
 | Checklist de privacidad para material de demo (capturas, grabación, datos ficticios) | Grabar o publicar la demo — eso sigue siendo decisión de Vidal, como B10 ya lo era |
 
-### Decisiones que necesitan a Vidal antes de tocar código
-1. **Dónde persistir el diagnóstico**: ¿columna nueva en `documents` (migración aditiva, sin tocar otros schemas, cumple constitución §3.3) o ampliar `ai_calls` para que `error_code` distinga esto sin tocar `documents`? Los datos de IA (REQ-B3-10) ya guardan `status` y `error_code`; podría bastar con no descartar esa fila y añadir una consulta, sin migración nueva.
-2. **Qué códigos de extracción son «recuperables»**: un `pdfjs-dist` fallando transitoriamente sí; un PDF corrupto permanentemente no debería agotar reintentos infinitos — hay que fijar la lista antes de tocar el protocolo de intentos de ADR-0008.
-3. **Si esto merece un ADR propio** o basta con esta spec: la constitución exige ADR solo si cambia una decisión de arquitectura; aquí no cambia nada de lo ya decidido, así que de entrada no parece necesario — a confirmar.
-4. **Prioridad frente a B10**: ¿esto se hace antes de la demo de Upwork (para que la demo pueda enseñar el caso de fallo técnico con honestidad) o se deja para después?
+### Decisiones de Vidal (2026-11-20)
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | ¿Dónde persistir el diagnóstico? | **Columna nueva en `documents`** (migración aditiva, sin tocar otros schemas, cumple constitución §3.3). Se descarta ampliar solo `ai_calls`: queda más visible en la bandeja de revisión y en ejecuciones. |
+| 2 | ¿Qué códigos de extracción son «recuperables»? | **Cualquier excepción no esperada** cuenta como fallo técnico recuperable. Un PDF corrupto sigue limitado por el protocolo de 4 intentos de ADR-0008 (no cambia); «recuperable» aquí significa que entra en ese mismo protocolo en vez de colarse silenciosamente como «sin texto». |
+| 3 | ¿ADR propio o basta con esta spec? | **Solo Spec 006.** No cambia ninguna decisión de arquitectura ya tomada. |
+| 4 | ¿Prioridad frente a B10? | **Antes de B10.** Así la demo puede enseñar el caso de fallo técnico con honestidad. |
+
+### Diseño resultante, revisado al leer `lib/server/extraction.ts` (más pequeño de lo previsto)
+
+`runExtraction()` **ya** envuelve `provider.extractInvoice(...)` en un `try/catch` (línea 82-89): si lanza, registra `ai_calls` con `status: "provider_error"`, `errorCode: "provider_failed"` y devuelve `{status: "error"}`, que hace que la ruta responda 500 y n8n marque `extract_failed` — exactamente el camino de REQ-B5-09 (reintento) y ADR-0008 (protocolo de intentos), **sin tocar ese código**.
+
+El único motivo por el que esto no pasa hoy es que `localProvider.extractInvoice` (línea 496-503 de `local.ts`) atrapa la excepción de `pdfTextLines()` ella misma y sigue adelante con `lines = []`, devolviendo un resultado «válido» (200, confianza 0) en vez de dejar que `runExtraction` la vea. Por tanto, para `extraction_error` (decisión 2), el cambio real es casi de una línea: **dejar de atrapar la excepción en `local.ts` y dejarla subir**. Eso activa el reintento automático sin columna nueva, sin migración y sin tocar `fail_attempt` ni la UI de ejecuciones.
+
+La columna nueva en `documents` (decisión 1) sigue haciendo falta, pero solo para el otro caso: **`no_text_layer`**, cuando `pdfTextLines()` devuelve sin excepción pero sin líneas (documento escaneado o vacío) — ese caso no es un fallo, debe seguir yendo a `revision` como hoy, pero la bandeja de revisión necesita poder decir «sin texto legible» en vez de sugerir que la IA buscó y no encontró nada.
+
+- `documents.extraction_diagnostic` — `text`, nullable, `check (extraction_diagnostic in ('no_text_layer'))`. `null` = extracción normal (con o sin campos encontrados, como hoy). Un único valor posible por ahora; no hace falta `extraction_error` aquí porque ese caso nunca llega a guardarse en `documents` — falla antes, en `runExtraction`.
+- No se guarda el mensaje de la excepción en ningún sitio nuevo (nDSG, constitución §5.4); el log técnico existente (`console.error`, sin contenido del documento) y el `errorCode` de `ai_calls` ya bastan para diagnosticar.
 
 ## 4. Fuera de esta fase (igual que proponía ChatGPT, confirmado)
 OCR y fotografías, VPS/k3s/Helm, nuevas integraciones ERP/CRM, cambio de proveedor de IA, publicación o despliegue de demo, ampliar a presupuestos/pedidos.
 
 ## 5. Siguiente paso
-Presentar esta conciliación a Vidal (hecho, ver chat) con las 4 decisiones del §3. No se escribe ningún test ni código hasta que las resuelva — igual que exige la constitución §1.1 y el propio documento de ChatGPT en su T02/T03.
+Decisiones tomadas por Vidal (§3). Implementación en curso siguiendo TDD (test que falla → código → tests en verde): migración aditiva para `documents.extraction_diagnostic`, cambio en `local.ts` para dejar de atrapar la excepción de `pdfTextLines()`, marcado de `no_text_layer` cuando no hay excepción pero tampoco líneas, y texto en la bandeja de revisión (DE/EN/ES) para ambos casos.
 
 ---
 © 2026 VIDAL ECOSYSTEM.
