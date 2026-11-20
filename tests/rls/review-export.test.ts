@@ -89,6 +89,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await db.query("delete from flowpilot.documents");
+  await db.query("delete from flowpilot.supplier_last_iban"); // M-2: sobrevive a `documents`, aislar tests
 });
 
 afterAll(async () => {
@@ -222,9 +223,14 @@ describe("review_document: recuerda el último IBAN (M-2)", () => {
     expect(await lastIban(WS, supplierKey)).toBe("CH9300762011623852957");
   });
 
-  it("nadie autenticado puede leer ni escribir la tabla directamente", async () => {
+  it("nadie autenticado puede leer la tabla directamente", async () => {
     await as(db, { role: "authenticated", userId: OWNER }, async () => {
       expect(await sqlState(() => db.query("select * from flowpilot.supplier_last_iban"))).toBe(DENIED);
+    });
+  });
+
+  it("nadie autenticado puede escribir la tabla directamente", async () => {
+    await as(db, { role: "authenticated", userId: OWNER }, async () => {
       expect(await sqlState(() => db.query("select flowpilot.remember_supplier_iban($1, 'x', 'CH00', now())", [WS]))).toBe(DENIED);
     });
   });

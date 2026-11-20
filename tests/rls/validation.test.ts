@@ -78,6 +78,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await db.query("delete from flowpilot.documents");
+  await db.query("delete from flowpilot.supplier_last_iban"); // M-2: sobrevive a `documents`, aislar tests
 });
 
 afterAll(async () => {
