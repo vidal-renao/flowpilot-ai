@@ -12,7 +12,9 @@
 // corregido con Zod por `npm:` (Deno lo soporta de forma nativa, sin bundler) y `deno check` en
 // el pipeline (`.github/workflows/ci.yml`, job `edge-function`), con `deno.json` propio en esta
 // carpeta para que el chequeo de tipos sea tan estricto como el resto del repo.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+// `Supabase.ai.Session` (ver `supabase-ai.d.ts`): el global que trae el runtime de Supabase en
+// producción, con un tipo ambiental propio en vez de depender de `edge-runtime.d.ts` de jsr.
+import "./supabase-ai.d.ts";
 import { z } from "npm:zod@4";
 
 const MODEL = "gte-small";
