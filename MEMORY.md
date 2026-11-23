@@ -90,6 +90,8 @@ Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados;
 
 **Next actualizado a 16.4.6 (2026-11-23), aprobado por Vidal.** Security Release de noviembre 2026 de Next.js (7 avisos; el de severidad alta es fuga de caché entre tenants combinando `unstable_cache` y `use cache` con Cache Components, que el repo tiene activado con `cacheComponents: true` — relevante por ser multi-tenant). `next` y `eslint-config-next` fijados a `16.4.6` (antes `16.4.3`) en `package.json`/`package-lock.json`. El asistente interactivo `next upgrade --agent=security` no se pudo usar en el PC de Vidal: Windows Defender Application Control bloqueó el binario SWC temporal que descarga a la caché de `npx` (`next-swc.win32-x64-msvc.node`, política de firma "Enterprise", evento 3077 de CodeIntegrity) — no se tocó esa política; el bump se hizo a mano (`npm install next@16.4.6 eslint-config-next@16.4.6`, que instala el binario por la vía normal de `node_modules`). 428/428 tests en verde, `typecheck` limpio, `next build`/`next dev` sin el aviso de seguridad (ya parcheado).
 
+**Diagnóstico completo del proyecto (2026-11-23)**, pedido por Vidal tras cerrar lo de `npm run dev`: `docs/qa/2026-11-23-diagnostico-completo.md`. GitHub (`main`, PRs, issues, CI) y Vercel (producción) **verificados, sin hallazgos**. Supabase: migraciones al día, nada nuevo tocado por los PRs #64-#66; **pendiente de confirmar con Vidal** si `flowpilot.supplier_last_iban` (RLS activada sin policy, por ahora solo accesible por `service_role`) necesita abrirse a `authenticated`. Local (PC de Vidal, Docker): los tres contenedores (`n8n`, `postgres`, `worker`) arriba y saludables; **hallazgo nuevo, abierto, sin relación con los cambios de hoy**: cortes intermitentes en la conexión n8n→Postgres que n8n se recupera solo («Database connection recovered»), Postgres no registra ningún error propio en el mismo intervalo — hipótesis más probable, presión de recursos de Docker Desktop/WSL2 en el host. Sin impacto conocido hasta ahora; vigilar si llega a fallar una ejecución real.
+
 **Pendiente de Claude (sin decisión de Vidal):** B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 
 ## Modelo de acceso (0002)
@@ -152,7 +154,7 @@ Advisors tras aplicar: seguridad sin hallazgos nuevos relacionados con `flowpilo
 - App Next.js: **3100** (fijo). n8n: 5678. Postgres de tests RLS: 54329. Doble de Supabase del E2E: 54330.
 
 ## Versiones fijadas
-- Next.js 16.4.3 (Cache Components activado), React 19.3, Zod 4, Vitest, Playwright 1.63.0 (solo Chromium); Node ≥ 22.
+- Next.js 16.4.6 (Cache Components activado; actualizado 2026-11-23 por la Security Release de noviembre), React 19.3, Zod 4, Vitest, Playwright 1.63.0 (solo Chromium); Node ≥ 22.
 - n8n `n8nio/n8n:2.46.2`, Postgres `17-alpine`, `cloudflare/cloudflared:2026.10.5`.
 
 ## Código reutilizable
