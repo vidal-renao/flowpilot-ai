@@ -1,0 +1,56 @@
+{
+  "patterns": [
+    {
+      "rule_name": "service_role_en_cliente",
+      "regex": "service_role|SUPABASE_SERVICE_ROLE_KEY",
+      "paths": ["**/components/**", "**/*client*.tsx", "**/*form*.tsx"],
+      "reminder": "La clave service_role nunca va en código de cliente. Usa la clave publicable y RLS, o mueve la llamada al servidor."
+    },
+    {
+      "rule_name": "secreto_en_variable_publica",
+      "regex": "NEXT_PUBLIC_[A-Z0-9_]*(SECRET|SERVICE_ROLE|PRIVATE|PASSWORD)",
+      "reminder": "Las variables NEXT_PUBLIC_ se publican en el navegador. No pongas secretos en ellas."
+    },
+    {
+      "rule_name": "clave_escrita_en_codigo",
+      "substrings": ["sk_live_", "sk-ant-", "AKIA", "-----BEGIN PRIVATE KEY-----", "-----BEGIN RSA PRIVATE KEY-----"],
+      "reminder": "Parece una clave escrita en el código. Cárgala desde variables de entorno del servidor y no la subas al repositorio."
+    },
+    {
+      "rule_name": "rls_desactivada",
+      "regex": "(?i)disable\\s+row\\s+level\\s+security|no\\s+force\\s+row\\s+level\\s+security",
+      "paths": ["**/supabase/migrations/**", "**/migrations/**"],
+      "reminder": "Desactivar RLS rompe el aislamiento por empresa. Si es intencionado, documéntalo en un ADR."
+    },
+    {
+      "rule_name": "politica_abierta",
+      "regex": "(?i)(using|with\\s+check)\\s*\\(\\s*true\\s*\\)",
+      "paths": ["**/supabase/migrations/**", "**/migrations/**"],
+      "reminder": "Una política con using(true) o with check(true) deja la tabla abierta a todos los roles que la reciban. Comprueba el rol y el aislamiento por empresa."
+    },
+    {
+      "rule_name": "security_definer",
+      "regex": "(?i)security\\s+definer",
+      "paths": ["**/supabase/migrations/**", "**/migrations/**"],
+      "reminder": "SECURITY DEFINER: fija search_path, revoca EXECUTE a public/anon si no hace falta y añade pruebas pgTAP del permiso."
+    },
+    {
+      "rule_name": "log_en_servidor",
+      "regex": "console\\.(log|info|debug)\\(",
+      "paths": ["**/app/api/**", "**/lib/server/**", "**/actions.ts"],
+      "reminder": "No registres datos personales ni contenido de documentos (nDSG). Registra solo ids y acciones."
+    },
+    {
+      "rule_name": "tls_desactivado",
+      "substrings": ["NODE_TLS_REJECT_UNAUTHORIZED", "rejectUnauthorized: false"],
+      "reminder": "No desactives la verificación TLS. Si falla, arregla el certificado o el proxy."
+    },
+    {
+      "rule_name": "any_o_ts_ignore",
+      "regex": ":\\s*any\\b|@ts-ignore|@ts-nocheck|as\\s+unknown\\s+as",
+      "paths": ["**/*.ts", "**/*.tsx"],
+      "exclude_paths": ["**/tests/**", "**/*.test.ts"],
+      "reminder": "Constitución: TypeScript strict, sin any, sin as unknown y sin silenciar el compilador."
+    }
+  ]
+}
