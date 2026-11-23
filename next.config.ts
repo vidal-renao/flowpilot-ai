@@ -23,6 +23,15 @@ const nextConfig: NextConfig = {
     // Subida manual de PDF (ADR-0007). En Vercel el cuerpo de una función no puede pasar de
     // 4,5 MB: allí se limita a 4 MB más el margen de multipart. En local se mantienen los 10 MB.
     serverActions: { bodySizeLimit: process.env.VERCEL ? "4.4mb" : "11mb" },
+    // Diagnóstico 2026-11-23 (pendiente "npm run dev recarga de más" en el PC de Vidal, abierto
+    // desde el 2026-11-09): bug conocido de Turbopack en Next 16.4.x — al reiniciar `next dev`
+    // con una pestaña del navegador ya abierta, la primera suscripción HMR puede recibir un
+    // mensaje `restart` en vez de `issues`, el navegador recarga, se vuelve a suscribir, recibe
+    // otro `restart`, y así en bucle (vercel/next.js#100267; fix en curso en el PR #100291,
+    // aún no publicado en una versión estable). Desactivar la caché de sistema de archivos de
+    // Turbopack en dev evita el disparador del bucle, según el propio hilo del bug. Solo afecta
+    // a `next dev`; no toca `next build`/`next start` ni producción.
+    turbopackFileSystemCacheForDev: false,
   },
   // Cabeceras de seguridad en todas las respuestas (hallazgo M-5 de la auditoría del 2026-11-12).
   // No se define `script-src`: Next inyecta scripts propios y una política mal puesta rompería la app
