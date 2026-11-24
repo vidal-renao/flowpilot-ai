@@ -21,7 +21,7 @@ ADR-0001 fija que n8n encadena pasos y que la API guarda y valida, pero faltaba 
 - (+) n8n y el worker no tienen acceso a la base ni claves de IA.
 - (+) Una caída de n8n no agota intentos ni pierde trabajos.
 - (+) La política de reintentos vive en un solo sitio.
-- (−) El sondeo genera llamadas a la API; hay que fijar su intervalo antes de desplegar en Vercel.
+- (−) El sondeo genera llamadas a la API. El intervalo fijo de 10 s materializó este riesgo en producción; Spec 007 lo mitiga con backoff de inactividad de 20, 40 y 60 s, manteniendo 10 s cuando hay trabajo.
 - (−) Tres tokens que rotar; el runbook de T10 lo cubre.
 - (−) Sin el mensaje de error, depurar exige consultar la ejecución en n8n.
 

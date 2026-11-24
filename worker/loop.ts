@@ -118,10 +118,14 @@ export async function runLoop(options: {
 }): Promise<void> {
   const interval = options.config.WORKER_POLL_INTERVAL_S * 1000;
   let failures = 0;
+  let idleCycles = 0;
   while (!options.signal.aborted) {
-    const { apiOk } = await options.cycle();
+    const { apiOk, claimed } = await options.cycle();
     failures = apiOk ? 0 : failures + 1;
+    idleCycles = apiOk && claimed === 0 ? idleCycles + 1 : 0;
     if (options.signal.aborted) return;
-    await options.wait(failures === 0 ? interval : Math.min(interval * 2 ** failures, MAX_WAIT_MS));
+
+    const backoffCycles = apiOk ? idleCycles : failures;
+    await options.wait(backoffCycles === 0 ? interval : Math.min(interval * 2 ** backoffCycles, MAX_WAIT_MS));
   }
 }
