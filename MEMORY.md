@@ -3,7 +3,7 @@
 Estado vivo del proyecto. Cualquier agente lo lee al empezar y lo actualiza al terminar si el estado cambia.
 
 ## Estado actual (2026-11-06)
-- **Spec 007 (2026-11-24):** sondeo adaptativo del worker aprobado por Vidal e implementado en `fix/007-sondeo-adaptativo-worker`: cola vacía 20/40/60 s, con trabajo 10 s. Sin cambios de DB/API/n8n. Pendiente CI, revisión, merge y despliegue/reinicio autorizados por separado.
+- **Spec 007 (2026-11-24):** sondeo adaptativo del worker aprobado por Vidal e implementado en `fix/007-sondeo-adaptativo-worker` (PR #69): cola vacía 20/40/60 s, con trabajo 10 s. Sin cambios de DB/API/n8n. CI #165 completa en verde; pendientes revisión independiente, merge y despliegue/reinicio autorizados por separado.
 - **Fase:** 1 · Núcleo — esqueleto + entorno dev funcionando en el PC de Vidal (n8n en :5678, app en :3100). Migraciones 0001–0006 **aplicadas** en Supabase Zúrich. Repo privado en GitHub (`vidal-renao/flowpilot-ai`) con CI activa; los 50 tests RLS pasan en CI (`14a5a58`).
 - **B2:** spec, plan y D1–D6 aprobados por Vidal en `specs/002-orquestacion-n8n/`, T1 a T10 hechas: **B2 cerrado** (ADR-0008, `docs/qa/2026-11-06-t2-n8n.md`, migración 0007 **aplicada**); Pendientes de seguridad S1–S4 en `docs/qa/2026-11-06-t10-seguridad.md`.
 - **B1:** cerrado; T11 en verde (`docs/qa/2026-11-06-t11-b1.md`).
