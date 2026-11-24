@@ -121,7 +121,7 @@ describe("runCycle", () => {
 });
 
 describe("runLoop", () => {
-  it("espera más tras fallos de la API, hasta 60 s, y vuelve al intervalo", async () => {
+  it("espera más tras fallos de la API y, al recuperarse vacía, inicia el backoff de inactividad", async () => {
     const results = [false, false, false, false, false, true];
     const waits: number[] = [];
     const stop = new AbortController();
@@ -134,7 +134,7 @@ describe("runLoop", () => {
         if (results.length === 0) stop.abort();
       },
     });
-    expect(waits).toEqual([20000, 40000, 60000, 60000, 60000, 10000]);
+    expect(waits).toEqual([20000, 40000, 60000, 60000, 60000, 20000]);
   });
 
   it("aumenta la espera con la cola vacía hasta 60 s", async () => {
