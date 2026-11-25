@@ -2,7 +2,8 @@
 // © 2026 VIDAL ECOSYSTEM
 // Deja n8n listo sin usar el editor: credenciales, workflows y publicación (REQ-B2-14).
 // Uso, con el compose arrancado: npm run n8n:bootstrap
-// Antes comprueba que los tokens coinciden con .env.local (incidente de T9).
+// En un servidor sin la app (Spec 008): FLOWPILOT_COMPOSE_FILE=docker/compose.remote.yml npm run n8n:bootstrap -- --sin-app
+// Antes comprueba que los tokens coinciden con .env.local (incidente de T9), salvo con --sin-app.
 // El token solo viaja por stdin a un archivo temporal del contenedor, que se borra siempre.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -13,7 +14,12 @@ import { z } from "zod";
 
 export const WORKFLOW_IDS = ["fpErrorsC0000001", "fpDocumentsA0001"];
 
-const COMPOSE = ["compose", "-f", "docker/compose.dev.yml"];
+/** Compose de desarrollo por defecto; en remoto se pasa `docker/compose.remote.yml` (REQ-008-04). */
+export function composeArgs(file: string | undefined): string[] {
+  return ["compose", "-f", file && file.length > 0 ? file : "docker/compose.dev.yml"];
+}
+
+const COMPOSE = composeArgs(process.env.FLOWPILOT_COMPOSE_FILE);
 const TEMP_FILE = "/tmp/flowpilot-credentials.json";
 const tokens = z.object({
   FLOWPILOT_SERVICE_TOKEN: z.string().min(32),
@@ -44,11 +50,16 @@ export function buildCredentials(source: Record<string, string | undefined>) {
 
 type EnvMap = Record<string, string | undefined>;
 
-/** Compara los tokens de docker/.env con .env.local. Devuelve problemas sin incluir valores. */
-export function checkTokens(dockerEnv: EnvMap, localEnv: EnvMap): string[] {
+/**
+ * Compara los tokens de docker/.env con .env.local. Devuelve problemas sin incluir valores.
+ * Con `localEnv` a null (servidor sin la app, --sin-app) solo exige que existan y sean distintos.
+ */
+export function checkTokens(dockerEnv: EnvMap, localEnv: EnvMap | null): string[] {
   const problems: string[] = [];
   for (const key of ["FLOWPILOT_SERVICE_TOKEN", "FLOWPILOT_WORKER_TOKEN"] as const) {
-    if (!dockerEnv[key] || dockerEnv[key] !== localEnv[key]) {
+    if (localEnv === null) {
+      if (!dockerEnv[key]) problems.push(`${key} falta en docker/.env`);
+    } else if (!dockerEnv[key] || dockerEnv[key] !== localEnv[key]) {
       problems.push(`${key} no coincide entre docker/.env y .env.local`);
     }
   }
@@ -69,8 +80,11 @@ function docker(args: string[], input?: string): void {
 function main(): void {
   const env = parseEnv(readFileSync("docker/.env", "utf8"));
   const credentials = buildCredentials(env);
-  if (!existsSync(".env.local")) throw new Error("Falta .env.local: la app y n8n deben compartir tokens.");
-  const problems = checkTokens(env, parseEnv(readFileSync(".env.local", "utf8")));
+  const withoutApp = process.argv.includes("--sin-app");
+  if (!withoutApp && !existsSync(".env.local")) {
+    throw new Error("Falta .env.local: la app y n8n deben compartir tokens (en un servidor sin la app, usa --sin-app).");
+  }
+  const problems = checkTokens(env, withoutApp ? null : parseEnv(readFileSync(".env.local", "utf8")));
   if (problems.length > 0) throw new Error(`Tokens incoherentes (ver docs/runbooks/rotar-tokens.md):\n- ${problems.join("\n- ")}`);
 
   docker(["exec", "-T", "n8n", "sh", "-c", `umask 077; cat > ${TEMP_FILE}`], JSON.stringify(credentials));

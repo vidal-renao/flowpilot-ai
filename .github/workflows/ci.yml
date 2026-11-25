@@ -86,6 +86,20 @@ jobs:
           FLOWPILOT_WORKER_TOKEN: ci-only
           N8N_TRIGGER_TOKEN: ci-only
         run: docker compose -f docker/compose.dev.yml config --quiet
+      - name: Validar docker compose remoto (Spec 008)
+        env:
+          N8N_DB_PASSWORD: ci-only
+          N8N_ENCRYPTION_KEY: ci-only
+          FLOWPILOT_WORKER_TOKEN: ci-only
+          N8N_TRIGGER_TOKEN: ci-only
+          API_BASE_URL: https://example.invalid
+        run: |
+          docker compose -f docker/compose.remote.yml config --quiet
+          # REQ-008-01: ningún puerto ligado a todas las interfaces.
+          ! docker compose -f docker/compose.remote.yml config --format json | grep -q '"host_ip": "0.0.0.0"'
+          docker compose -f docker/compose.remote.yml config --format json | grep -q '"host_ip": "127.0.0.1"'
+          # REQ-008-02: sin API_BASE_URL la configuración falla.
+          ! API_BASE_URL= docker compose -f docker/compose.remote.yml config --quiet 2>/dev/null
 
   edge-function:
     # M-4 (auditoría 2026-11-12): `supabase/functions` queda fuera de `tsc` (tsconfig.json),

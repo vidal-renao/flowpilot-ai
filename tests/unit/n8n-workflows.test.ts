@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildCredentials, checkTokens, WORKFLOW_IDS } from "@/scripts/n8n-bootstrap.mts";
+import { buildCredentials, checkTokens, composeArgs, WORKFLOW_IDS } from "@/scripts/n8n-bootstrap.mts";
 
 type Node = {
   name: string;
@@ -126,5 +126,27 @@ describe("checkTokens", () => {
     const problems = checkTokens({ ...docker, FLOWPILOT_SERVICE_TOKEN: "secreto-distinto".repeat(3) }, local).join(" ");
     expect(problems).not.toContain("secreto-distinto");
     expect(problems).not.toContain(svc);
+  });
+
+  it("en un servidor sin la app (--sin-app) no compara con .env.local (REQ-008-04)", () => {
+    expect(checkTokens(docker, null)).toEqual([]);
+    expect(checkTokens({ N8N_TRIGGER_TOKEN: trigger }, null)).toEqual([
+      "FLOWPILOT_SERVICE_TOKEN falta en docker/.env",
+      "FLOWPILOT_WORKER_TOKEN falta en docker/.env",
+    ]);
+  });
+
+  it("sigue exigiendo tokens distintos sin la app", () => {
+    expect(checkTokens({ ...docker, N8N_TRIGGER_TOKEN: worker }, null)).toEqual([
+      "FLOWPILOT_WORKER_TOKEN y N8N_TRIGGER_TOKEN deben ser distintos",
+    ]);
+  });
+});
+
+describe("composeArgs", () => {
+  it("usa el compose de desarrollo por defecto y acepta el remoto (REQ-008-04)", () => {
+    expect(composeArgs(undefined)).toEqual(["compose", "-f", "docker/compose.dev.yml"]);
+    expect(composeArgs("")).toEqual(["compose", "-f", "docker/compose.dev.yml"]);
+    expect(composeArgs("docker/compose.remote.yml")).toEqual(["compose", "-f", "docker/compose.remote.yml"]);
   });
 });
