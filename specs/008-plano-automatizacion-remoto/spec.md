@@ -1,6 +1,6 @@
 # Spec 008 · Plano de automatización en remoto
 
-- **Estado:** Propuesta, pendiente de Vidal (elección de proveedor y presupuesto).
+- **Estado:** Aprobada por Vidal el 2026-11-25. Proveedor pendiente: Vidal se inclina por Infomaniak VPS Lite y lo gestionará más adelante.
 - **Agente:** `architect`.
 - **Viene de:** ADR-0001, ADR-0006, ADR-0008 y ADR-0014.
 - **Motivo:** hoy n8n, su Postgres y el worker solo corren en el PC de Vidal (`docker/compose.dev.yml`). Con el PC apagado, la app en Vercel recibe y guarda documentos, pero no se procesa nada.

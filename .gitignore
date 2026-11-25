@@ -25,3 +25,6 @@ n8n/data/
 *.tsbuildinfo
 next-env.d.ts
 npm-debug.log*
+
+# Copias de n8n del servidor (Spec 008)
+backups/
