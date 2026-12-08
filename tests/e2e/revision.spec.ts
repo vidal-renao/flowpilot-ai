@@ -147,7 +147,7 @@ test.describe("Corregir, aprobar y rechazar", () => {
     await page.getByRole("button", { name: "Aprobar", exact: true }).click();
 
     await expect(alerta(page)).toHaveText(
-      "Hay errores sin confirmar. Marca cada uno y escribe un motivo, o corrige los datos.",
+      "Hay errores sin confirmar. Marca cada uno y elige un motivo, o corrige los datos.",
     );
     await expect(page).toHaveURL(new RegExp(`${DOC.corregir}$`));
 
@@ -163,7 +163,7 @@ test.describe("Corregir, aprobar y rechazar", () => {
     await expect(page.getByRole("status")).toBeVisible();
 
     await page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${IBAN_CAMBIADO}`) }).check();
-    await page.getByLabel("Motivo", { exact: true }).fill("El proveedor cambió de banco");
+    await page.getByLabel("Motivo", { exact: true }).selectOption("cambio_cuenta_confirmado");
     await page.getByRole("button", { name: "Aprobar", exact: true }).click();
 
     // Tras aprobar se vuelve a la bandeja y el documento ya no está pendiente.
@@ -181,6 +181,7 @@ test.describe("Corregir, aprobar y rechazar", () => {
     const aprobado = registro.find((fila) => fila.action === "document.approved");
     expect(aprobado?.target_id).toBe(DOC.corregir);
     expect(JSON.stringify(aprobado?.details)).toContain("iban_changed");
+    expect(JSON.stringify(aprobado?.details)).toContain("cambio_cuenta_confirmado");
     expect(registro.some((fila) => fila.action === "document.corrected")).toBe(true);
     // ... y nunca los valores del documento.
     const todo = JSON.stringify(registro);
@@ -239,7 +240,7 @@ test.describe("Exportación", () => {
     await page.getByRole("button", { name: "Guardar correcciones" }).click();
     await expect(page.getByRole("status")).toBeVisible();
     await page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${IBAN_CAMBIADO}`) }).check();
-    await page.getByLabel("Motivo", { exact: true }).fill("El proveedor cambió de banco");
+    await page.getByLabel("Motivo", { exact: true }).selectOption("cambio_cuenta_confirmado");
     await page.getByRole("button", { name: "Aprobar", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${RUTA.bandeja}$`));
 

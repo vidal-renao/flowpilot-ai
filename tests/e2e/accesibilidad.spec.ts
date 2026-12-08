@@ -69,7 +69,7 @@ test("el formulario de revisión se recorre con el tabulador en orden (REQ-B5-13
     // Una casilla por error, su motivo y los dos botones del formulario.
     "input[confirmed=total_amount]",
     "input[confirmed=iban_changed]",
-    "input[reason]",
+    "select[approveReason]",
     "button[intent=save]",
     "button[intent=approve]",
     // Y el formulario de rechazo, con su motivo obligatorio.
@@ -95,13 +95,14 @@ test("el ciclo corregir → confirmar → aprobar se completa solo con el teclad
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toHaveText("Correcciones guardadas. Las reglas se han recalculado.");
 
-  // Confirmar el error con la barra espaciadora y escribir el motivo.
+  // Confirmar el error con la barra espaciadora y elegir el motivo.
   await page.locator('input[name="confirmed"]').focus();
   await page.keyboard.press("Space");
   await expect(page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${IBAN_CAMBIADO}`) })).toBeChecked();
   await page.keyboard.press("Tab");
-  expect(await conFoco(page)).toBe("input[reason]");
-  await page.keyboard.type("El proveedor cambió de banco");
+  expect(await conFoco(page)).toBe("select[approveReason]");
+  await page.keyboard.press("ArrowDown"); // primer motivo de la lista
+  await expect(page.locator('select#approve-reason')).toHaveValue("cambio_cuenta_confirmado");
 
   // Tab dos veces hasta «Aprobar» y Enter.
   await page.keyboard.press("Tab");

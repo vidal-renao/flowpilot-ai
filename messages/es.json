@@ -403,7 +403,14 @@
       "explicacion": "Solo si has comprobado cada error. Queda registrado con tu nombre y el motivo.",
       "confirmo": "Confirmo: {mensaje}",
       "motivo": "Motivo",
-      "motivoEjemplo": "Ej.: el proveedor cambió de banco"
+      "elige": "Elige un motivo",
+      "motivos": {
+        "cambio_cuenta_confirmado": "Cambio de cuenta confirmado con el proveedor",
+        "diferencia_aceptada": "Diferencia comprobada y aceptada",
+        "no_es_duplicado": "No es un duplicado",
+        "documento_comprobado": "Comprobado en el documento original",
+        "otro": "Otro"
+      }
     },
     "rechazo": {
       "etiqueta": "Motivo de rechazo",
@@ -422,7 +429,7 @@
       "campos": "Revisa estos campos: {campos}.",
       "categoriaConflicto": "No se ha guardado la categoría: este documento ya no está en revisión. Recarga la página.",
       "categoriaLarga": "La categoría puede tener como máximo {maximo} caracteres.",
-      "sinConfirmar": "Hay errores sin confirmar. Marca cada uno y escribe un motivo, o corrige los datos.",
+      "sinConfirmar": "Hay errores sin confirmar. Marca cada uno y elige un motivo, o corrige los datos.",
       "conflicto": "Otra persona ha cambiado este documento. Recarga la página para ver la versión actual.",
       "conflictoCorto": "Otra persona ha cambiado este documento. Recarga la página.",
       "sinDatos": "Este documento no tiene datos extraídos. Recházalo o espera a que se procese.",

@@ -403,7 +403,14 @@
       "explicacion": "Nur wenn Sie jeden Fehler geprüft haben. Es wird mit Ihrem Namen und dem Grund protokolliert.",
       "confirmo": "Ich bestätige: {mensaje}",
       "motivo": "Grund",
-      "motivoEjemplo": "z. B.: der Lieferant hat die Bank gewechselt"
+      "elige": "Grund wählen",
+      "motivos": {
+        "cambio_cuenta_confirmado": "Kontowechsel beim Lieferanten bestätigt",
+        "diferencia_aceptada": "Abweichung geprüft und akzeptiert",
+        "no_es_duplicado": "Kein Duplikat",
+        "documento_comprobado": "Am Originalbeleg geprüft",
+        "otro": "Anderer Grund"
+      }
     },
     "rechazo": {
       "etiqueta": "Ablehnungsgrund",
@@ -422,7 +429,7 @@
       "campos": "Prüfen Sie diese Felder: {campos}.",
       "categoriaConflicto": "Die Kategorie wurde nicht gespeichert: dieses Dokument ist nicht mehr in Prüfung. Laden Sie die Seite neu.",
       "categoriaLarga": "Die Kategorie darf höchstens {maximo} Zeichen lang sein.",
-      "sinConfirmar": "Es gibt unbestätigte Fehler. Markieren Sie jeden einzelnen und geben Sie einen Grund an, oder korrigieren Sie die Daten.",
+      "sinConfirmar": "Es gibt unbestätigte Fehler. Markieren Sie jeden einzelnen und wählen Sie einen Grund, oder korrigieren Sie die Daten.",
       "conflicto": "Eine andere Person hat dieses Dokument geändert. Laden Sie die Seite neu, um die aktuelle Version zu sehen.",
       "conflictoCorto": "Eine andere Person hat dieses Dokument geändert. Laden Sie die Seite neu.",
       "sinDatos": "Für dieses Dokument wurden keine Daten extrahiert. Lehnen Sie es ab oder warten Sie auf die Verarbeitung.",

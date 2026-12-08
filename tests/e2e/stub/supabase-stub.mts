@@ -278,6 +278,8 @@ function changedFields(reviewed: Row, base: Row): string[] {
     .sort();
 }
 
+const APPROVE_REASONS = ["cambio_cuenta_confirmado", "diferencia_aceptada", "no_es_duplicado", "documento_comprobado", "otro"];
+
 function reviewDocument(args: Row, actor: Actor): Reply {
   const actorId = asString(args.p_actor);
   const documentId = asString(args.p_document);
@@ -291,8 +293,8 @@ function reviewDocument(args: Row, actor: Actor): Reply {
   if (actorId === null || documentId === null || version === null || validation === null) {
     return pgError(400, "22023", "Datos de revisión no válidos");
   }
-  if (confirmed.length > 0 && (reason.trim().length < 3 || reason.trim().length > 200)) {
-    return pgError(400, "22023", "Confirmar un error exige un motivo");
+  if (confirmed.length > 0 && !APPROVE_REASONS.includes(reason)) {
+    return pgError(400, "22023", "Confirmar un error exige un motivo de la lista");
   }
 
   const doc = db.documents.find((row) => row.id === documentId);
@@ -321,7 +323,7 @@ function reviewDocument(args: Row, actor: Actor): Reply {
     audit(actorId, workspaceId, "document.corrected", "document", documentId, { fields });
   }
   if (approve) {
-    audit(actorId, workspaceId, "document.approved", "document", documentId, { confirmed });
+    audit(actorId, workspaceId, "document.approved", "document", documentId, confirmed.length > 0 ? { confirmed, reason } : { confirmed });
     return { status: 200, body: "approved" };
   }
   return { status: 200, body: "saved" };

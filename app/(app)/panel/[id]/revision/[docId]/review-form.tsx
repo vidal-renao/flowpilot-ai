@@ -41,6 +41,7 @@ export function ReviewForm(props: {
   doubtful: string[];
   fails: { code: string; message: string }[];
   rejectReasons: { value: string; label: string }[];
+  approveReasons: { value: string; label: string }[];
   /** Categoría contable guardada, si la hay. */
   category: string;
   categoryMaxLength: number;
@@ -105,15 +106,24 @@ export function ReviewForm(props: {
                   <span>{t("conErrores.confirmo", { mensaje: fail.message })}</span>
                 </label>
               ))}
-              <label className="flex flex-col gap-1">
-                <span>{t("conErrores.motivo")}</span>
-                <input
-                  name="reason"
-                  maxLength={200}
+              <div className="flex flex-col gap-1">
+                <label htmlFor="approve-reason">{t("conErrores.motivo")}</label>
+                <select
+                  id="approve-reason"
+                  name="approveReason"
+                  defaultValue=""
                   className="rounded-md border border-line-strong px-2 py-1"
-                  placeholder={t("conErrores.motivoEjemplo")}
-                />
-              </label>
+                >
+                  <option value="" disabled>
+                    {t("conErrores.elige")}
+                  </option>
+                  {props.approveReasons.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </fieldset>
           ) : null}
 

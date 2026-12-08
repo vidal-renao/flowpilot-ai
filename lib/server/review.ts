@@ -20,6 +20,16 @@ export const REJECT_REASONS = {
 } as const;
 export type RejectReason = keyof typeof REJECT_REASONS;
 
+/** Motivos de aprobar con errores. La misma lista está en `flowpilot.review_document`. */
+export const APPROVE_REASONS = [
+  "cambio_cuenta_confirmado",
+  "diferencia_aceptada",
+  "no_es_duplicado",
+  "documento_comprobado",
+  "otro",
+] as const;
+export type ApproveReason = (typeof APPROVE_REASONS)[number];
+
 type ReviewArgs = {
   actorId: string;
   documentId: string;
@@ -27,7 +37,7 @@ type ReviewArgs = {
   reviewed: Json;
   validation: Json;
   confirmed: string[];
-  reason: string | null;
+  reason: ApproveReason | null;
   approve: boolean;
 };
 
@@ -53,7 +63,7 @@ export async function saveReview(
     version: number;
     form: Record<string, string | undefined>;
     confirmed: string[];
-    reason: string | null;
+    reason: ApproveReason | null;
     approve: boolean;
   },
   deps: Deps = defaultDeps(),
@@ -75,18 +85,23 @@ export async function saveReview(
     minConfidence: deps.minConfidence,
   });
 
+  const fails = validation.rules.filter((r) => r.status === "fail").map((r) => r.code);
+  // Las confirmaciones solo cuentan al aprobar, y aprobar con ellas exige un motivo.
+  const confirmed = input.approve ? input.confirmed : [];
+  if (confirmed.length > 0 && !input.reason) return { status: "unconfirmed_errors", fails };
+
   const result = await deps.store.review({
     actorId: input.actorId,
     documentId: input.documentId,
     version: input.version,
     reviewed: fixed,
     validation,
-    confirmed: input.confirmed,
-    reason: input.reason,
+    confirmed,
+    reason: confirmed.length > 0 ? input.reason : null,
     approve: input.approve,
   });
   if (result === "unconfirmed_errors") {
-    return { status: "unconfirmed_errors", fails: validation.rules.filter((r) => r.status === "fail").map((r) => r.code) };
+    return { status: "unconfirmed_errors", fails };
   }
   if (result === "approved") {
     // El embedding se genera tras aprobar (B11). Un fallo aquí no convierte una aprobación buena en error.

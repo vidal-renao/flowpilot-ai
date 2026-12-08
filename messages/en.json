@@ -403,7 +403,14 @@
       "explicacion": "Only if you have checked every error. It is logged with your name and the reason.",
       "confirmo": "I confirm: {mensaje}",
       "motivo": "Reason",
-      "motivoEjemplo": "E.g.: the supplier changed bank"
+      "elige": "Choose a reason",
+      "motivos": {
+        "cambio_cuenta_confirmado": "Supplier's account change confirmed",
+        "diferencia_aceptada": "Difference checked and accepted",
+        "no_es_duplicado": "Not a duplicate",
+        "documento_comprobado": "Checked against the original document",
+        "otro": "Other"
+      }
     },
     "rechazo": {
       "etiqueta": "Rejection reason",
@@ -422,7 +429,7 @@
       "campos": "Check these fields: {campos}.",
       "categoriaConflicto": "The category was not saved: this document is no longer in review. Reload the page.",
       "categoriaLarga": "The category may be at most {maximo} characters long.",
-      "sinConfirmar": "There are unconfirmed errors. Tick each one and write a reason, or correct the data.",
+      "sinConfirmar": "Some errors are not confirmed. Tick each one and choose a reason, or correct the data.",
       "conflicto": "Someone else has changed this document. Reload the page to see the current version.",
       "conflictoCorto": "Someone else has changed this document. Reload the page.",
       "sinDatos": "No data was extracted for this document. Reject it or wait for it to be processed.",

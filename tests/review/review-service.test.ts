@@ -84,8 +84,21 @@ describe("saveReview", () => {
 
   it("pasa a la base los errores confirmados y el motivo", async () => {
     const { store, calls } = fake();
-    await saveReview({ ...base, form: {}, approve: true, confirmed: ["total_amount"], reason: "Descuento acordado" }, deps(store));
-    expect(calls[0]?.args).toMatchObject({ confirmed: ["total_amount"], reason: "Descuento acordado", approve: true });
+    await saveReview({ ...base, form: {}, approve: true, confirmed: ["total_amount"], reason: "diferencia_aceptada" }, deps(store));
+    expect(calls[0]?.args).toMatchObject({ confirmed: ["total_amount"], reason: "diferencia_aceptada", approve: true });
+  });
+
+  it("confirmar sin motivo no llega a la base", async () => {
+    const { store, calls } = fake();
+    const result = await saveReview({ ...base, form: {}, approve: true, confirmed: ["total_amount"] }, deps(store));
+    expect(result.status).toBe("unconfirmed_errors");
+    expect(calls).toEqual([]);
+  });
+
+  it("al guardar sin aprobar no se envían confirmaciones ni motivo", async () => {
+    const { store, calls } = fake();
+    await saveReview({ ...base, form: {}, approve: false, confirmed: ["total_amount"] }, deps(store));
+    expect(calls.at(-1)?.args).toMatchObject({ confirmed: [], reason: null, approve: false });
   });
 
   it("un campo mal escrito no llega a la base y se indica cuál", async () => {
