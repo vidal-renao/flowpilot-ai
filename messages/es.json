@@ -150,18 +150,37 @@
       "csv": "Descargar CSV"
     },
     "subir": {
-      "etiqueta": "PDF (máx. 10 MB)",
+      "etiqueta": "PDF (máx. {mb} MB)",
       "subiendo": "Subiendo…",
       "subir": "Subir PDF",
-      "ok": "Documento recibido y en cola.",
       "errores": {
         "elige": "Elige un PDF.",
-        "too_large": "El PDF supera el tamaño máximo (10 MB).",
+        "too_large": "El PDF supera el tamaño máximo ({mb} MB).",
         "not_pdf": "El archivo no es un PDF.",
         "empty": "El archivo está vacío.",
         "forbidden": "Solo el propietario o un editor pueden subir documentos.",
         "storage": "No se pudo guardar el archivo. Inténtalo de nuevo.",
         "internal": "No se pudo registrar el documento. Inténtalo de nuevo."
+      },
+      "progreso": {
+        "pasos": {
+          "recibido": "Recibido",
+          "en_cola": "En cola",
+          "procesando": "Procesando",
+          "listo": "Listo para revisar"
+        },
+        "estado": {
+          "en_cola": "Documento recibido y en cola.",
+          "reintento": "Un intento ha fallado. El sistema lo vuelve a intentar.",
+          "procesando": "El documento se está procesando.",
+          "listo": "El documento está listo para revisar.",
+          "fallido": "El procesado ha fallado."
+        },
+        "tiempo": "Han pasado {segundos} s",
+        "lento": "Está tardando más de lo habitual.",
+        "detenido": "Esta vista ha dejado de actualizarse. Mira más tarde en «Ejecuciones».",
+        "abrir": "Revisar ahora →",
+        "verEjecuciones": "Ejecuciones →"
       }
     },
     "invitar": {

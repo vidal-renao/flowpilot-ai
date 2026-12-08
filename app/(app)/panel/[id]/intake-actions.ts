@@ -9,12 +9,14 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { workspaceLocale } from "@/i18n/server";
 import { generateWebhookSecret } from "@/lib/crypto/secrets";
 import { requireUser } from "@/lib/auth";
+import { getServerEnv } from "@/lib/env";
 import { ingestPdf } from "@/lib/intake";
+import { uploadStage, type UploadStage } from "@/lib/intake-progress";
 import { sealSecret } from "@/lib/secrets";
 import { createClient } from "@/lib/supabase/server";
 
 export type SourceSecretState = { error?: string; url?: string; secret?: string };
-export type UploadState = { error?: string; ok?: boolean };
+export type UploadState = { error?: string; uploaded?: { documentId: string; executionId: string } };
 
 const ws = z.uuid();
 
@@ -126,9 +128,27 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
     fileName: file.name,
     bytes: new Uint8Array(await file.arrayBuffer()),
   });
-  if (!result.ok) return { error: isUploadReason(result.reason) ? t(`errores.${result.reason}`) : t("errores.internal") };
+  if (!result.ok) {
+    const values = { mb: getServerEnv().WEBHOOK_MAX_FILE_MB };
+    return { error: isUploadReason(result.reason) ? t(`errores.${result.reason}`, values) : t("errores.internal") };
+  }
 
   revalidatePath(`/panel/${workspaceId.data}`);
   revalidatePath(`/panel/${workspaceId.data}/documentos`);
-  return { ok: true };
+  return { uploaded: { documentId: result.documentId, executionId: result.executionId } };
+}
+
+/** Spec 009: etapa de una ejecución, leída con la sesión del usuario (RLS). `null` si no la puede ver. */
+export async function uploadProgress(workspaceId: string, executionId: string): Promise<UploadStage | null> {
+  await requireUser();
+  const parsed = z.object({ workspaceId: ws, executionId: z.uuid() }).safeParse({ workspaceId, executionId });
+  if (!parsed.success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("executions")
+    .select("status, attempt")
+    .eq("id", parsed.data.executionId)
+    .eq("workspace_id", parsed.data.workspaceId)
+    .maybeSingle();
+  return data ? uploadStage(data) : null;
 }
