@@ -2,6 +2,7 @@
 // Paso extract (spec 003, ADR-0009): PDF desde Storage → proveedor → Zod → borrador y registro.
 // Toda dependencia externa entra por `ExtractionDeps`, así los tests no tocan red ni base.
 import "server-only";
+import { isExternalProvider } from "@/lib/ai/consent";
 import { providerFor } from "@/lib/ai";
 import { doubtfulFields, invoiceExtraction, requiredConfidence, SCHEMA_VERSION } from "@/lib/ai/schema";
 import type { AiProvider, ExtractionDiagnostic, ProviderName } from "@/lib/ai/types";
@@ -49,9 +50,6 @@ export type ExtractionDeps = { store: ExtractionStore; provider: AiProvider; min
 const log = (message: string, executionId: string, attempt: number, code: string) =>
   console.error(`[extract] ${message}`, { executionId, attempt, code });
 
-/** Proveedores que envían el documento fuera de Suiza y por tanto exigen consentimiento. */
-const EXTERNAL_PROVIDERS = new Set<ProviderName>(["openai", "anthropic"]);
-
 export async function runExtraction(
   input: { executionId: string; attempt: number },
   deps: ExtractionDeps = defaultDeps(),
@@ -72,7 +70,7 @@ export async function runExtraction(
 
   // nDSG (REQ-B3-08): sin consentimiento, nada sale hacia un proveedor externo.
   // `simulated` y `local` corren dentro de la propia aplicación y no envían nada fuera (ADR-0012, decisión 1).
-  if (EXTERNAL_PROVIDERS.has(provider.name) && !workspace.consentAt) {
+  if (isExternalProvider(provider.name) && !workspace.consentAt) {
     await store.recordAiCall({ ...call, model: "none", durationMs: 0, status: "blocked_no_consent", errorCode: "no_consent" });
     const step = await store.recordStep({ executionId, attempt });
     return { status: step === "stale" ? "stale" : "blocked" };

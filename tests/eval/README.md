@@ -11,7 +11,7 @@ Spec 006 (FP-Q05 y FP-Q06). **Todos los datos son inventados**: empresas, UID, i
 
 ## Casos
 
-`chf-simple`, `eur-francesa-dos-lineas`, `hotel-iva-alojamiento` (3,8 %, ä/ü), `eur-ingles-formato-aleman`, `exento-de-iva` (0 %), `recibo-minimo`, `iban-con-digito-erroneo`, `cabecera-ruidosa`. Aparte, en el mismo test: PDF escaneado sin texto (`no_text_layer`) y PDF corrupto (el proveedor lanza).
+`chf-simple`, `eur-francesa-dos-lineas`, `hotel-iva-alojamiento` (3,8 %, ä/ü), `eur-ingles-formato-aleman`, `exento-de-iva` (0 %), `recibo-minimo`, `iban-con-digito-erroneo`, `cabecera-ruidosa`, y las dos de la demo B10 (`demo-factura-valida`, `demo-iban-cambiado`, ver `docs/runbooks/guion-demo.md`). Aparte, en el mismo test: PDF escaneado sin texto (`no_text_layer`) y PDF corrupto (el proveedor lanza).
 
 Fuera de este conjunto: el duplicado por CHE + número es una regla de validación (B4), cubierta en `tests/rls/validation.test.ts`; el fallo técnico inyectado en el worker está en `tests/unit/extraction.test.ts`.
 

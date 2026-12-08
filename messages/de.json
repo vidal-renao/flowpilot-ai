@@ -136,6 +136,7 @@
     "ia": {
       "titulo": "Extraktion mit KI",
       "explicacion": "FlowPilot nutzt OpenAI und Anthropic (USA), um die Dokumente zu lesen. Übermittelt wird nur das zu extrahierende Dokument, niemals Verläufe oder Daten anderer Arbeitsbereiche. Ohne Ihre Zustimmung ist die Extraktion deaktiviert (nDSG).",
+      "sinProveedorExterno": "Zurzeit wird kein externer KI-Anbieter verwendet: Zur Extraktion werden Ihre Dokumente an keinen KI-Anbieter übermittelt. Für einen externen Anbieter wäre vorher Ihre Zustimmung nötig (nDSG).",
       "aceptado": "Zugestimmt am {fecha}.",
       "desactivada": "Deaktiviert: die Zustimmung des Inhabers fehlt.",
       "retirar": "Zustimmung widerrufen",
