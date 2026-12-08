@@ -136,6 +136,7 @@
     "ia": {
       "titulo": "AI extraction",
       "explicacion": "FlowPilot uses OpenAI and Anthropic (USA) to read the documents. Only the document to be extracted is sent, never histories or data from other workspaces. Without your consent, extraction is disabled (nDSG).",
+      "sinProveedorExterno": "No external AI provider is currently in use: your documents are not sent to any AI provider for extraction. Using an external provider would first require your consent (nDSG).",
       "aceptado": "Accepted on {fecha}.",
       "desactivada": "Disabled: the owner's consent is missing.",
       "retirar": "Withdraw consent",

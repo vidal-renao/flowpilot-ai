@@ -7,7 +7,9 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { AppIntlProvider } from "@/i18n/provider";
 import { workspaceLocale } from "@/i18n/server";
+import { aiConsentView } from "@/lib/ai/consent";
 import { requireUser } from "@/lib/auth";
+import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/supabase/database.types";
 import { LOCALE_NAMES, LOCALES } from "@/i18n/locales";
@@ -80,6 +82,7 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
 
   const myRole = ws.memberships.find((m) => m.user_id === user.id)?.role;
   const isOwner = myRole === "owner";
+  const ai = aiConsentView(getServerEnv().AI_PROVIDER, ws.ai_external_consent_at);
   const role = (value: MemberRole) => tc(`roles.${value}`);
   const when = (value: string) => format.dateTime(new Date(value), { dateStyle: "short", timeStyle: "short" });
 
@@ -134,18 +137,17 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-medium">{t("ia.titulo")}</h2>
-            <p className="text-sm text-zinc-600">{t("ia.explicacion")}</p>
-            {ws.ai_external_consent_at ? (
+            <p className="text-sm text-zinc-600">{t(`ia.${ai.explanation}`)}</p>
+            {ai.status === "aceptado" && ws.ai_external_consent_at ? (
               <p className="text-sm text-emerald-700">{t("ia.aceptado", { fecha: when(ws.ai_external_consent_at) })}</p>
-            ) : (
-              <p className="text-sm text-amber-700">{t("ia.desactivada")}</p>
-            )}
-            {isOwner ? (
+            ) : null}
+            {ai.status === "desactivada" ? <p className="text-sm text-amber-700">{t("ia.desactivada")}</p> : null}
+            {isOwner && ai.action ? (
               <form action={setAiConsent}>
                 <input type="hidden" name="workspaceId" value={ws.id} />
-                <input type="hidden" name="accept" value={ws.ai_external_consent_at ? "no" : "yes"} />
+                <input type="hidden" name="accept" value={ai.action === "retirar" ? "no" : "yes"} />
                 <button type="submit" className="rounded-md border border-zinc-300 px-3 py-2 text-sm">
-                  {ws.ai_external_consent_at ? t("ia.retirar") : t("ia.aceptar")}
+                  {t(`ia.${ai.action}`)}
                 </button>
               </form>
             ) : null}
