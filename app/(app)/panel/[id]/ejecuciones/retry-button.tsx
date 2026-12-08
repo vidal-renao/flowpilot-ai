@@ -14,10 +14,10 @@ export function RetryButton({ workspaceId, executionId }: { workspaceId: string;
     <form action={action} className="flex items-center gap-2">
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <input type="hidden" name="executionId" value={executionId} />
-      <button type="submit" disabled={pending || state.ok} className="rounded-md border border-zinc-300 px-2 py-1 text-xs">
+      <button type="submit" disabled={pending || state.ok} className="rounded-md border border-line-strong px-2 py-1 text-xs">
         {state.ok ? t("enCola") : t("boton")}
       </button>
-      {state.error ? <span role="alert" className="text-xs text-red-700">{state.error}</span> : null}
+      {state.error ? <span role="alert" className="text-xs text-danger-fg">{state.error}</span> : null}
     </form>
   );
 }

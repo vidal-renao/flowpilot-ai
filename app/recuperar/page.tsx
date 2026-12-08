@@ -30,7 +30,7 @@ async function Recover() {
         <Suspense fallback={null}>
           <ResetForm />
         </Suspense>
-        <Link href="/login" className="text-sm text-zinc-600 underline">{t("volver")}</Link>
+        <Link href="/login" className="text-sm text-muted underline">{t("volver")}</Link>
       </main>
     </AppIntlProvider>
   );

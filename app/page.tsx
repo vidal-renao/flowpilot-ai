@@ -25,8 +25,8 @@ async function Portada() {
   return (
     <main lang={locale} className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
       <h1 className="text-3xl font-semibold">{t("titulo")}</h1>
-      <p className="text-zinc-600">{t("subtitulo")}</p>
-      <Link href="/panel" className="rounded-md bg-zinc-900 px-4 py-2 text-white">{t("entrar")}</Link>
+      <p className="text-muted">{t("subtitulo")}</p>
+      <Link href="/panel" className="rounded-md bg-primary px-4 py-2 text-primary-fg">{t("entrar")}</Link>
     </main>
   );
 }

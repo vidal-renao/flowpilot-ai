@@ -89,11 +89,11 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
   return (
     <AppIntlProvider locale={locale}>
       <main lang={locale} className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-8">
-        <Link href="/panel" className="text-sm text-zinc-600 underline">{tc("volverEspacios")}</Link>
+        <Link href="/panel" className="text-sm text-muted underline">{tc("volverEspacios")}</Link>
         <div className="flex flex-col gap-8">
           <header>
             <h1 className="text-2xl font-semibold">{ws.name}</h1>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-subtle">
               {t("meta", {
                 idioma: ws.locale.toUpperCase(),
                 dias: ws.retention_days,
@@ -104,7 +104,7 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-medium">{t("miembros.titulo")}</h2>
-            <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200">
+            <ul className="divide-y divide-line rounded-md border border-line">
               {ws.memberships.map((m) => (
                 <li key={m.user_id} className="flex items-center justify-between px-4 py-2 text-sm">
                   <span>
@@ -112,7 +112,7 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
                       ? t("miembros.tu", { email: user.email ?? t("miembros.sinEmail") })
                       : t("miembros.otro", { id: m.user_id.slice(0, 8) })}
                   </span>
-                  <span className="rounded-full bg-zinc-100 px-2 py-1 text-xs">{role(m.role)}</span>
+                  <span className="rounded-full bg-surface-muted px-2 py-1 text-xs">{role(m.role)}</span>
                 </li>
               ))}
             </ul>
@@ -121,32 +121,32 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
           {isOwner ? (
             <section className="flex flex-col gap-3">
               <h2 className="text-lg font-medium">{t("idioma.titulo")}</h2>
-              <p className="text-sm text-zinc-600">{t("idioma.explicacion")}</p>
+              <p className="text-sm text-muted">{t("idioma.explicacion")}</p>
               <form action={setWorkspaceLocale} className="flex items-center gap-2">
                 <input type="hidden" name="workspaceId" value={ws.id} />
                 <label htmlFor="ws-locale" className="sr-only">{t("idioma.etiqueta")}</label>
-                <select id="ws-locale" name="locale" defaultValue={ws.locale} className="rounded-md border border-zinc-300 px-3 py-2 text-sm">
+                <select id="ws-locale" name="locale" defaultValue={ws.locale} className="rounded-md border border-line-strong px-3 py-2 text-sm">
                   {LOCALES.map((l) => (
                     <option key={l} value={l} lang={l}>{LOCALE_NAMES[l]}</option>
                   ))}
                 </select>
-                <button type="submit" className="rounded-md border border-zinc-300 px-3 py-2 text-sm">{t("idioma.guardar")}</button>
+                <button type="submit" className="rounded-md border border-line-strong px-3 py-2 text-sm">{t("idioma.guardar")}</button>
               </form>
             </section>
           ) : null}
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-medium">{t("ia.titulo")}</h2>
-            <p className="text-sm text-zinc-600">{t(`ia.${ai.explanation}`)}</p>
+            <p className="text-sm text-muted">{t(`ia.${ai.explanation}`)}</p>
             {ai.status === "aceptado" && ws.ai_external_consent_at ? (
-              <p className="text-sm text-emerald-700">{t("ia.aceptado", { fecha: when(ws.ai_external_consent_at) })}</p>
+              <p className="text-sm text-success-fg">{t("ia.aceptado", { fecha: when(ws.ai_external_consent_at) })}</p>
             ) : null}
-            {ai.status === "desactivada" ? <p className="text-sm text-amber-700">{t("ia.desactivada")}</p> : null}
+            {ai.status === "desactivada" ? <p className="text-sm text-warn-fg">{t("ia.desactivada")}</p> : null}
             {isOwner && ai.action ? (
               <form action={setAiConsent}>
                 <input type="hidden" name="workspaceId" value={ws.id} />
                 <input type="hidden" name="accept" value={ai.action === "retirar" ? "no" : "yes"} />
-                <button type="submit" className="rounded-md border border-zinc-300 px-3 py-2 text-sm">
+                <button type="submit" className="rounded-md border border-line-strong px-3 py-2 text-sm">
                   {t(`ia.${ai.action}`)}
                 </button>
               </form>
@@ -218,7 +218,7 @@ async function OwnerSections({ workspaceId }: { workspaceId: string }) {
         <h2 className="text-lg font-medium">{t("invitar.titulo")}</h2>
         <InviteForm workspaceId={workspaceId} />
         {invitations && invitations.length > 0 ? (
-          <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200">
+          <ul className="divide-y divide-line rounded-md border border-line">
             {invitations.map((inv) => (
               <li key={inv.id} className="flex flex-col gap-2 px-4 py-2 text-sm">
                 <div className="flex items-center justify-between gap-4">
@@ -228,7 +228,7 @@ async function OwnerSections({ workspaceId }: { workspaceId: string }) {
                     <form action={revokeInvitation}>
                       <input type="hidden" name="workspaceId" value={workspaceId} />
                       <input type="hidden" name="invitationId" value={inv.id} />
-                      <button type="submit" className="text-red-700 underline">{t("invitar.retirar")}</button>
+                      <button type="submit" className="text-danger-fg underline">{t("invitar.retirar")}</button>
                     </form>
                   </div>
                 </div>
@@ -240,11 +240,11 @@ async function OwnerSections({ workspaceId }: { workspaceId: string }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">{t("registro.titulo")}</h2>
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 text-sm">
+        <ul className="divide-y divide-line rounded-md border border-line text-sm">
           {(events ?? []).map((e) => (
             <li key={e.id} className="flex justify-between px-4 py-2">
               <span>{isAuditAction(e.action) ? t(`registro.acciones.${e.action}`) : e.action}</span>
-              <span className="text-zinc-500">{when(e.created_at)}</span>
+              <span className="text-subtle">{when(e.created_at)}</span>
             </li>
           ))}
         </ul>
@@ -269,17 +269,17 @@ async function SourcesSection({ workspaceId }: { workspaceId: string }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-medium">{t("entradas.titulo")}</h2>
-      <p className="text-sm text-zinc-600">{t("entradas.explicacion")}</p>
+      <p className="text-sm text-muted">{t("entradas.explicacion")}</p>
       <CreateSourceForm workspaceId={workspaceId} />
       {sources && sources.length > 0 ? (
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 text-sm">
+        <ul className="divide-y divide-line rounded-md border border-line text-sm">
           {sources.map((s) => (
             <li key={s.id} className="flex items-start justify-between gap-4 px-4 py-2">
               <div>
                 <p className="font-medium">
-                  {s.name} {s.active ? null : <span className="text-amber-700">{t("entradas.desactivada")}</span>}
+                  {s.name} {s.active ? null : <span className="text-warn-fg">{t("entradas.desactivada")}</span>}
                 </p>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-subtle">
                   /api/webhooks/{s.id} ·{" "}
                   {t("entradas.ultimoUso", {
                     cuando: s.last_used_at
@@ -294,7 +294,7 @@ async function SourcesSection({ workspaceId }: { workspaceId: string }) {
                   <input type="hidden" name="workspaceId" value={workspaceId} />
                   <input type="hidden" name="sourceId" value={s.id} />
                   <input type="hidden" name="active" value={s.active ? "false" : "true"} />
-                  <button type="submit" className={s.active ? "text-red-700 underline" : "underline"}>
+                  <button type="submit" className={s.active ? "text-danger-fg underline" : "underline"}>
                     {s.active ? t("entradas.desactivar") : t("entradas.activar")}
                   </button>
                 </form>

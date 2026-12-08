@@ -62,7 +62,7 @@ export function ReviewForm(props: {
   return (
     <div className="flex flex-col gap-6">
       {!props.canEdit ? (
-        <p className="text-sm text-zinc-600">{t("sinDatos")}</p>
+        <p className="text-sm text-muted">{t("sinDatos")}</p>
       ) : (
         <form action={review} className="flex flex-col gap-3">
           {hidden}
@@ -74,7 +74,7 @@ export function ReviewForm(props: {
                 <label key={field.name} className="flex flex-col gap-1 text-sm">
                   <span>
                     {tCampos(field.label)}
-                    {doubtful ? <span className="ml-1 text-amber-700">{t("dudoso")}</span> : null}
+                    {doubtful ? <span className="ml-1 text-warn-fg">{t("dudoso")}</span> : null}
                   </span>
                   <input
                     name={field.name}
@@ -82,7 +82,7 @@ export function ReviewForm(props: {
                     inputMode={field.inputMode}
                     defaultValue={props.values[field.name] ?? ""}
                     aria-invalid={invalid || undefined}
-                    className={`rounded-md border px-2 py-1 ${invalid ? "border-red-500" : doubtful ? "border-amber-400" : "border-zinc-300"}`}
+                    className={`rounded-md border px-2 py-1 ${invalid ? "border-danger-fg" : doubtful ? "border-warn-line" : "border-line-strong"}`}
                   />
                 </label>
               );
@@ -96,9 +96,9 @@ export function ReviewForm(props: {
           />
 
           {props.fails.length > 0 ? (
-            <fieldset className="flex flex-col gap-2 rounded-md border border-red-200 p-3 text-sm">
+            <fieldset className="flex flex-col gap-2 rounded-md border border-danger-line p-3 text-sm">
               <legend className="px-1 font-medium">{t("conErrores.titulo")}</legend>
-              <p className="text-zinc-600">{t("conErrores.explicacion")}</p>
+              <p className="text-muted">{t("conErrores.explicacion")}</p>
               {props.fails.map((fail) => (
                 <label key={fail.code} className="flex items-start gap-2">
                   <input type="checkbox" name="confirmed" value={fail.code} className="mt-1" />
@@ -110,7 +110,7 @@ export function ReviewForm(props: {
                 <input
                   name="reason"
                   maxLength={200}
-                  className="rounded-md border border-zinc-300 px-2 py-1"
+                  className="rounded-md border border-line-strong px-2 py-1"
                   placeholder={t("conErrores.motivoEjemplo")}
                 />
               </label>
@@ -118,12 +118,12 @@ export function ReviewForm(props: {
           ) : null}
 
           {state.error ? (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-danger-fg">
               {state.error}
             </p>
           ) : null}
           {state.saved ? (
-            <p role="status" className="text-sm text-emerald-700">
+            <p role="status" className="text-sm text-success-fg">
               {t("guardado")}
             </p>
           ) : null}
@@ -134,7 +134,7 @@ export function ReviewForm(props: {
               name="intent"
               value="save"
               disabled={reviewing}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+              className="rounded-md border border-line-strong px-3 py-2 text-sm"
             >
               {t("guardar")}
             </button>
@@ -151,11 +151,11 @@ export function ReviewForm(props: {
         </form>
       )}
 
-      <form action={reject} className="flex items-end gap-2 border-t border-zinc-200 pt-4">
+      <form action={reject} className="flex items-end gap-2 border-t border-line pt-4">
         {hidden}
         <label className="flex flex-col gap-1 text-sm">
           <span>{t("rechazo.etiqueta")}</span>
-          <select name="reason" required defaultValue="" className="rounded-md border border-zinc-300 px-2 py-1">
+          <select name="reason" required defaultValue="" className="rounded-md border border-line-strong px-2 py-1">
             <option value="" disabled>
               {t("rechazo.elige")}
             </option>
@@ -169,12 +169,12 @@ export function ReviewForm(props: {
         <button
           type="submit"
           disabled={rejecting}
-          className="rounded-md border border-red-300 px-3 py-2 text-sm text-red-700"
+          className="rounded-md border border-danger-line px-3 py-2 text-sm text-danger-fg"
         >
           {t("rechazo.boton")}
         </button>
         {rejected.error ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-danger-fg">
             {rejected.error}
           </p>
         ) : null}

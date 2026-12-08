@@ -20,7 +20,7 @@ export function CategoryField(props: {
   const [value, setValue] = useState(props.current);
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-zinc-200 p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-line p-3">
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium">{t("categoria.etiqueta")}</span>
         <input
@@ -29,10 +29,10 @@ export function CategoryField(props: {
           onChange={(event) => setValue(event.target.value)}
           maxLength={props.maxLength}
           placeholder={t("categoria.ejemplo")}
-          className="rounded-md border border-zinc-300 px-2 py-1"
+          className="rounded-md border border-line-strong px-2 py-1"
         />
       </label>
-      <p className="text-xs text-zinc-600">{t("categoria.aviso")}</p>
+      <p className="text-xs text-muted">{t("categoria.aviso")}</p>
       <Suspense fallback={null}>
         <Proposals proposals={props.proposals} onPick={setValue} />
       </Suspense>
@@ -54,10 +54,10 @@ function Proposals({ proposals, onPick }: { proposals: Promise<CategoryProposal[
             type="button"
             onClick={() => onPick(proposal.category)}
             title={t("categoria.usar", { categoria: proposal.category })}
-            className="flex w-full flex-col items-start gap-0 rounded-md border border-zinc-200 px-2 py-1 text-left text-sm hover:bg-zinc-50"
+            className="flex w-full flex-col items-start gap-0 rounded-md border border-line px-2 py-1 text-left text-sm hover:bg-surface-muted"
           >
             <span className="font-medium">{proposal.category}</span>
-            <span className="text-xs text-zinc-600">
+            <span className="text-xs text-muted">
               {proposal.source === "proveedor"
                 ? t("categoria.fuente.proveedor")
                 : t("categoria.fuente.similitud", {

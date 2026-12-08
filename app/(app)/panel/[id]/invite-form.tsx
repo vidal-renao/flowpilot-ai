@@ -12,12 +12,12 @@ function LinkBox({ link }: { link: string }) {
   const tc = useTranslations("comun");
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-md border border-success-line bg-success-bg p-3 text-sm">
       <p>{t("aviso")}</p>
-      <code className="break-all rounded bg-white p-2">{link}</code>
+      <code className="break-all rounded bg-surface p-2">{link}</code>
       <button
         type="button"
-        className="self-start rounded-md border border-zinc-300 bg-white px-3 py-1"
+        className="self-start rounded-md border border-line-strong bg-surface px-3 py-1"
         onClick={async () => {
           await navigator.clipboard.writeText(link);
           setCopied(true);
@@ -39,20 +39,20 @@ export function InviteForm({ workspaceId }: { workspaceId: string }) {
         <input type="hidden" name="workspaceId" value={workspaceId} />
         <label className="flex flex-col gap-1 text-sm">
           {t("email")}
-          <input name="email" type="email" required className="w-64 rounded-md border border-zinc-300 px-3 py-2" />
+          <input name="email" type="email" required className="w-64 rounded-md border border-line-strong px-3 py-2" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t("rol")}
-          <select name="role" defaultValue="reviewer" className="rounded-md border border-zinc-300 px-3 py-2">
+          <select name="role" defaultValue="reviewer" className="rounded-md border border-line-strong px-3 py-2">
             <option value="reviewer">{tc("roles.reviewer")}</option>
             <option value="editor">{tc("roles.editor")}</option>
           </select>
         </label>
-        <button type="submit" disabled={pending} className="rounded-md bg-zinc-900 px-3 py-2 text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="rounded-md bg-primary px-3 py-2 text-primary-fg disabled:opacity-60">
           {pending ? t("creando") : t("crear")}
         </button>
       </form>
-      {state.error ? <p role="alert" className="text-sm text-red-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-sm text-danger-fg">{state.error}</p> : null}
       {state.link ? <LinkBox link={state.link} /> : null}
     </div>
   );
@@ -72,7 +72,7 @@ export function RenewInvitation({ workspaceId, email, role }: { workspaceId: str
           {pending ? t("generando") : t("nuevoEnlace")}
         </button>
       </form>
-      {state.error ? <p role="alert" className="text-red-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-danger-fg">{state.error}</p> : null}
       {state.link ? <LinkBox link={state.link} /> : null}
     </div>
   );

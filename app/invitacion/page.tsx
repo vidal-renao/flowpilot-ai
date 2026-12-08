@@ -31,7 +31,7 @@ async function InvitationShell({ searchParams }: { searchParams: Promise<Record<
     <AppIntlProvider locale={locale}>
       <main lang={locale} className="flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center">
         <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
-        <Suspense fallback={<p className="text-zinc-500" aria-busy="true">…</p>}>
+        <Suspense fallback={<p className="text-subtle" aria-busy="true">…</p>}>
           <Invitation searchParams={searchParams} locale={locale} />
         </Suspense>
       </main>
@@ -49,15 +49,15 @@ async function Invitation({
   const t = await getTranslations({ locale, namespace: "invitacion" });
   const raw = (await searchParams).token;
   const token = typeof raw === "string" && /^[0-9a-f]{64}$/.test(raw) ? raw : null;
-  if (!token) return <p className="text-red-700">{t("enlaceInvalido")}</p>;
+  if (!token) return <p className="text-danger-fg">{t("enlaceInvalido")}</p>;
 
   const user = await getCurrentUser();
   if (!user) {
     const next = `/invitacion?token=${token}`;
     return (
       <div className="flex flex-col items-center gap-3">
-        <p className="text-zinc-600">{t("entra")}</p>
-        <Link href={`/login?next=${encodeURIComponent(next)}`} className="rounded-md bg-zinc-900 px-4 py-2 text-white">
+        <p className="text-muted">{t("entra")}</p>
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className="rounded-md bg-primary px-4 py-2 text-primary-fg">
           {t("entrarCta")}
         </Link>
       </div>
@@ -66,7 +66,7 @@ async function Invitation({
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p className="text-zinc-600">{t("teUnes", { cuenta: user.email ?? t("tuCuenta") })}</p>
+      <p className="text-muted">{t("teUnes", { cuenta: user.email ?? t("tuCuenta") })}</p>
       <AcceptForm token={token} />
     </div>
   );

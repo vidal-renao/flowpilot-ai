@@ -20,23 +20,23 @@ export function CreateWorkspaceForm() {
           required
           maxLength={120}
           placeholder={t("nombreEjemplo")}
-          className="w-64 rounded-md border border-zinc-300 px-3 py-2"
+          className="w-64 rounded-md border border-line-strong px-3 py-2"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         {t("idioma")}
-        <select name="locale" defaultValue="de" className="rounded-md border border-zinc-300 px-3 py-2">
+        <select name="locale" defaultValue="de" className="rounded-md border border-line-strong px-3 py-2">
           {/* Los nombres de los idiomas van en su propio idioma, igual en las tres versiones. */}
           <option value="de">{tc("idiomas.de")}</option>
           <option value="en">{tc("idiomas.en")}</option>
           <option value="es">{tc("idiomas.es")}</option>
         </select>
       </label>
-      <button type="submit" disabled={pending} className="rounded-md bg-zinc-900 px-3 py-2 text-white disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded-md bg-primary px-3 py-2 text-primary-fg disabled:opacity-60">
         {pending ? t("creando") : t("crear")}
       </button>
-      {state.error ? <p role="alert" className="w-full text-sm text-red-700">{state.error}</p> : null}
-      {state.ok ? <p role="status" className="w-full text-sm text-emerald-700">{t("creado")}</p> : null}
+      {state.error ? <p role="alert" className="w-full text-sm text-danger-fg">{state.error}</p> : null}
+      {state.ok ? <p role="status" className="w-full text-sm text-success-fg">{t("creado")}</p> : null}
     </form>
   );
 }
