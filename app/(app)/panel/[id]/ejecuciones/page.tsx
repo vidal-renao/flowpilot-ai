@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: PageProps<"/panel/[id]/ejecuc
 }
 
 const STATUS_CLASS: Record<ExecutionStatus, string> = {
-  en_cola: "bg-zinc-100",
-  en_curso: "bg-sky-100",
-  completado: "bg-emerald-100",
-  fallido: "bg-red-100",
+  en_cola: "bg-surface-muted",
+  en_curso: "bg-info-strong",
+  completado: "bg-success-strong",
+  fallido: "bg-danger-strong",
 };
 
 /** Códigos de error con texto propio; cualquier otro se muestra tal cual. */
@@ -89,13 +89,14 @@ async function Executions({ params }: { params: Promise<{ id: string }> }) {
   return (
     <AppIntlProvider locale={locale}>
       <main lang={locale} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-8">
-        <Link href={`/panel/${ws.id}`} className="text-sm text-zinc-600 underline">{tc("volverA", { nombre: ws.name })}</Link>
+        <Link href={`/panel/${ws.id}`} className="text-sm text-muted underline">{tc("volverA", { nombre: ws.name })}</Link>
         <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
         {!executions || executions.length === 0 ? (
-          <p className="text-zinc-600">{t("vacio")}</p>
+          <p className="text-muted">{t("vacio")}</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 text-zinc-500">
+          <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_td:first-child]:pl-0 [&_th]:px-3 [&_th:first-child]:pl-0">
+            <thead className="border-b border-line text-subtle">
               <tr>
                 <th className="py-2">{t("columnas.documento")}</th>
                 <th>{t("columnas.creada")}</th>
@@ -107,7 +108,7 @@ async function Executions({ params }: { params: Promise<{ id: string }> }) {
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 align-top">
+            <tbody className="divide-y divide-line align-top">
               {executions.map((e) => (
                 <tr key={e.id}>
                   <td className="py-2">{names.get(e.document_id) ?? e.document_id.slice(0, 8)}</td>
@@ -118,7 +119,7 @@ async function Executions({ params }: { params: Promise<{ id: string }> }) {
                   <td className="text-right tabular-nums">{format.number(e.attempt)}</td>
                   <td className="text-right tabular-nums">{duration(e.started_at, e.finished_at)}</td>
                   <td>
-                    <ul className="text-xs text-zinc-600">
+                    <ul className="text-xs text-muted">
                       {steps
                         ?.filter((s) => s.execution_id === e.id)
                         .map((s) => (
@@ -137,6 +138,7 @@ async function Executions({ params }: { params: Promise<{ id: string }> }) {
               ))}
             </tbody>
             </table>
+            </div>
           )}
       </main>
     </AppIntlProvider>

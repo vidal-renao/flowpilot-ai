@@ -1,26 +1,137 @@
 @import "tailwindcss";
 
+/* Tema de FlowPilot: cada color de la interfaz sale de aquí y tiene valor claro y oscuro.
+   Los pares texto/fondo cumplen WCAG AA (tests/unit/theme.test.ts). */
 :root {
+  color-scheme: light dark;
   --background: #ffffff;
   --foreground: #171717;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --line: #e4e4e7;
+  --line-strong: #a1a1aa;
+  --muted: #52525b;
+  --subtle: #6b6b74;
+  --primary: #18181b;
+  --primary-fg: #ffffff;
+  --success-bg: #ecfdf5;
+  --success-strong: #d1fae5;
+  --success-line: #6ee7b7;
+  --success-fg: #065f46;
+  --warn-bg: #fffbeb;
+  --warn-strong: #fef3c7;
+  --warn-line: #fbbf24;
+  --warn-fg: #92400e;
+  --danger-bg: #fef2f2;
+  --danger-strong: #fee2e2;
+  --danger-line: #fca5a5;
+  --danger-fg: #b91c1c;
+  --info-strong: #e0f2fe;
+  --focus: #6366f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #060606;
+    --foreground: #ededed;
+    --surface: #121214;
+    --surface-muted: #1f1f23;
+    --line: #2a2a30;
+    --line-strong: #62626c;
+    --muted: #b4b4bd;
+    --subtle: #9a9aa3;
+    --primary: #ededed;
+    --primary-fg: #0a0a0a;
+    --success-bg: #0b241a;
+    --success-strong: #11382a;
+    --success-line: #1f6b4d;
+    --success-fg: #6ee7b7;
+    --warn-bg: #2a1f08;
+    --warn-strong: #3d2d0a;
+    --warn-line: #7a5a12;
+    --warn-fg: #fcd34d;
+    --danger-bg: #2b1113;
+    --danger-strong: #42181b;
+    --danger-line: #8b2f35;
+    --danger-fg: #fca5a5;
+    --info-strong: #0f3148;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-strong: var(--success-strong);
+  --color-success-line: var(--success-line);
+  --color-success-fg: var(--success-fg);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-strong: var(--warn-strong);
+  --color-warn-line: var(--warn-line);
+  --color-warn-fg: var(--warn-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-line: var(--danger-line);
+  --color-danger-fg: var(--danger-fg);
+  --color-info-strong: var(--info-strong);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+@layer base {
+  /* Estados obligatorios: foco visible, puntero y cambio al pasar por encima. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select,
+  input[type="file"]::file-selector-button {
+    cursor: pointer;
+  }
+  button:not(:disabled):hover {
+    opacity: 0.85;
+  }
+  button:not(:disabled):active {
+    opacity: 0.7;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    background: var(--surface);
+    color: var(--foreground);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.375rem;
+    background: var(--surface-muted);
+    color: var(--foreground);
+    padding: 0.375rem 0.75rem;
+  }
+  @media (pointer: coarse) {
+    button,
+    select,
+    input:not([type="checkbox"]):not([type="radio"]) {
+      min-height: 44px;
+    }
+  }
 }

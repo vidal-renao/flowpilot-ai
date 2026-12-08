@@ -37,14 +37,14 @@ async function PanelShell() {
         <header className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
           <form action={signOut}>
-            <button type="submit" className="text-sm text-zinc-600 underline">{tc("salir")}</button>
+            <button type="submit" className="text-sm text-muted underline">{tc("salir")}</button>
           </form>
         </header>
         <Suspense fallback={null}>
           <PendingInvitations locale={locale} />
         </Suspense>
         <CreateWorkspaceForm />
-        <Suspense fallback={<p className="text-zinc-500" aria-busy="true">…</p>}>
+        <Suspense fallback={<p className="text-subtle" aria-busy="true">…</p>}>
           <WorkspaceList locale={locale} />
         </Suspense>
       </main>
@@ -64,26 +64,26 @@ async function WorkspaceList({ locale }: { locale: AppLocale }) {
     .select("id, name, locale, created_at, memberships(user_id, role)")
     .order("created_at", { ascending: false });
 
-  if (error) return <p role="alert" className="text-red-700">{t("errorCarga")}</p>;
+  if (error) return <p role="alert" className="text-danger-fg">{t("errorCarga")}</p>;
 
   return (
     <section className="flex flex-col gap-3">
-      <p className="text-sm text-zinc-500">{t("sesion", { cuenta: user.email ?? user.id })}</p>
+      <p className="text-sm text-subtle">{t("sesion", { cuenta: user.email ?? user.id })}</p>
       {data.length === 0 ? (
-        <p className="text-zinc-600">{t("sinEspacios")}</p>
+        <p className="text-muted">{t("sinEspacios")}</p>
       ) : (
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200">
+        <ul className="divide-y divide-line rounded-md border border-line">
           {data.map((ws) => {
             const mine = ws.memberships.find((m) => m.user_id === user.id);
             return (
               <li key={ws.id} className="flex items-center justify-between px-4 py-3">
                 <div>
                   <Link href={`/panel/${ws.id}`} className="font-medium underline-offset-2 hover:underline">{ws.name}</Link>
-                  <p className="text-sm text-zinc-500">
+                  <p className="text-sm text-subtle">
                     {ws.locale.toUpperCase()} · {t("miembros", { total: ws.memberships.length })}
                   </p>
                 </div>
-                <span className="rounded-full bg-zinc-100 px-2 py-1 text-xs">
+                <span className="rounded-full bg-surface-muted px-2 py-1 text-xs">
                   {mine ? tc(`roles.${mine.role}`) : tc("vacio")}
                 </span>
               </li>
@@ -106,7 +106,7 @@ async function PendingInvitations({ locale }: { locale: AppLocale }) {
   if (!data || data.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-emerald-300 bg-emerald-50 p-4">
+    <section className="flex flex-col gap-3 rounded-md border border-success-line bg-success-bg p-4">
       <h2 className="font-medium">{t("titulo")}</h2>
       <ul className="flex flex-col gap-2">
         {data.map((inv) => (

@@ -27,4 +27,6 @@ const res = await fetch(url, {
   body,
 });
 console.log(res.status, await res.text());
-process.exit(res.ok ? 0 : 1);
+// `exitCode` y no `process.exit()`: en Windows, salir con las conexiones de `fetch` aún cerrándose
+// aborta Node con «Assertion failed … UV_HANDLE_CLOSING».
+process.exitCode = res.ok ? 0 : 1;

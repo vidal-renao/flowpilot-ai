@@ -17,7 +17,7 @@ export async function LanguageSwitcher() {
           lang={l}
           title={LOCALE_NAMES[l]}
           aria-pressed={current === l}
-          className={`rounded px-2 py-1 ${current === l ? "bg-zinc-900 text-white" : "border border-zinc-300 text-zinc-700"}`}
+          className={`rounded px-2 py-1 ${current === l ? "bg-primary text-primary-fg" : "border border-line-strong text-muted"}`}
         >
           {l.toUpperCase()}
         </button>

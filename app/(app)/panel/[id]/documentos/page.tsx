@@ -17,12 +17,12 @@ export async function generateMetadata({ params }: PageProps<"/panel/[id]/docume
 }
 
 const STATUS_CLASS: Record<DocumentStatus, string> = {
-  recibido: "bg-zinc-100",
-  extrayendo: "bg-sky-100",
-  revision: "bg-amber-100",
-  aprobado: "bg-emerald-100",
-  rechazado: "bg-red-100",
-  fallido: "bg-red-100",
+  recibido: "bg-surface-muted",
+  extrayendo: "bg-info-strong",
+  revision: "bg-warn-strong",
+  aprobado: "bg-success-strong",
+  rechazado: "bg-danger-strong",
+  fallido: "bg-danger-strong",
 };
 
 export default function DocumentsPage({ params }: PageProps<"/panel/[id]/documentos">) {
@@ -64,13 +64,13 @@ async function DocumentList({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <main lang={locale} className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-8">
-      <Link href={`/panel/${ws.id}`} className="text-sm text-zinc-600 underline">{tc("volverA", { nombre: ws.name })}</Link>
+      <Link href={`/panel/${ws.id}`} className="text-sm text-muted underline">{tc("volverA", { nombre: ws.name })}</Link>
       <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
       {!docs || docs.length === 0 ? (
-        <p className="text-zinc-600">{t("vacio")}</p>
+        <p className="text-muted">{t("vacio")}</p>
       ) : (
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-zinc-500">
+          <thead className="border-b border-line text-subtle">
             <tr>
               <th className="py-2">{t("columnas.recibido")}</th>
               <th>{t("columnas.archivo")}</th>
@@ -80,7 +80,7 @@ async function DocumentList({ params }: { params: Promise<{ id: string }> }) {
               <th>{t("columnas.estado")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-line">
             {docs.map((d) => (
               <tr key={d.id}>
                 <td className="py-2 whitespace-nowrap">{when(d.created_at)}</td>

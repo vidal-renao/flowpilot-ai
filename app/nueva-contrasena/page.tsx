@@ -29,7 +29,7 @@ async function NewPassword() {
     <AppIntlProvider locale={locale}>
       <main lang={locale} className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
         <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
-        <Suspense fallback={<p className="text-zinc-500" aria-busy="true">…</p>}>
+        <Suspense fallback={<p className="text-subtle" aria-busy="true">…</p>}>
           <Gate locale={locale} />
         </Suspense>
       </main>
@@ -42,7 +42,7 @@ async function Gate({ locale }: { locale: AppLocale }) {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <p className="text-center text-zinc-600">
+      <p className="text-center text-muted">
         {t.rich("caducado", {
           enlace: (chunks) => (
             <Link href="/recuperar" className="underline">
@@ -55,7 +55,7 @@ async function Gate({ locale }: { locale: AppLocale }) {
   }
   return (
     <>
-      <p className="text-sm text-zinc-600">{t("cuenta", { cuenta: user.email ?? user.id })}</p>
+      <p className="text-sm text-muted">{t("cuenta", { cuenta: user.email ?? user.id })}</p>
       <NewPasswordForm />
     </>
   );

@@ -94,7 +94,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
 
   return (
     <main lang={locale} className="flex w-full flex-1 flex-col gap-4 p-6">
-      <Link href={`/panel/${id}/revision`} className="text-sm text-zinc-600 underline">{t("volver")}</Link>
+      <Link href={`/panel/${id}/revision`} className="text-sm text-muted underline">{t("volver")}</Link>
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="text-xl font-semibold">{doc.original_name}</h1>
         <a href={`/api/documents/${doc.id}/pdf`} target="_blank" rel="noopener noreferrer" className="text-sm underline">
@@ -102,12 +102,12 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
         </a>
       </div>
       {isSimulated(doc.extracted) ? (
-        <p role="note" className="rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+        <p role="note" className="rounded-md border border-warn-line bg-warn-bg p-2 text-sm text-warn-fg">
           {t("simulado")}
         </p>
       ) : null}
       {doc.extraction_diagnostic === "no_text_layer" ? (
-        <p role="note" className="rounded-md border border-zinc-300 bg-zinc-50 p-2 text-sm text-zinc-900">
+        <p role="note" className="rounded-md border border-line-strong bg-surface-muted p-2 text-sm text-foreground">
           {t("sinTextoLegible")}
         </p>
       ) : null}
@@ -115,7 +115,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
         <iframe
           title={t("pdfTitulo", { nombre: doc.original_name })}
           src={`/api/documents/${doc.id}/pdf?inline=1`}
-          className="h-[80vh] w-full rounded-md border border-zinc-200"
+          className="h-[80vh] w-full rounded-md border border-line"
         />
         <div className="flex flex-col gap-4">
           {rules.length > 0 ? (
@@ -123,19 +123,19 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
               {rules.map((rule) => (
                 <li
                   key={rule.code}
-                  className={`rounded-md p-2 text-sm ${rule.status === "fail" ? "bg-red-50 text-red-900" : "bg-amber-50 text-amber-900"}`}
+                  className={`rounded-md p-2 text-sm ${rule.status === "fail" ? "bg-danger-bg text-danger-fg" : "bg-warn-bg text-warn-fg"}`}
                 >
                   <strong>{rule.status === "fail" ? t("error") : t("aviso")}:</strong> {ruleMessage(rule, lookup)}
                 </li>
               ))}
             </ul>
           ) : validation.success ? (
-            <p className="rounded-md bg-emerald-50 p-2 text-sm text-emerald-900">{t("todoBien")}</p>
+            <p className="rounded-md bg-success-bg p-2 text-sm text-success-fg">{t("todoBien")}</p>
           ) : null}
           {doc.status !== "revision" ? (
-            <p className="text-sm text-zinc-600">{t("fueraDeRevision")}</p>
+            <p className="text-sm text-muted">{t("fueraDeRevision")}</p>
           ) : !role ? (
-            <p className="text-sm text-zinc-600">{t("sinPermiso")}</p>
+            <p className="text-sm text-muted">{t("sinPermiso")}</p>
           ) : (
             <AppIntlProvider locale={locale}>
               <ReviewForm

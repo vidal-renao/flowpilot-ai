@@ -47,12 +47,12 @@ function summarise(validation: unknown, diagnostic: "no_text_layer" | null): Rul
 }
 
 const SUMMARY_CLASS: Record<RuleSummary["kind"], string> = {
-  sinTexto: "bg-zinc-100",
-  sinValidar: "bg-zinc-100",
-  ilegible: "bg-zinc-100",
-  errores: "bg-red-100 text-red-800",
-  avisos: "bg-amber-100 text-amber-800",
-  listo: "bg-emerald-100 text-emerald-800",
+  sinTexto: "bg-surface-muted",
+  sinValidar: "bg-surface-muted",
+  ilegible: "bg-surface-muted",
+  errores: "bg-danger-strong text-danger-fg",
+  avisos: "bg-warn-strong text-warn-fg",
+  listo: "bg-success-strong text-success-fg",
 };
 
 async function Inbox({ params }: { params: Promise<{ id: string }> }) {
@@ -86,11 +86,11 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <main lang={locale} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-8">
-      <Link href={`/panel/${ws.id}`} className="text-sm text-zinc-600 underline">{tc("volverA", { nombre: ws.name })}</Link>
+      <Link href={`/panel/${ws.id}`} className="text-sm text-muted underline">{tc("volverA", { nombre: ws.name })}</Link>
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-semibold">{t("encabezado")}</h1>
         <div className="flex items-baseline gap-4">
-          <span className="text-sm text-zinc-500">{t("pendientes", { total: docs?.length ?? 0 })}</span>
+          <span className="text-sm text-subtle">{t("pendientes", { total: docs?.length ?? 0 })}</span>
           {canExport ? (
             <a href={`/api/exports/${ws.id}/csv`} className="text-sm underline" download>
               {t("csv")}
@@ -99,10 +99,11 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
       {!docs || docs.length === 0 ? (
-        <p className="text-zinc-600">{t("vacio")}</p>
+        <p className="text-muted">{t("vacio")}</p>
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-zinc-500">
+        <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm [&_td]:px-3 [&_td:first-child]:pl-0 [&_th]:px-3 [&_th:first-child]:pl-0">
+          <thead className="border-b border-line text-subtle">
             <tr>
               <th className="py-2">{t("columnas.proveedor")}</th>
               <th>{t("columnas.numero")}</th>
@@ -112,7 +113,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
               <th>{t("columnas.estado")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-line">
             {docs.map((d) => {
               const data = effectiveInvoice(d.extracted, d.reviewed);
               const state = summarise(d.validation, d.extraction_diagnostic);
@@ -125,7 +126,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
                     </Link>
                     {/* `simulado` aquí es el marcador que escribe el proveedor simulado en el nombre, no texto de interfaz. */}
                     {isSimulated(d.extracted) && !name.includes("simulado") ? (
-                      <span className="ml-2 text-xs text-zinc-500">{t("simulado")}</span>
+                      <span className="ml-2 text-xs text-subtle">{t("simulado")}</span>
                     ) : null}
                   </td>
                   <td>{data?.invoice_number.value ?? tc("vacio")}</td>
@@ -150,6 +151,7 @@ async function Inbox({ params }: { params: Promise<{ id: string }> }) {
             })}
           </tbody>
         </table>
+        </div>
       )}
     </main>
   );
