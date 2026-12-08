@@ -24,5 +24,8 @@ B5 cierra el ciclo de la fase 1: revisar, corregir, aprobar o rechazar, reintent
 - (−) Servir el PDF desde la app pasa por la función de Vercel, con límite de 4,5 MB por respuesta: mismo pendiente que la subida, a resolver antes del primer despliegue.
 - (−) La demo para Upwork necesita el bloque de idiomas antes de grabarse.
 
+## Enmienda (2026-12-08, decide Vidal)
+El motivo de aprobar con errores es un **código de una lista fija** (cambio de cuenta confirmado, diferencia aceptada, no es duplicado, comprobado en el original, otro), no texto libre: `audit_log` no tiene plazo y no admite texto ni valores (ADR-0013). Hasta esta fecha el motivo se exigía pero no se guardaba.
+
 ---
 © 2026 VIDAL ECOSYSTEM.

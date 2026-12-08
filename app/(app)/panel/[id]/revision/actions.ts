@@ -9,7 +9,7 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { EDITABLE_FIELDS } from "@/lib/review/corrections";
-import { REJECT_REASONS, rejectReview, saveReview, type RejectReason } from "@/lib/server/review";
+import { APPROVE_REASONS, REJECT_REASONS, rejectReview, saveReview, type RejectReason } from "@/lib/server/review";
 import { RULE_CODES } from "@/lib/validation/schema";
 import { applyCategory, CATEGORY_MAX_LENGTH } from "./category";
 
@@ -46,7 +46,7 @@ export async function reviewAction(_prev: ReviewState, formData: FormData): Prom
   const confirmed = formData
     .getAll("confirmed")
     .filter((c): c is string => typeof c === "string" && (RULE_CODES as readonly string[]).includes(c));
-  const reason = String(formData.get("reason") ?? "").trim() || null;
+  const reason = z.enum(APPROVE_REASONS).safeParse(formData.get("approveReason")).data ?? null;
 
   const form: Record<string, string> = {};
   for (const field of EDITABLE_FIELDS) {

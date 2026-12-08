@@ -162,8 +162,24 @@ describe("review_document: aprobar", () => {
 
   it("confirmando cada error con motivo aprueba y audita los códigos", async () => {
     const { doc } = await inReview();
-    expect(await review(OWNER, doc, { approve: true, fails: ["iban_changed"], confirmed: ["iban_changed"], reason: "El proveedor cambió de banco" })).toBe("approved");
-    expect(await lastAudit("document.approved")).toMatchObject({ details: { confirmed: ["iban_changed"] } });
+    expect(await review(OWNER, doc, { approve: true, fails: ["iban_changed"], confirmed: ["iban_changed"], reason: "cambio_cuenta_confirmado" })).toBe("approved");
+    expect(await lastAudit("document.approved")).toMatchObject({
+      actor_id: OWNER,
+      details: { confirmed: ["iban_changed"], reason: "cambio_cuenta_confirmado" },
+    });
+  });
+
+  it("un motivo fuera de la lista no aprueba: el registro no guarda texto libre (ADR-0013)", async () => {
+    const { doc } = await inReview();
+    const opts = { approve: true, fails: ["iban_changed"], confirmed: ["iban_changed"], reason: "El proveedor cambió de banco" };
+    expect(await sqlState(() => review(OWNER, doc, opts))).toBe(INVALID);
+    expect((await documentRow(doc))?.status).toBe("revision");
+  });
+
+  it("sin errores confirmados no se anota ningún motivo", async () => {
+    const { doc } = await inReview();
+    await review(OWNER, doc, { approve: true, reason: "otro" });
+    expect((await lastAudit("document.approved"))?.details).toEqual({ confirmed: [] });
   });
 
   it("confirmar sin motivo es inválido", async () => {

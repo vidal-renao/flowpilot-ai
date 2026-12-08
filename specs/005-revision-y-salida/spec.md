@@ -30,7 +30,7 @@ Cerrar el ciclo de la fase 1: una persona ve el PDF junto a los campos, corrige,
 **REQ-B5-03.** WHERE el rol lo permite (D1), THE app SHALL dejar corregir los campos de cabecera; los cambios se guardan en `reviewed`, sin tocar el borrador de la IA.
 - CA: tras corregir, las reglas de B4 se recalculan en el servidor con los mismos datos de contexto.
 
-**REQ-B5-04.** THE app SHALL dejar aprobar solo si no hay ningún `fail`, salvo que quien aprueba marque cada `fail` como confirmado con un motivo (D2).
+**REQ-B5-04.** THE app SHALL dejar aprobar solo si no hay ningún `fail`, salvo que quien aprueba marque cada `fail` como confirmado con un motivo (D2). Desde el 2026-12-08 el motivo es de una lista fija y queda en `audit_log` (enmienda de ADR-0011).
 - CA: aprobar con un `duplicate` sin confirmar falla en el servidor, no solo en la interfaz.
 
 **REQ-B5-05.** WHEN alguien rechaza, THE app SHALL exigir un motivo de una lista fija.

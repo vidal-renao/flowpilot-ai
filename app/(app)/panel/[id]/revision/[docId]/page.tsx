@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { effectiveInvoice, isSimulated } from "@/lib/review/corrections";
 import { ruleMessage, type RuleMessageLookup } from "@/lib/review/messages";
 import { suggestCategory, type CategorySuggestion } from "@/lib/server/embeddings";
-import { REJECT_REASONS, type RejectReason } from "@/lib/server/review";
+import { APPROVE_REASONS, REJECT_REASONS, type ApproveReason, type RejectReason } from "@/lib/server/review";
 import { createClient } from "@/lib/supabase/server";
 import { validationResult } from "@/lib/validation/schema";
 import { CATEGORY_MAX_LENGTH } from "../category";
@@ -92,6 +92,15 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
   // Los valores y su orden salen de `REJECT_REASONS`, que es lo que valida la Server Action.
   const rejectReasons = (Object.keys(REJECT_REASONS) as RejectReason[]).map((value) => ({ value, label: rejectLabels[value] }));
 
+  const approveLabels: Record<ApproveReason, string> = {
+    cambio_cuenta_confirmado: t("conErrores.motivos.cambio_cuenta_confirmado"),
+    diferencia_aceptada: t("conErrores.motivos.diferencia_aceptada"),
+    no_es_duplicado: t("conErrores.motivos.no_es_duplicado"),
+    documento_comprobado: t("conErrores.motivos.documento_comprobado"),
+    otro: t("conErrores.motivos.otro"),
+  };
+  const approveReasons = APPROVE_REASONS.map((value) => ({ value, label: approveLabels[value] }));
+
   return (
     <main lang={locale} className="flex w-full flex-1 flex-col gap-4 p-6">
       <Link href={`/panel/${id}/revision`} className="text-sm text-muted underline">{t("volver")}</Link>
@@ -147,6 +156,7 @@ async function Detail({ params }: { params: Promise<{ id: string; docId: string 
                 doubtful={doubtful}
                 fails={rules.filter((r) => r.status === "fail").map((r) => ({ code: r.code, message: ruleMessage(r, lookup) }))}
                 rejectReasons={rejectReasons}
+                approveReasons={approveReasons}
                 category={doc.category ?? ""}
                 categoryMaxLength={CATEGORY_MAX_LENGTH}
                 categoryProposals={categoryProposals(user.id, doc.id)}
