@@ -458,8 +458,32 @@ function validationContext(args: Row, actor: Actor): Reply {
   return { status: 200, body: [{ duplicate: context.duplicate, iban_changed: context.iban_changed }] };
 }
 
+/** `ingest_document`: documento y ejecución en cola. El avance lo marca el test (spec 009). */
+function ingestDocument(args: Row, actor: Actor): Reply {
+  if (actor.kind !== "service") return pgError(404, "PGRST202", "ingest_document solo para service_role");
+  const documentId = asString(args.p_document);
+  const workspaceId = asString(args.p_workspace);
+  if (documentId === null || workspaceId === null) return pgError(400, "22023", "Parámetros no válidos");
+  const executionId = `a6666666-6666-4666-8666-${String(db.executions.length).padStart(12, "0")}`;
+  db.executions.push({
+    id: executionId,
+    workspace_id: workspaceId,
+    document_id: documentId,
+    status: "en_cola",
+    attempt: 0,
+    last_error: null,
+    started_at: null,
+    finished_at: null,
+    created_at: now(),
+    updated_at: now(),
+  });
+  return { status: 200, body: executionId };
+}
+
 function rpc(name: string, args: Row, actor: Actor): Reply {
   switch (name) {
+    case "ingest_document":
+      return ingestDocument(args, actor);
     case "has_role":
       return hasRole(args, actor);
     case "validation_context":
@@ -526,6 +550,15 @@ async function handle(request: IncomingMessage, url: URL): Promise<Reply> {
     return isTable(table) ? { status: 200, body: db[table] } : pgError(404, "PGRST205", "Tabla desconocida");
   }
 
+  if (path === "/__stub/execution" && method === "POST") {
+    const status = url.searchParams.get("status");
+    const execution = db.executions.at(-1);
+    if (execution === undefined || status === null) return pgError(400, "22023", "Sin ejecución o sin estado");
+    execution.status = status;
+    execution.attempt = Number(url.searchParams.get("attempt") ?? "1");
+    return { status: 200, body: { id: execution.id ?? null } };
+  }
+
   // --- GoTrue
   if (path === "/auth/v1/token" && method === "POST") {
     const grant = url.searchParams.get("grant_type");
@@ -557,6 +590,10 @@ async function handle(request: IncomingMessage, url: URL): Promise<Reply> {
   if (path.startsWith(`/storage/v1/object/sign/${BUCKET}/`) && method === "POST") {
     const objectPath = path.slice(`/storage/v1/object/sign/${BUCKET}/`.length);
     return { status: 200, body: { signedURL: `/object/sign/${BUCKET}/${objectPath}?token=doble-e2e` } };
+  }
+  if (path.startsWith(`/storage/v1/object/${BUCKET}/`) && method === "POST") {
+    await readBody(request);
+    return { status: 200, body: { Key: path.slice("/storage/v1/object/".length), Id: "doble-e2e" } };
   }
   if (path.startsWith(`/storage/v1/object/`) && method === "GET") {
     return {

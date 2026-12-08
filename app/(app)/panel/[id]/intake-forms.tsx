@@ -4,6 +4,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { createSource, rotateSource, uploadDocument, type SourceSecretState, type UploadState } from "./intake-actions";
+import { UploadProgress } from "./upload-progress";
 
 const noSecret: SourceSecretState = {};
 const noUpload: UploadState = {};
@@ -90,21 +91,23 @@ export function RotateSourceButton({ workspaceId, sourceId }: { workspaceId: str
   );
 }
 
-export function UploadForm({ workspaceId }: { workspaceId: string }) {
+export function UploadForm({ workspaceId, maxMb }: { workspaceId: string; maxMb: number }) {
   const t = useTranslations("espacio.subir");
   const [state, action, pending] = useActionState(uploadDocument, noUpload);
   return (
     <form action={action} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <label className="flex flex-col gap-1 text-sm">
-        {t("etiqueta")}
+        {t("etiqueta", { mb: maxMb })}
         <input name="file" type="file" accept="application/pdf,.pdf" required className="text-sm" />
       </label>
       <button type="submit" disabled={pending} className="rounded-md bg-primary px-3 py-2 text-primary-fg disabled:opacity-60">
         {pending ? t("subiendo") : t("subir")}
       </button>
       {state.error ? <p role="alert" className="w-full text-sm text-danger-fg">{state.error}</p> : null}
-      {state.ok ? <p role="status" className="w-full text-sm text-success-fg">{t("ok")}</p> : null}
+      {state.uploaded ? (
+        <UploadProgress key={state.uploaded.executionId} workspaceId={workspaceId} {...state.uploaded} />
+      ) : null}
     </form>
   );
 }

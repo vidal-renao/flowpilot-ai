@@ -139,7 +139,7 @@ async function WorkspaceDetail({ params }: { params: Promise<{ id: string }> }) 
                 ) : null}
               </div>
             </div>
-            {myRole === "owner" || myRole === "editor" ? <UploadForm workspaceId={ws.id} /> : null}
+            {myRole === "owner" || myRole === "editor" ? <UploadForm workspaceId={ws.id} maxMb={getServerEnv().WEBHOOK_MAX_FILE_MB} /> : null}
           </section>
 
           {isOwner ? (

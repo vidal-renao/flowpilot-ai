@@ -25,7 +25,7 @@ Recorrido de unos 4 minutos para la propuesta de Upwork. **Antes**, completa `pr
 4. Limpia la pantalla de la terminal y cierra la tarjeta del secreto en el navegador.
 5. **Ensayo completo** en otro espacio de pruebas antes de grabar.
 
-**Ritmo:** con la cola vacía el worker espera hasta 60 s entre consultas (spec 007). Un documento puede tardar hasta un minuto en aparecer en «Prüfung»: corta esa espera en el montaje, no la presentes como instantánea.
+**Ritmo:** con la cola vacía el worker espera hasta 60 s entre consultas (spec 007). Un documento puede tardar hasta un minuto en aparecer en «Prüfung»: corta esa espera en el montaje, no la presentes como instantánea. Tras una subida manual, la pantalla del espacio muestra el avance y el enlace «Jetzt prüfen →» (spec 009).
 
 ## 1. Recorrido
 

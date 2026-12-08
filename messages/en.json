@@ -150,18 +150,37 @@
       "csv": "Download CSV"
     },
     "subir": {
-      "etiqueta": "PDF (max. 10 MB)",
+      "etiqueta": "PDF (max. {mb} MB)",
       "subiendo": "Uploading…",
       "subir": "Upload PDF",
-      "ok": "Document received and queued.",
       "errores": {
         "elige": "Choose a PDF.",
-        "too_large": "The PDF exceeds the maximum size (10 MB).",
+        "too_large": "The PDF exceeds the maximum size ({mb} MB).",
         "not_pdf": "The file is not a PDF.",
         "empty": "The file is empty.",
         "forbidden": "Only the owner or an editor can upload documents.",
         "storage": "The file could not be stored. Try again.",
         "internal": "The document could not be registered. Try again."
+      },
+      "progreso": {
+        "pasos": {
+          "recibido": "Received",
+          "en_cola": "Queued",
+          "procesando": "Processing",
+          "listo": "Ready for review"
+        },
+        "estado": {
+          "en_cola": "Document received and queued.",
+          "reintento": "One attempt failed. The system is trying again.",
+          "procesando": "The document is being processed.",
+          "listo": "The document is ready for review.",
+          "fallido": "Processing failed."
+        },
+        "tiempo": "{segundos} s elapsed",
+        "lento": "This is taking longer than usual.",
+        "detenido": "This view has stopped updating. Check “Executions” later.",
+        "abrir": "Review now →",
+        "verEjecuciones": "Executions →"
       }
     },
     "invitar": {

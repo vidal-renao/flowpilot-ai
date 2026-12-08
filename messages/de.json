@@ -150,18 +150,37 @@
       "csv": "CSV herunterladen"
     },
     "subir": {
-      "etiqueta": "PDF (max. 10 MB)",
+      "etiqueta": "PDF (max. {mb} MB)",
       "subiendo": "Wird hochgeladen…",
       "subir": "PDF hochladen",
-      "ok": "Dokument empfangen und in der Warteschlange.",
       "errores": {
         "elige": "Wählen Sie ein PDF.",
-        "too_large": "Das PDF überschreitet die maximale Grösse (10 MB).",
+        "too_large": "Das PDF überschreitet die maximale Grösse ({mb} MB).",
         "not_pdf": "Die Datei ist kein PDF.",
         "empty": "Die Datei ist leer.",
         "forbidden": "Nur der Inhaber oder ein Bearbeiter können Dokumente hochladen.",
         "storage": "Die Datei konnte nicht gespeichert werden. Versuchen Sie es erneut.",
         "internal": "Das Dokument konnte nicht erfasst werden. Versuchen Sie es erneut."
+      },
+      "progreso": {
+        "pasos": {
+          "recibido": "Empfangen",
+          "en_cola": "In Warteschlange",
+          "procesando": "Wird verarbeitet",
+          "listo": "Bereit zur Prüfung"
+        },
+        "estado": {
+          "en_cola": "Dokument empfangen und in der Warteschlange.",
+          "reintento": "Ein Versuch ist fehlgeschlagen. Das System versucht es erneut.",
+          "procesando": "Das Dokument wird verarbeitet.",
+          "listo": "Das Dokument ist bereit zur Prüfung.",
+          "fallido": "Die Verarbeitung ist fehlgeschlagen."
+        },
+        "tiempo": "Seit {segundos} s",
+        "lento": "Das dauert länger als üblich.",
+        "detenido": "Die Anzeige wird nicht mehr aktualisiert. Sehen Sie später unter «Ausführungen» nach.",
+        "abrir": "Jetzt prüfen →",
+        "verEjecuciones": "Ausführungen →"
       }
     },
     "invitar": {
