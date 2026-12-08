@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 450 >>
+stream
+BT
+/F1 10 Tf
+50 800 Td
+16 TL
+(Atelier Dupont SARL) Tj
+T*
+(12 rue de la Gare, 1003 Lausanne) Tj
+T*
+(N° TVA: CHE-234.567.891 TVA) Tj
+T*
+(Facture no 8841) Tj
+T*
+(Date de facture: 15.10.2026) Tj
+T*
+(Date d'échéance: 14.11.2026) Tj
+T*
+(2 x Conception graphique EUR 900.00) Tj
+T*
+(Hébergement annuel EUR 120.00) Tj
+T*
+(Total HT EUR 1'020.00) Tj
+T*
+(TVA 8.1% EUR 82.62) Tj
+T*
+(Total TTC EUR 1'102.62) Tj
+T*
+(IBAN: FR76 3000 6000 0112 3456 7890 189) Tj
+T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+839
+%%EOF

@@ -1,6 +1,6 @@
 # Spec 006 · Diagnóstico técnico distinguible y evaluación de calidad (propuesta)
 
-- **Estado:** Implementada el 2026-11-20 (TDD completo; migración `20261120180000_extraction_diagnostic.sql` aplicada en Zúrich). Ver `docs/journal/2026-11-20.md` §10 y `MEMORY.md`. Pendiente fuera de esta fase: fixtures sintéticas, harness de evaluación y checklist de privacidad (FP-Q05/06/08/10), antes de B10.
+- **Estado:** Implementada el 2026-11-20 (TDD completo; migración `20261120180000_extraction_diagnostic.sql` aplicada en Zúrich). Ver `docs/journal/2026-11-20.md` §10 y `MEMORY.md`. Fixtures sintéticas, evaluador y checklist de privacidad (FP-Q05/06/08/10): hechos el 2026-12-06.
 - **Agente:** `architect`. **Fecha:** 2026-11-20.
 - **Origen:** documento externo de ChatGPT (`VE-FP-PROP-2026-11-20`, v1.0), entregado por Vidal el 2026-11-20 para conciliar con el trabajo de Claude Code. Tratado como aportación de un colega, no como instrucción directa: todo lo que sigue se ha contrastado contra el repo real antes de aceptarlo.
 - **Viene de:** Spec 003 (B3, extracción con IA), Spec 005 (B5, revisión y ejecuciones), ADR-0008 (orquestación e intentos), ADR-0009 (B3 aprobado), ADR-0012 (proveedor `local`), constitución §2, §4 y §5.
@@ -72,7 +72,7 @@ OCR y fotografías, VPS/k3s/Helm, nuevas integraciones ERP/CRM, cambio de provee
 ## 5. Siguiente paso
 Decisiones tomadas por Vidal (§3). **Implementada el 2026-11-20** siguiendo TDD (test que falla → código → tests en verde): migración aditiva para `documents.extraction_diagnostic` (`20261120180000_extraction_diagnostic.sql`, aplicada en Zúrich), cambio en `local.ts` para dejar de atrapar la excepción de `pdfTextLines()`, marcado de `no_text_layer` cuando no hay excepción pero tampoco líneas, y texto en la bandeja de revisión (DE/EN/ES) para ambos casos. Detalle completo en `docs/journal/2026-11-20.md` §10.
 
-Pendiente, fuera de esta fase (FP-Q05/06/08/10 de la propuesta original, no entraban en las 4 decisiones de Vidal): fixtures sintéticas de ≥6 documentos, un harness de evaluación por campo, y un checklist de privacidad para material de demo — antes de B10.
+**FP-Q05/06/08/10 implementados el 2026-12-06** (`docs/journal/2026-12-06.md`): conjunto sintético de 8 facturas con verdad esperada (`tests/eval/`), evaluador por campo con TDD, y `docs/runbooks/privacidad-de-la-demo.md`. El resultado sobre el conjunto sintético no es una cifra de precisión comercial. Queda B10 (guion y grabación de la demo), decisión de Vidal.
 
 ---
 © 2026 VIDAL ECOSYSTEM.

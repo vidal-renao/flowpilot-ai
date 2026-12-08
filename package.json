@@ -11,6 +11,8 @@
     "test": "vitest run --exclude \"tests/rls/**\"",
     "test:rls": "vitest run tests/rls --fileParallelism=false",
     "test:e2e": "playwright test",
+    "eval:extraction": "vitest run tests/eval --reporter=verbose",
+    "eval:fixtures": "node --disable-warning=ExperimentalWarning scripts/build-eval-fixtures.mts",
     "n8n:bootstrap": "node --disable-warning=ExperimentalWarning scripts/n8n-bootstrap.mts"
   },
   "dependencies": {
