@@ -75,7 +75,8 @@ node scripts/send-webhook.mjs $env:FP_URL $env:FP_SECRET tests/eval/fixtures/dem
 ## 4. Qué está comprobado y qué no
 
 - **Comprobado en local (2026-12-08):** las dos facturas de demo extraen todos los campos y las reglas puras solo dan el aviso `low_confidence` en el proveedor.
-- **Leído en el código, sin ensayar:** el error de IBAN cambiado y el de duplicado (los calcula la base de datos), los tiempos y el recorrido en pantalla. El ensayo del §0.5 es obligatorio.
+- **Ensayado en producción (Vidal, 2026-12-08):** aviso único en `MT-1001`, aprobación con categoría, error de IBAN cambiado en `MT-1002`, rechazo, CSV solo con `MT-1001` y registro de actividad.
+- **Sin ensayar:** el aviso «Kein lesbarer Text» del escaneado, el error de duplicado y los tiempos. El ensayo del §0.5 en un espacio nuevo sigue siendo recomendable antes de grabar.
 
 ---
 © 2026 VIDAL ECOSYSTEM.

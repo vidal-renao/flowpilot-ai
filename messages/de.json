@@ -243,6 +243,17 @@
           "approved": "Beleg freigegeben",
           "rejected": "Beleg abgelehnt",
           "categorized": "Buchhaltungskategorie gesetzt"
+        },
+        "execution": {
+          "failed": "Ausführung fehlgeschlagen",
+          "retried": "Ausführung wiederholt"
+        },
+        "export": {
+          "created": "CSV exportiert"
+        },
+        "retention": {
+          "purged": "Daten nach Aufbewahrungsfrist gelöscht",
+          "storage_purged": "Dateien nach Aufbewahrungsfrist gelöscht"
         }
       }
     },

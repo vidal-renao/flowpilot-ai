@@ -8,6 +8,7 @@ import { z } from "zod";
 import { AppIntlProvider } from "@/i18n/provider";
 import { workspaceLocale } from "@/i18n/server";
 import { aiConsentView } from "@/lib/ai/consent";
+import { isAuditAction } from "@/lib/audit/actions";
 import { requireUser } from "@/lib/auth";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -22,35 +23,6 @@ export async function generateMetadata({ params }: PageProps<"/panel/[id]">): Pr
   const { id } = await params;
   const t = await getTranslations({ locale: await workspaceLocale(id), namespace: "espacio" });
   return { title: t("titulo") };
-}
-
-/** Acciones del registro con texto propio; cualquier otra se muestra con su código. */
-const AUDIT_ACTIONS = [
-  "workspace.created",
-  "workspace.updated",
-  "workspace.retention_changed",
-  "ai_consent.granted",
-  "ai_consent.revoked",
-  "member.added",
-  "member.role_changed",
-  "member.removed",
-  "invitation.created",
-  "invitation.accepted",
-  "invitation.revoked",
-  "source.created",
-  "source.rotated",
-  "source.disabled",
-  "source.enabled",
-  "document.received",
-  "document.corrected",
-  "document.approved",
-  "document.rejected",
-  "document.categorized",
-] as const;
-type AuditAction = (typeof AUDIT_ACTIONS)[number];
-
-function isAuditAction(value: string): value is AuditAction {
-  return (AUDIT_ACTIONS as readonly string[]).includes(value);
 }
 
 export default function WorkspacePage({ params }: PageProps<"/panel/[id]">) {
