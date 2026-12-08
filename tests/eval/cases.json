@@ -224,5 +224,75 @@
       "iban": null,
       "lines": null
     }
+  },
+  {
+    "id": "demo-factura-valida",
+    "description": "Demo B10: factura correcta (UID con dígito de control válido)",
+    "lines": [
+      "Muster Treuhand AG",
+      "UID: CHE-123.456.788 MWST",
+      "Rechnung Nr. MT-1001",
+      "Rechnungsdatum: 30.11.2026",
+      "Buchhaltung November CHF 500.00",
+      "Nettobetrag CHF 500.00",
+      "MWST 8.1% CHF 40.50",
+      "Gesamtbetrag CHF 540.50",
+      "IBAN: CH93 0076 2011 6238 5295 7"
+    ],
+    "expected": {
+      "supplier_name": "Muster Treuhand AG",
+      "supplier_vat_id": "CHE-123.456.788 MWST",
+      "invoice_number": "MT-1001",
+      "invoice_date": "2026-11-30",
+      "due_date": null,
+      "currency": "CHF",
+      "net_amount": 500,
+      "vat_rate": 8.1,
+      "vat_amount": 40.5,
+      "total_amount": 540.5,
+      "iban": "CH9300762011623852957",
+      "lines": [
+        {
+          "description": "Buchhaltung November",
+          "quantity": null,
+          "amount": 500
+        }
+      ]
+    }
+  },
+  {
+    "id": "demo-iban-cambiado",
+    "description": "Demo B10: mismo proveedor, número nuevo y otro IBAN (posible fraude)",
+    "lines": [
+      "Muster Treuhand AG",
+      "UID: CHE-123.456.788 MWST",
+      "Rechnung Nr. MT-1002",
+      "Rechnungsdatum: 01.12.2026",
+      "Buchhaltung November CHF 700.00",
+      "Nettobetrag CHF 700.00",
+      "MWST 8.1% CHF 56.70",
+      "Gesamtbetrag CHF 756.70",
+      "IBAN: CH56 0483 5012 3456 7800 9"
+    ],
+    "expected": {
+      "supplier_name": "Muster Treuhand AG",
+      "supplier_vat_id": "CHE-123.456.788 MWST",
+      "invoice_number": "MT-1002",
+      "invoice_date": "2026-12-01",
+      "due_date": null,
+      "currency": "CHF",
+      "net_amount": 700,
+      "vat_rate": 8.1,
+      "vat_amount": 56.7,
+      "total_amount": 756.7,
+      "iban": "CH5604835012345678009",
+      "lines": [
+        {
+          "description": "Buchhaltung November",
+          "quantity": null,
+          "amount": 700
+        }
+      ]
+    }
   }
 ]

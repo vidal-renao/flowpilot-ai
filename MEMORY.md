@@ -96,6 +96,8 @@ Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados;
 
 **Evaluación y privacidad antes de B10 (2026-12-06), sin tocar código de producción:** `tests/eval/` con 8 facturas sintéticas y verdad esperada por campo (`cases.json`, PDFs generados con `npm run eval:fixtures`), evaluador con TDD (`evaluate.ts`) y `npm run eval:extraction`; `docs/runbooks/privacidad-de-la-demo.md`. El proveedor `local` acierta todo el conjunto sintético, sin valores inventados ni peligrosos: **no es una cifra de precisión**, es una red contra regresiones. 452 tests en verde. Pendiente de Vidal: B10 (guion y grabación de la demo) y decidir si esto va a un PR. Detalle en `docs/journal/2026-12-06.md`.
 
+**Guion de la demo B10 (2026-12-08):** `docs/runbooks/guion-demo.md`, con dos facturas de demo nuevas en `tests/eval/` (UID válido; IBAN cambiado). Los UID del resto del conjunto no cumplen el dígito de control. **Falta:** ensayo y grabación (Vidal). Corregido el 2026-12-08: la sección de IA del espacio ahora depende del proveedor activo (`lib/ai/consent.ts`); con `local` no nombra proveedores externos ni pide consentimiento (uno ya dado se puede retirar). El consentimiento sigue siendo obligatorio para `openai`/`anthropic`.
+
 **Pendiente de Claude (sin decisión de Vidal):** B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 
 ## Modelo de acceso (0002)
