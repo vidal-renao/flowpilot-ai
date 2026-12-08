@@ -1,0 +1,2 @@
+# Los PDFs son binarios: sin conversión de finales de línea (rompería sus desplazamientos internos).
+*.pdf binary

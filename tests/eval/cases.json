@@ -1,0 +1,228 @@
+[
+  {
+    "id": "chf-simple",
+    "description": "Factura alemana en CHF, una línea, IVA 8,1 %, con IBAN y vencimiento",
+    "lines": [
+      "Muster Beratung AG",
+      "Bahnhofstrasse 12, 4051 Basel",
+      "UID: CHE-123.456.789 MWST",
+      "Rechnung Nr. 2026-0042",
+      "Rechnungsdatum: 06.11.2026",
+      "Zahlbar bis: 06.12.2026",
+      "Beratung Oktober CHF 1'000.00",
+      "Nettobetrag CHF 1'000.00",
+      "MWST 8.1% CHF 81.00",
+      "Gesamtbetrag CHF 1'081.00",
+      "IBAN: CH93 0076 2011 6238 5295 7"
+    ],
+    "expected": {
+      "supplier_name": "Muster Beratung AG",
+      "supplier_vat_id": "CHE-123.456.789 MWST",
+      "invoice_number": "2026-0042",
+      "invoice_date": "2026-11-06",
+      "due_date": "2026-12-06",
+      "currency": "CHF",
+      "net_amount": 1000,
+      "vat_rate": 8.1,
+      "vat_amount": 81,
+      "total_amount": 1081,
+      "iban": "CH9300762011623852957",
+      "lines": [{ "description": "Beratung Oktober", "quantity": null, "amount": 1000 }]
+    }
+  },
+  {
+    "id": "eur-francesa-dos-lineas",
+    "description": "Factura francesa en EUR, dos líneas (una con cantidad), TVA 8,1 %",
+    "lines": [
+      "Atelier Dupont SARL",
+      "12 rue de la Gare, 1003 Lausanne",
+      "N° TVA: CHE-234.567.891 TVA",
+      "Facture no 8841",
+      "Date de facture: 15.10.2026",
+      "Date d'échéance: 14.11.2026",
+      "2 x Conception graphique EUR 900.00",
+      "Hébergement annuel EUR 120.00",
+      "Total HT EUR 1'020.00",
+      "TVA 8.1% EUR 82.62",
+      "Total TTC EUR 1'102.62",
+      "IBAN: FR76 3000 6000 0112 3456 7890 189"
+    ],
+    "expected": {
+      "supplier_name": "Atelier Dupont SARL",
+      "supplier_vat_id": "CHE-234.567.891 TVA",
+      "invoice_number": "8841",
+      "invoice_date": "2026-10-15",
+      "due_date": "2026-11-14",
+      "currency": "EUR",
+      "net_amount": 1020,
+      "vat_rate": 8.1,
+      "vat_amount": 82.62,
+      "total_amount": 1102.62,
+      "iban": "FR7630006000011234567890189",
+      "lines": [
+        { "description": "Conception graphique", "quantity": 2, "amount": 900 },
+        { "description": "Hébergement annuel", "quantity": null, "amount": 120 }
+      ]
+    }
+  },
+  {
+    "id": "hotel-iva-alojamiento",
+    "description": "Factura de hotel con tipo de alojamiento 3,8 % y caracteres alemanes (ä, ü)",
+    "lines": [
+      "Hotel Alpenblick AG",
+      "UID CHE-345.678.912",
+      "Rechnungsnummer: A-77/2026",
+      "Datum: 02.11.2026",
+      "Fällig am: 02.12.2026",
+      "Übernachtung 3 Nächte CHF 540.00",
+      "Frühstück CHF 60.00",
+      "Zwischensumme CHF 600.00",
+      "MWST 3.8% CHF 22.80",
+      "Total CHF 622.80",
+      "IBAN CH56 0483 5012 3456 7800 9"
+    ],
+    "expected": {
+      "supplier_name": "Hotel Alpenblick AG",
+      "supplier_vat_id": "CHE-345.678.912",
+      "invoice_number": "A-77/2026",
+      "invoice_date": "2026-11-02",
+      "due_date": "2026-12-02",
+      "currency": "CHF",
+      "net_amount": 600,
+      "vat_rate": 3.8,
+      "vat_amount": 22.8,
+      "total_amount": 622.8,
+      "iban": "CH5604835012345678009",
+      "lines": [
+        { "description": "Übernachtung 3 Nächte", "quantity": null, "amount": 540 },
+        { "description": "Frühstück", "quantity": null, "amount": 60 }
+      ]
+    }
+  },
+  {
+    "id": "eur-ingles-formato-aleman",
+    "description": "Etiquetas en inglés, importes con formato alemán (1.000,00), sin IBAN ni vencimiento",
+    "lines": [
+      "Studio Nord GmbH",
+      "CHE-456.789.123 MWST",
+      "Invoice number: INV-1007",
+      "Invoice date: 20.10.2026",
+      "Website maintenance EUR 1.000,00",
+      "Net amount EUR 1.000,00",
+      "VAT 8.1% EUR 81,00",
+      "Total EUR 1.081,00"
+    ],
+    "expected": {
+      "supplier_name": "Studio Nord GmbH",
+      "supplier_vat_id": "CHE-456.789.123 MWST",
+      "invoice_number": "INV-1007",
+      "invoice_date": "2026-10-20",
+      "due_date": null,
+      "currency": "EUR",
+      "net_amount": 1000,
+      "vat_rate": 8.1,
+      "vat_amount": 81,
+      "total_amount": 1081,
+      "iban": null,
+      "lines": [{ "description": "Website maintenance", "quantity": null, "amount": 1000 }]
+    }
+  },
+  {
+    "id": "exento-de-iva",
+    "description": "Factura exenta (0 %), con IBAN y sin vencimiento",
+    "lines": [
+      "Stiftung Lernen Basel",
+      "UID: CHE-567.891.234",
+      "Rechnung Nr. 31",
+      "Rechnungsdatum: 01.11.2026",
+      "Kursgebühr CHF 250.00",
+      "Nettobetrag CHF 250.00",
+      "MWST 0% CHF 0.00",
+      "Gesamtbetrag CHF 250.00",
+      "IBAN: CH93 0076 2011 6238 5295 7"
+    ],
+    "expected": {
+      "supplier_name": "Stiftung Lernen Basel",
+      "supplier_vat_id": "CHE-567.891.234",
+      "invoice_number": "31",
+      "invoice_date": "2026-11-01",
+      "due_date": null,
+      "currency": "CHF",
+      "net_amount": 250,
+      "vat_rate": 0,
+      "vat_amount": 0,
+      "total_amount": 250,
+      "iban": "CH9300762011623852957",
+      "lines": [{ "description": "Kursgebühr", "quantity": null, "amount": 250 }]
+    }
+  },
+  {
+    "id": "recibo-minimo",
+    "description": "Documento casi vacío: solo proveedor, número, fecha y total. Todo lo demás debe quedar a null",
+    "lines": ["Kiosk Rheinblick", "Rechnung 5521", "Datum: 12.11.2026", "Total CHF 18.50"],
+    "expected": {
+      "supplier_name": "Kiosk Rheinblick",
+      "supplier_vat_id": null,
+      "invoice_number": "5521",
+      "invoice_date": "2026-11-12",
+      "due_date": null,
+      "currency": "CHF",
+      "net_amount": null,
+      "vat_rate": null,
+      "vat_amount": null,
+      "total_amount": 18.5,
+      "iban": null,
+      "lines": null
+    }
+  },
+  {
+    "id": "iban-con-digito-erroneo",
+    "description": "El IBAN impreso no cumple el dígito de control: se prefiere no devolver nada antes que una cuenta equivocada",
+    "lines": [
+      "Gartenbau Meier GmbH",
+      "Rechnung Nr. 900",
+      "Rechnungsdatum: 03.11.2026",
+      "Gesamtbetrag CHF 330.00",
+      "IBAN: CH93 0076 2011 6238 5295 8"
+    ],
+    "expected": {
+      "supplier_name": "Gartenbau Meier GmbH",
+      "supplier_vat_id": null,
+      "invoice_number": "900",
+      "invoice_date": "2026-11-03",
+      "due_date": null,
+      "currency": "CHF",
+      "net_amount": null,
+      "vat_rate": null,
+      "vat_amount": null,
+      "total_amount": 330,
+      "iban": null,
+      "lines": null
+    }
+  },
+  {
+    "id": "cabecera-ruidosa",
+    "description": "Texto de paginación antes del nombre del proveedor: el proveedor se deduce por posición, así que es donde más fácil sería equivocarse",
+    "lines": [
+      "Seite 1 von 1",
+      "Schreinerei Keller AG",
+      "Rechnung Nr. 4410",
+      "Rechnungsdatum: 09.11.2026",
+      "Gesamtbetrag CHF 1'450.00"
+    ],
+    "expected": {
+      "supplier_name": "Schreinerei Keller AG",
+      "supplier_vat_id": null,
+      "invoice_number": "4410",
+      "invoice_date": "2026-11-09",
+      "due_date": null,
+      "currency": "CHF",
+      "net_amount": null,
+      "vat_rate": null,
+      "vat_amount": null,
+      "total_amount": 1450,
+      "iban": null,
+      "lines": null
+    }
+  }
+]
