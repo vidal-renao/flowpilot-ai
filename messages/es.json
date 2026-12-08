@@ -243,6 +243,17 @@
           "approved": "Documento aprobado",
           "rejected": "Documento rechazado",
           "categorized": "Categoría contable asignada"
+        },
+        "execution": {
+          "failed": "Ejecución fallida",
+          "retried": "Ejecución reintentada"
+        },
+        "export": {
+          "created": "CSV exportado"
+        },
+        "retention": {
+          "purged": "Datos borrados por retención",
+          "storage_purged": "Archivos borrados por retención"
         }
       }
     },

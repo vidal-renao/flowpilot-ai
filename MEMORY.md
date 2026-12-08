@@ -100,6 +100,8 @@ Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados;
 
 **Interfaz en modo oscuro (2026-12-08):** los colores salen de tokens claro/oscuro en `app/globals.css` (no usar `bg-white`, `zinc-*`, etc.; lo vigila `tests/unit/theme.test.ts`, que además exige contraste AA). Detalle en `docs/journal/2026-12-08.md`.
 
+**Registro de actividad (2026-12-08):** las acciones viven en `lib/audit/actions.ts`; si una migración escribe una acción nueva hay que declararla y traducirla (lo exige `tests/unit/audit-actions.test.ts`). Ensayo de la demo en producción: estado en `docs/runbooks/guion-demo.md` §4.
+
 **Pendiente de Claude (sin decisión de Vidal):** B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 
 ## Modelo de acceso (0002)

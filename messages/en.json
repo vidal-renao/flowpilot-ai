@@ -243,6 +243,17 @@
           "approved": "Document approved",
           "rejected": "Document rejected",
           "categorized": "Accounting category set"
+        },
+        "execution": {
+          "failed": "Execution failed",
+          "retried": "Execution retried"
+        },
+        "export": {
+          "created": "CSV exported"
+        },
+        "retention": {
+          "purged": "Data deleted after retention period",
+          "storage_purged": "Files deleted after retention period"
         }
       }
     },
