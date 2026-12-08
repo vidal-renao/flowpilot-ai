@@ -102,7 +102,7 @@ Plan `docs/plans/001-mvp-orquestado.md`. B5–B9, B11 y la suite E2E integrados;
 
 **Registro de actividad (2026-12-08):** las acciones viven en `lib/audit/actions.ts`; si una migración escribe una acción nueva hay que declararla y traducirla (lo exige `tests/unit/audit-actions.test.ts`). Ensayo de la demo en producción: estado en `docs/runbooks/guion-demo.md` §4.
 
-**Estado en vivo de la subida (2026-12-08, spec 009):** la pantalla del espacio sigue la ejecución tras subir un PDF. **Motivo al aprobar con errores (2026-12-09):** ahora es un código de lista fija anotado en `audit_log` (enmienda de ADR-0011). **Pendiente:** aplicar `20261208120000_motivo_aprobacion.sql` en Zúrich con el OK de Vidal, después de desplegar la aplicación (`docs/journal/2026-12-09.md`).
+**Estado en vivo de la subida (2026-12-08, spec 009):** la pantalla del espacio sigue la ejecución tras subir un PDF. **Motivo al aprobar con errores (2026-12-09):** ahora es un código de lista fija anotado en `audit_log` (enmienda de ADR-0011). `20261208120000_motivo_aprobacion.sql` **aplicada** en Zúrich el 2026-12-09 con el OK de Vidal (en Supabase figura como `20261208231943 motivo_aprobacion`). Falta verlo en producción con una aprobación real de prueba.
 
 **Pendiente de Claude (sin decisión de Vidal):** B12 (k3s/Helm/observabilidad) fuera del MVP: necesita VPS de pago, decisión aparte de Vidal.
 
