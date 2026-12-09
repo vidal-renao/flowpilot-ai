@@ -189,6 +189,51 @@ test.describe("Corregir, aprobar y rechazar", () => {
     expect(todo).not.toContain("CH9300762011623852957");
   });
 
+  test("tras un error no se pierde nada de lo escrito", async ({ page }) => {
+    await page.goto(RUTA.detalle(DOC.corregir));
+    const total = page.getByLabel("Total", { exact: true });
+    const numero = page.getByLabel("Número de factura");
+    const casilla = page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${IBAN_CAMBIADO}`) });
+    const motivo = page.getByLabel("Motivo", { exact: true });
+
+    await total.fill("1090");
+    await numero.fill("2026-0099");
+    await casilla.check();
+    await motivo.selectOption("otro");
+    await page.getByRole("button", { name: "Aprobar", exact: true }).click();
+
+    await expect(alerta(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Aprobar", exact: true })).toBeEnabled();
+    await expect(total).toHaveValue("1090");
+    await expect(numero).toHaveValue("2026-0099");
+    await expect(casilla).toBeChecked();
+    await expect(motivo).toHaveValue("otro");
+  });
+
+  test("al guardar, el formulario muestra lo que quedó guardado", async ({ page }) => {
+    await page.goto(RUTA.detalle(DOC.corregir));
+    const total = page.getByLabel("Total", { exact: true });
+
+    await total.fill("1081.00");
+    await page.getByRole("button", { name: "Guardar correcciones" }).click();
+
+    await expect(page.getByRole("status")).toBeVisible();
+    await expect(total).toHaveValue("1081");
+  });
+
+  test("un error confirmado y corregido a la vez no queda como confirmado", async ({ page, request }) => {
+    await page.goto(RUTA.detalle(DOC.corregir));
+    await page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${TOTAL_NO_CUADRA}`) }).check();
+    await page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${IBAN_CAMBIADO}`) }).check();
+    await page.getByLabel("Total", { exact: true }).fill("1081");
+    await page.getByLabel("Motivo", { exact: true }).selectOption("cambio_cuenta_confirmado");
+    await page.getByRole("button", { name: "Aprobar", exact: true }).click();
+
+    await expect(page).toHaveURL(new RegExp(`${RUTA.bandeja}$`));
+    const aprobado = (await filas(request, "audit_log")).find((fila) => fila.action === "document.approved");
+    expect(aprobado?.details).toEqual({ confirmed: ["iban_changed"], reason: "cambio_cuenta_confirmado" });
+  });
+
   test("rechazar exige un motivo de la lista fija (REQ-B5-05)", async ({ page, request }) => {
     await page.goto(RUTA.detalle(DOC.duplicado));
     await expect(page.getByRole("list", { name: "Resultado de las reglas" })).toContainText(DUPLICADO);

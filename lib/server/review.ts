@@ -86,8 +86,9 @@ export async function saveReview(
   });
 
   const fails = validation.rules.filter((r) => r.status === "fail").map((r) => r.code);
-  // Las confirmaciones solo cuentan al aprobar, y aprobar con ellas exige un motivo.
-  const confirmed = input.approve ? input.confirmed : [];
+  // Las confirmaciones solo cuentan al aprobar y sobre errores que sigan ahí tras corregir;
+  // aprobar con ellas exige un motivo.
+  const confirmed = input.approve ? input.confirmed.filter((code) => fails.some((fail) => fail === code)) : [];
   if (confirmed.length > 0 && !input.reason) return { status: "unconfirmed_errors", fails };
 
   const result = await deps.store.review({
