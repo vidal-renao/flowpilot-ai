@@ -101,6 +101,16 @@ describe("saveReview", () => {
     expect(calls.at(-1)?.args).toMatchObject({ confirmed: [], reason: null, approve: false });
   });
 
+  it("la confirmación de un error ya corregido no cuenta ni exige motivo", async () => {
+    const { store, calls } = fake();
+    const result = await saveReview(
+      { ...base, form: { total_amount: "1081" }, approve: true, confirmed: ["total_amount"] },
+      deps(store),
+    );
+    expect(result.status).toBe("approved");
+    expect(calls.at(-1)?.args).toMatchObject({ confirmed: [], reason: null, approve: true });
+  });
+
   it("un campo mal escrito no llega a la base y se indica cuál", async () => {
     const { store, calls } = fake();
     expect(await saveReview({ ...base, form: { iban: "no es un iban!" }, approve: false }, deps(store))).toEqual({ status: "invalid_fields", fields: ["iban"] });

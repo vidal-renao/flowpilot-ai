@@ -2,7 +2,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import type de from "@/messages/de.json";
 import { rejectAction, reviewAction, type ReviewState } from "../actions";
 import { CategoryField, type CategoryProposal } from "./category-field";
@@ -52,6 +52,14 @@ export function ReviewForm(props: {
   const tCampos = useTranslations("campos");
   const [state, review, reviewing] = useActionState(reviewAction, empty);
   const [rejected, reject, rejecting] = useActionState(rejectAction, empty);
+  // React vacía el formulario al terminar una acción, también si devolvió un error. Enviándola a mano
+  // se conserva lo escrito; `action` sigue puesto para que antes de hidratar no vaya por GET.
+  const submitReview = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const data = new FormData(event.currentTarget, submitter);
+    startTransition(() => review(data));
+  };
   const hidden = (
     <>
       <input type="hidden" name="workspaceId" value={props.workspaceId} />
@@ -65,7 +73,8 @@ export function ReviewForm(props: {
       {!props.canEdit ? (
         <p className="text-sm text-muted">{t("sinDatos")}</p>
       ) : (
-        <form action={review} className="flex flex-col gap-3">
+        // `key`: al guardar cambia la versión y el formulario se rehace con lo que quedó guardado.
+        <form key={props.version} action={review} onSubmit={submitReview} className="flex flex-col gap-3">
           {hidden}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {FIELDS.map((field) => {
