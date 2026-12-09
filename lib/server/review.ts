@@ -1,6 +1,7 @@
 // © 2026 VIDAL ECOSYSTEM
 // Revisión humana (spec 005, ADR-0011). Las reglas se recalculan aquí, en el servidor, y la base
 // solo acepta decisiones desde `service_role`: el navegador no puede falsear el resultado.
+import type { RuleResult } from "@/lib/validation/schema";
 import "server-only";
 import { after } from "next/server";
 import { getServerEnv } from "@/lib/env";
@@ -51,7 +52,7 @@ export interface ReviewStore {
 
 export type ReviewResult =
   | { status: "saved" | "approved" | "conflict" | "not_found" | "no_data" }
-  | { status: "unconfirmed_errors"; fails: string[] }
+  | { status: "unconfirmed_errors"; fails: RuleResult["code"][] }
   | { status: "invalid_fields"; fields: EditableField[] };
 
 type Deps = { store: ReviewStore; today: string; minConfidence: number; afterApproval: (documentId: string) => void };
