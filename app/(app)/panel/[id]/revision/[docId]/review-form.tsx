@@ -60,6 +60,8 @@ export function ReviewForm(props: {
     const data = new FormData(event.currentTarget, submitter);
     startTransition(() => review(data));
   };
+  // Los de la página más los que haya creado la corrección que se acaba de enviar.
+  const fails = [...props.fails, ...(state.fails ?? []).filter((f) => !props.fails.some((p) => p.code === f.code))];
   const hidden = (
     <>
       <input type="hidden" name="workspaceId" value={props.workspaceId} />
@@ -105,11 +107,11 @@ export function ReviewForm(props: {
             proposals={props.categoryProposals}
           />
 
-          {props.fails.length > 0 ? (
+          {fails.length > 0 ? (
             <fieldset className="flex flex-col gap-2 rounded-md border border-danger-line p-3 text-sm">
               <legend className="px-1 font-medium">{t("conErrores.titulo")}</legend>
               <p className="text-muted">{t("conErrores.explicacion")}</p>
-              {props.fails.map((fail) => (
+              {fails.map((fail) => (
                 <label key={fail.code} className="flex items-start gap-2">
                   <input type="checkbox" name="confirmed" value={fail.code} className="mt-1" />
                   <span>{t("conErrores.confirmo", { mensaje: fail.message })}</span>

@@ -234,6 +234,27 @@ test.describe("Corregir, aprobar y rechazar", () => {
     expect(aprobado?.details).toEqual({ confirmed: ["iban_changed"], reason: "cambio_cuenta_confirmado" });
   });
 
+  test("un error creado al corregir tiene su casilla sin tener que guardar antes", async ({ page, request }) => {
+    await page.goto(RUTA.detalle(DOC.listo));
+    const total = page.getByLabel("Total", { exact: true });
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+
+    await total.fill("1");
+    await page.getByRole("button", { name: "Aprobar", exact: true }).click();
+
+    const casilla = page.getByRole("checkbox", { name: new RegExp(`Confirmo: ${TOTAL_NO_CUADRA}`) });
+    await expect(casilla).toBeVisible();
+    await expect(total).toHaveValue("1");
+
+    await casilla.check();
+    await page.getByLabel("Motivo", { exact: true }).selectOption("diferencia_aceptada");
+    await page.getByRole("button", { name: "Aprobar", exact: true }).click();
+
+    await expect(page).toHaveURL(new RegExp(`${RUTA.bandeja}$`));
+    const aprobado = (await filas(request, "audit_log")).find((fila) => fila.action === "document.approved");
+    expect(aprobado?.details).toEqual({ confirmed: ["total_amount"], reason: "diferencia_aceptada" });
+  });
+
   test("rechazar exige un motivo de la lista fija (REQ-B5-05)", async ({ page, request }) => {
     await page.goto(RUTA.detalle(DOC.duplicado));
     await expect(page.getByRole("list", { name: "Resultado de las reglas" })).toContainText(DUPLICADO);

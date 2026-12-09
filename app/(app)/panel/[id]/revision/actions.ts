@@ -9,22 +9,30 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { workspaceLocale } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
 import { EDITABLE_FIELDS } from "@/lib/review/corrections";
+import { ruleMessage } from "@/lib/review/messages";
 import { APPROVE_REASONS, REJECT_REASONS, rejectReview, saveReview, type RejectReason } from "@/lib/server/review";
 import { RULE_CODES } from "@/lib/validation/schema";
 import { applyCategory, CATEGORY_MAX_LENGTH } from "./category";
 
-export type ReviewState = { error?: string; fields?: string[]; fails?: string[]; saved?: boolean };
+export type ReviewState = {
+  error?: string;
+  fields?: string[];
+  /** Errores tras corregir: puede haberlos nuevos, que la página aún no muestra. */
+  fails?: { code: string; message: string }[];
+  saved?: boolean;
+};
 
 const base = z.object({ workspaceId: z.uuid(), documentId: z.uuid(), version: z.coerce.number().int().min(0) });
 
 /** Los mensajes de la acción salen en el idioma del espacio de trabajo, no en el del navegador. */
 async function messages(workspaceId: string) {
   const locale = await workspaceLocale(workspaceId);
-  const [t, tCampos] = await Promise.all([
+  const [t, tCampos, tReglas] = await Promise.all([
     getTranslations({ locale, namespace: "revisionDoc" }),
     getTranslations({ locale, namespace: "campos" }),
+    getTranslations({ locale, namespace: "reglas" }),
   ]);
-  return { t, tCampos };
+  return { t, tCampos, tReglas };
 }
 
 function paths(workspaceId: string, documentId: string) {
@@ -41,7 +49,7 @@ export async function reviewAction(_prev: ReviewState, formData: FormData): Prom
     const t = await getTranslations({ locale: DEFAULT_LOCALE, namespace: "revisionDoc" });
     return { error: t("errores.solicitud") };
   }
-  const { t, tCampos } = await messages(ids.data.workspaceId);
+  const { t, tCampos, tReglas } = await messages(ids.data.workspaceId);
   const approve = formData.get("intent") === "approve";
   const confirmed = formData
     .getAll("confirmed")
@@ -91,7 +99,13 @@ export async function reviewAction(_prev: ReviewState, formData: FormData): Prom
         fields: result.fields,
       };
     case "unconfirmed_errors":
-      return { error: t("errores.sinConfirmar"), fails: result.fails };
+      return {
+        error: t("errores.sinConfirmar"),
+        fails: result.fails.map((code) => ({
+          code,
+          message: ruleMessage({ code, status: "fail", field: null }, (c, status) => tReglas(`${c}.${status}`)),
+        })),
+      };
     case "conflict":
       return { error: t("errores.conflicto") };
     case "no_data":
