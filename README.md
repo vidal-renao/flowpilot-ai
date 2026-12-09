@@ -59,11 +59,11 @@ Ver [`docker/README.md`](docker/README.md). Copia `.env.example` a `.env.local` 
 - **Secretos:** los secretos de webhooks y entradas se gestionan con un procedimiento documentado de rotación (ADR-0007 y runbook de rotación en `docs/`).
 - **Aislamiento:** pruebas de RLS en `tests/`; la base de datos se gestiona solo con migraciones versionadas.
 - **Datos de clientes:** las facturas y documentos son datos personales y comerciales. No incluyas documentos reales en el repositorio ni en los datos de prueba.
-- **Cumplimiento:** el diseño tiene en cuenta el marco de protección de datos suizo. `[PENDIENTE DE CONFIRMAR: no se ha hecho una evaluación formal de cumplimiento]`
+- **Cumplimiento:** el diseño tiene en cuenta el marco de protección de datos suizo. No se declara cumplimiento legal.
 
 ## Estado
 
-Fase 1 · Núcleo: esqueleto y entorno de desarrollo. Ver `MEMORY.md` para el estado actual. `[PENDIENTE DE CONFIRMAR: funcionalidades en producción]`
+Fase 1 · Núcleo: esqueleto y entorno de desarrollo. Ver `MEMORY.md` para el estado actual. Proyecto en desarrollo; no es un producto en producción.
 
 ## Autor
 
