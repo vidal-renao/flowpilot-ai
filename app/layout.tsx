@@ -1,6 +1,7 @@
 // © 2026 VIDAL ECOSYSTEM
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AppFooter } from "@/components/app-footer";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import "./globals.css";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <LanguageSwitcher />
         </Suspense>
         {children}
+        <AppFooter />
       </body>
     </html>
   );
