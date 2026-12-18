@@ -1,6 +1,6 @@
 # Spec 010 · IVA mixto y líneas editables
 
-- **Estado:** Borrador revisado tras QA (`qa-especificacion.md`, veredicto «Apto con cambios»; B1–B3, M1–M7 y m1–m8 incorporados, ver «Hallazgos de QA»), pendiente de aprobación de Vidal. Sin implementar.
+- **Estado:** Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal. Primera QA: `qa-especificacion.md` (B1–B3, M1–M7, m1–m8). Segunda revisión independiente: `qa-cierres.md` (N-1 a N-13). Ver «Hallazgos de QA». Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-12-18 (revisión tras QA: 2026-12-18).
 - **Viene de:** Spec 004 (riesgo R3: facturas con varios tipos de IVA), spec 005 (D4: las líneas no se editan; REQ-B5-03, REQ-B5-06, REQ-B5-07). ADR-0010, ADR-0011, ADR-0012, ADR-0013, ADR-0014, ADR-0015; constitución §2, §3, §4, §5.
 - **Convención de evidencias:** `archivo:línea` = leído en esta sesión (Verified). Lo que no lleva cita es Proposed o Unknown y así se marca.
@@ -63,6 +63,7 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 
 **REQ-010-04.** WHILE un documento tiene desglose real, THE servidor SHALL fijar él mismo el `vat_rate` de cabecera: el tipo común si todos los cubos lo comparten y `null` si hay dos o más tipos, descartando sin error cualquier `vat_rate` enviado por el formulario; la pantalla SHALL mostrar ese campo como solo lectura con el texto «calculado del desglose» (cierra M1, D2).
 - CA: un cubo a 2,6 con cabecera 8,1 enviada → se guarda 2,6; dos cubos con cabecera 8,1 enviada → se guarda `null`.
+- CA: el `vat_rate` fijado por el servidor lleva confianza 1 cuando el desglose cambió en esa petición, y conserva la confianza vigente si el desglose no cambió (N-7); así `low_confidence` no avisa de un valor ya confirmado por el desglose.
 - CA: sin desglose real, `vat_rate` de cabecera sigue siendo editable como hoy.
 - CA: `vat_rate` aparece en `audit_log` solo si su valor efectivo cambió, aunque lo haya fijado el servidor (la persona no lo tocó pero cambió por su desglose; es el comportamiento esperado).
 - CA: la regla `vat_breakdown` (REQ-010-09) marca como `fail` un documento con desglose real y cabecera incoherente (p. ej. salido de un proveedor), de modo que ninguna incoherencia pasa sin aviso.
@@ -95,15 +96,16 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 - CA: las líneas sin importe no cuentan en la suma; la regla nunca da `fail` y nunca impide aprobar.
 - CA: 0 líneas → `ok`; 50 líneas → se evalúan igual; líneas duplicadas son válidas; línea con importe negativo y cantidad 0 es válida.
 
-**REQ-010-11.** THE resultado de validación SHALL escribirse siempre como `VALIDATION_SCHEMA_VERSION` 2 con 13 reglas (las 11 actuales más `vat_breakdown` y `lines_total`), y existirá un único esquema de lectura que acepte la unión v1 (11 reglas) | v2 (13 reglas) (cierra M4).
+**REQ-010-11.** THE resultado de validación SHALL escribirse siempre como `VALIDATION_SCHEMA_VERSION` 2 con 13 reglas (las 11 actuales más `vat_breakdown` y `lines_total`), y `validationResult` (el nombre actual) SHALL pasar a ser el único esquema de lectura, la unión v1 (11 reglas) | v2 (13 reglas), mientras un esquema `validationWriteSchema` (v2 estricto) valida lo que escribe `lib/server/validation.ts` (cierra M4, N-9).
 - CA: un `validation` v1 guardado se sigue mostrando en bandeja y detalle (no «ilegible») hasta que alguien guarde la revisión, momento en que se recalcula en v2.
 - CA: todos los lectores (`revision/page.tsx`, `[docId]/page.tsx`, `lib/server/validation.ts`, `actions.ts`) usan ese esquema; `actions.ts` valida los `confirmed` contra los códigos v2 (superconjunto de v1).
 - CA: `RULE_CODES` incluye los dos códigos nuevos; el nombre de campo `vat_breakdown` se añade a los admitidos (`lib/validation/schema.ts`).
 - CA: el doble e2e (`tests/e2e/stub/fixtures.mts`, que duplica `RULE_CODES`) y `tests/e2e/datos.spec.ts` se actualizan y siguen comprobando que coinciden con los reales.
-- CA: el resultado `skipped` preexistente NO se toca (D11).
+- CA: las páginas `revision/page.tsx` y `[docId]/page.tsx` no cambian de importación (`validationResult`).
+- CA: el resultado `skipped` preexistente NO se toca (D11); el `skipped` nuevo llevará `schema_version` 2 al subir la constante y seguirá viéndose «ilegible».
 
 **REQ-010-12.** THE funciones de las reglas nuevas y de los auxiliares de desglose SHALL ser puras, sin IA, red ni base (REQ-B4-01), y SHALL devolver códigos y campos, nunca valores (REQ-B4-06).
-- CA: el test de importaciones de `lib/validation/` sigue en verde.
+- CA: existe un test que recorre `lib/validation/` y prohíbe imports de red, IA y base; no he podido confirmar que exista ya (la spec 004 lo da por hecho), así que T3 lo crea si falta (N-10).
 
 ### Edición en revisión
 **REQ-010-13.** WHEN una persona con rol de propietario, editor o revisor abre un documento en estado `revision`, THE pantalla SHALL permitir añadir, quitar y modificar líneas (descripción, cantidad, importe), hasta 50, y editar el desglose de IVA (hasta 4 filas: tipo elegido de una lista cerrada, neto, IVA), dentro del mismo formulario y con los mismos botones Guardar y Aprobar (cierra M7).
@@ -131,14 +133,17 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 - CA: **con un documento v1 como base** (sin `vat_breakdown`), guardar sin tocar líneas ni desglose no añade `lines` ni `vat_breakdown` a `fields` (B3).
 - CA: no se crea ninguna acción de auditoría nueva (`tests/unit/audit-actions.test.ts` sigue verde).
 
-**REQ-010-27.** THE formulario SHALL enviar líneas y desglose con claves `lines.<i>.description|quantity|amount` y `vat_breakdown.<i>.rate|net|vat` (`<i>` entero 0–49 y 0–3), más un campo oculto de presencia por grupo (`lines_present=1`, `vat_breakdown_present=1`); el servidor SHALL tocar cada grupo solo si su centinela está presente, ordenar por índice, admitir huecos y rechazar la petición entera si hay un índice fuera de rango o una clave desconocida (cierra M3).
+**REQ-010-27.** THE formulario SHALL enviar líneas y desglose con claves `lines.<i>.description|quantity|amount` y `vat_breakdown.<i>.rate|net|vat` (`<i>` entero 0–49 y 0–3), más un campo oculto de presencia por grupo (`lines_present=1`, `vat_breakdown_present=1`); el servidor SHALL tocar cada grupo solo si su centinela está presente, ordenar por índice, admitir huecos y rechazar la petición entera si hay un índice fuera de rango o una clave **con prefijo `lines.` o `vat_breakdown.`** que no sea una de las admitidas; el resto de claves del formulario (`confirmed`, `approveReason`, ids, `intent`, `category`) no se ven afectadas (cierra M3, N-12).
 - CA: sin centinela, el grupo no se toca (cliente en caché o JS roto no borra las líneas).
-- CA: con centinela y todas las filas vacías, se guarda lista vacía.
+- CA: con centinela y todas las filas vacías, el grupo se interpreta como lista vacía y se aplica REQ-010-28 (si el vigente es `null`, `[]` o ausente, no hay cambio).
 - CA: `lines.100000.amount` rechaza la petición (`invalid_request`), sin guardar nada.
 - CA: descripción ≤ 200 caracteres; ≤ 50 × 3 + 4 × 3 campos; el cuerpo cabe en el límite de Server Actions (`next.config.ts:25`).
 
-**REQ-010-28.** WHEN se guarda una revisión, THE servidor SHALL incluir `lines` y `vat_breakdown` en `reviewed` solo si su valor normalizado difiere del vigente (incluido el cubo derivado de REQ-010-03, que nunca se persiste por sí solo), y SHALL poner confianza 1 solo a los campos de esos dos grupos que cambiaron; los que no cambiaron conservan su confianza y su ausencia (cierra B3 y M2).
-- CA: guardar un v1 sin tocar nada deja `reviewed` sin clave `vat_breakdown`, sin tocar la confianza de `lines` y sin `lines` ni `vat_breakdown` en el audit.
+**REQ-010-28.** WHEN se guarda una revisión, THE servidor SHALL normalizar `lines` y `vat_breakdown` y compararlos con lo vigente, tratando `null`, `[]` y ausencia como equivalentes; SHALL **conservar el objeto vigente tal cual** (valor, confianza y ausencia de clave) cuando el valor normalizado es equivalente, y SHALL escribir el grupo con confianza 1 solo cuando cambió (cierra B3, M2, N-1, N-6, N-8).
+- CA: guardar un v1 sin tocar nada deja `reviewed` sin clave `vat_breakdown`, con `lines` idéntico en valor y confianza y sin `lines` ni `vat_breakdown` en el audit.
+- CA: documento con `lines` = `{value: null, confidence: 0}` (caso habitual de `local`, H17) + centinela y cero filas → `reviewed.lines` idéntico, `fields` sin `lines` y `low_confidence` intacto.
+- CA: `vat_breakdown` `[]` frente a `null` o ausente = sin cambio.
+- CA: vaciar el grupo de desglose cuando solo existía el cubo derivado (v1) = sin cambio: lo derivado nunca se persistió, así que no se persiste ni se audita nada.
 - CA: reenviar las mismas filas con la confianza de `lines` en 0,6 mantiene `low_confidence` (la duda no se apaga sin cambios).
 - CA: la comparación usa un orden canónico del desglose (tipo descendente) para no marcar cambios por reordenar.
 - CA: la regla de confianza de la cabecera (todo campo enviado pasa a 1, `corrections.ts:77-86`) no se modifica; queda fuera de alcance.
@@ -150,24 +155,24 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 - CA: la cabecera del CSV es fija y no se traduce (ADR-0015 §1). Los importadores que mapean por posición no se ven afectados por una columna final; si alguien importa por nombre, no está comprobado (Unknown, m4).
 - CA: `tests/export/csv.test.ts` (hoy fija las columnas) se actualiza y cubre mixto, único, sin IVA y neutralización.
 
-**REQ-010-20.** THE proveedor `local` SHALL NOT inventar un desglose: con un solo tipo detectado produce, si hay neto e IVA, un cubo derivado con confianza media; con dos o más tipos distintos detectados SHALL dejar `vat_rate` y `vat_breakdown` sin valor y con confianza 0, anulando también la derivación de `completeVatRate` (`local.ts:483`), de modo que el documento llega a revisión humana con `vat_rate` en `fail` (D7, cierra M5).
+**REQ-010-20.** THE proveedor `local` SHALL NOT inventar ni persistir un desglose: con un solo tipo detectado deja `vat_breakdown` en `{value: null, confidence: 0}` (el cubo único se deriva en memoria, REQ-010-03) y `vat_rate` como hoy; con dos o más tipos distintos detectados SHALL dejar `vat_rate` y `vat_breakdown` sin valor y con confianza 0, anulando también la derivación de `completeVatRate` (`local.ts:483`), de modo que el documento llega a revisión humana con `vat_rate` en `fail` (D7, cierra M5, N-3).
 - CA: «tipo detectado» = porcentaje permitido en una línea que no sea de descuento (se excluyen líneas con palabras de descuento: Rabatt, Skonto, remise, escompte, descuento; la lista exacta la fija el plan).
+- CA: documento de un solo tipo: `vat_breakdown` null y `vat_rate` editable como hoy (no entra en modo «desglose real»).
 - CA: fixture sintético con 8,1 % y 2,6 %: no sale un `vat_rate` de alta confianza equivocado.
 - CA: fixture con 530,00 al 0 % + 470,00 al 8,1 % (IVA 38,07; `completeVatRate` daría 3,8 %): sale sin `vat_rate`.
 - CA: fixture con «Rabatt 2.6 %» y un único tipo 8,1 %: sigue saliendo 8,1 % (no es falso mixto).
 - CA: los 10 casos actuales de `tests/eval/` siguen al 100 % y se añaden los tres anteriores con su verdad esperada. La evaluación solo demuestra que no se equivoca, no que acierte con facturas reales (R3).
 
-**REQ-010-21.** THE proveedor `simulated` SHALL producir un desglose de un solo cubo coherente con sus importes, y los fixtures de contrato y e2e SHALL incluir al menos un documento mixto.
+**REQ-010-21.** THE proveedor `simulated` SHALL producir `vat_breakdown` en `{value: null, confidence: 0}` (un solo tipo, sin cubo persistido), y los fixtures de contrato y e2e SHALL incluir al menos un documento mixto con un desglose real escrito a mano en el propio fixture.
 - CA: `tests/contract/invoice-extraction.test.ts` y `tests/e2e/datos.spec.ts` siguen encajando cada borrador en `invoiceExtraction`.
 
-### Datos, seguridad y privacidad
 **REQ-010-22 (restricción de proceso, no comportamiento).** La implementación SHALL NOT modificar `supabase/migrations/`: `extracted`, `reviewed` y `validation` son `jsonb` y `review_document` ya guarda el objeto completo (H10, H11); la compatibilidad con v1 la resuelve el servidor (REQ-010-28), no la base (D12).
 - Comprobación: `git diff --stat main -- supabase/migrations` vacío en la revisión de cada fase.
-- Si un test RLS con base v1 (abajo) demostrara que no basta, la tarea para y se pregunta a Vidal (D12); no se escribe migración por iniciativa propia.
-- CA (tests, sí verificable): añadido a `tests/rls/review-export.test.ts`, con una **base v1** (`extracted` sin `vat_breakdown`): `review_document` acepta un `reviewed` con `lines`, rechaza a un no miembro y una versión antigua, y deja el audit del REQ-010-18.
+- Condición de parada (D12), alcanzable: el `reviewed` real que produce `saveReview` para una base v1 se serializa en un fixture compartido (test de T6) y se pasa a `review_document` en el test RLS de T7; si ese par de tests no puede pasar sin cambiar la base, la tarea para y se pregunta a Vidal. No se escribe migración por iniciativa propia.
+- CA (tests, sí verificable): añadido a `tests/rls/review-export.test.ts`, con una **base v1** (`extracted` sin `vat_breakdown`) y el fixture compartido de T6: `review_document` no audita `vat_breakdown` ni `lines`; un caso de contraste con `vat_breakdown: {value:null}` explícito **sí** lo audita (demuestra por qué el servidor debe omitirlo); rechaza a un no miembro y una versión antigua, y deja el audit `{"fields":["lines"]}` al cambiar solo una descripción.
 
 **REQ-010-23.** THE feature SHALL NOT llamar a ninguna IA ni servicio externo, y ningún valor de línea, desglose o importe SHALL aparecer en logs, en `audit_log` ni en el resultado de validación (constitución §5.1 y §5.4; ADR-0013).
-- CA: test que espía `console.error`/`console.log` en los caminos nuevos (revisión con filas válidas e inválidas, CSV, validación) y comprueba que ninguna llamada contiene descripciones ni importes de prueba; los errores por fila devuelven índices y nombres de campo (m5).
+- CA: test que espía `console.error`/`console.log` en los caminos nuevos (revisión con filas válidas e inválidas en T6, CSV en T8, validación en T3) y comprueba que ninguna llamada contiene descripciones ni importes de prueba; los errores por fila devuelven índices y nombres de campo (m5).
 - CA: el resultado de validación v2 sigue el esquema estricto de códigos y campos.
 - Nota nDSG: las descripciones de línea pueden contener datos personales; se guardan en `reviewed` bajo la retención de 90 días (ADR-0005) y entran al embedding local tras aprobar (ADR-0012); sin transferencia externa.
 
@@ -175,11 +180,12 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 - CA: sin sesión, la acción no procesa nada.
 
 ### Interfaz, i18n y accesibilidad
-**REQ-010-25.** THE textos nuevos (etiquetas de líneas y desglose, botones «Añadir línea», «Quitar», mensajes de fila inválida, textos de `vat_breakdown` y `lines_total` en `reglas`) SHALL existir en DE, EN y ES desde el primer commit que los use, con terminología suiza (MWST en alemán).
+**REQ-010-25.** THE textos nuevos (etiquetas de líneas y desglose, botones «Añadir línea», «Quitar», mensajes de fila inválida, textos de `vat_breakdown` y `lines_total` en `reglas`) SHALL existir en DE, EN y ES antes de fusionar a `main`; como las validaciones v2 de la Fase 1 ya emiten `vat_breakdown` y `lines_total`, la spec se entrega en un único PR (D14) para que `main` nunca tenga esos códigos sin su texto. Terminología suiza (MWST en alemán).
 - CA: los tests de paridad de catálogos pasan; no hay literales en los componentes.
 - CA: los mensajes de regla no incluyen valores.
 
 **REQ-010-26.** THE edición SHALL poder hacerse solo con teclado, con etiquetas asociadas a cada campo de cada fila (nombre de fila incluido, p. ej. «Línea 3, importe»), foco que se mueve a la fila nueva al añadir y al botón «Añadir» al quitar, errores por fila con `aria-invalid` y `role="alert"`, y sin scroll horizontal a 1280 px.
+- Implementación: T11 y T12; prueba: T14.
 - CA: e2e con Playwright que añade, edita y quita líneas solo con teclado; el test de accesibilidad existente (`tests/e2e/accesibilidad.spec.ts`) cubre la pantalla con el formulario ampliado.
 - CA: colores solo con los tokens de `app/globals.css` (el test `tests/unit/theme.test.ts` sigue verde, contraste AA).
 
@@ -233,13 +239,14 @@ Columna «Decisión» = **Propuesta** del agente `architect`; no es decisión de
 | D4 | ¿Suma de líneas frente al neto: error o aviso? | **Propuesta:** solo **aviso** (`lines_total`), que acepta coincidir con el neto o con el total, porque no sé si los importes de línea van con o sin IVA y hay descuentos y redondeos | `fail`: bloquearía facturas legítimas y obligaría a confirmar un motivo cada vez |
 | D5 | ¿Se admiten descuentos? | **Propuesta:** importes de línea negativos permitidos; los totales siguen ≥ 0 | Mantener líneas ≥ 0: un descuento haría fallar la extracción entera (`schema_mismatch`) |
 | D6 | ¿Cómo sale el desglose en el CSV? | **Propuesta:** columna final `iva_desglose` (`8.1:1000.00:81.00\|2.6:200.00:5.20`); `iva_tipo` vacío si es mixto. Enmienda breve de ADR-0015 | Una fila por tipo: rompe «una fila = un documento» y el marcado de exportados. Ocho columnas fijas por tipo: se rompe el día que cambie un tipo |
-| D7 | ¿El proveedor `local` aprende a leer el desglose? | **Propuesta:** no en esta spec; solo deja de equivocarse (sin tipo y sin desglose si ve ≥ 2 tipos) y lo corrige una persona. Parser de la tabla resumen: spec aparte, con más casos en `tests/eval/` | Parser ahora: sin PDFs reales de facturas mixtas es adivinar el formato, contra «nunca se inventa un valor» (`local.ts:10`) |
+| D7 | ¿El proveedor `local` aprende a leer el desglose, y escribe un cubo cuando solo ve un tipo? | **Propuesta:** no a ambas cosas. Con un solo tipo no escribe cubo (se deriva en memoria, REQ-010-03); con ≥ 2 deja `vat_rate` y `vat_breakdown` sin valor y lo corrige una persona. Parser de la tabla resumen: spec aparte, con más casos en `tests/eval/` | Escribir un cubo con un solo tipo: el documento entraría en modo «desglose real», `vat_rate` pasaría a solo lectura y habría que corregir en dos sitios. Parser ahora: sin PDFs reales de facturas mixtas es adivinar el formato, contra «nunca se inventa un valor» (`local.ts:10`) |
 | D8 | ¿Se puede reeditar un documento aprobado o exportado? | **Propuesta:** no. Quien necesite corregir un aprobado lo rechaza o espera a una función de «reabrir» con su propia spec | Reabrir ahora: afecta a la exportación ya hecha, al IBAN recordado y al embedding; mucho más alcance |
 | D9 | ¿Enmienda de ADR-0011 §4 (corregir «campos de cabecera»)? | **Propuesta:** una enmienda corta de ADR-0011 que añada líneas y desglose, y otra de ADR-0015 (D6), sin ADR nuevo y sin usar el número 0016 (reservado al VPS). Sigue el precedente de la enmienda de 2026-12-08 | ADR nuevo completo: ninguna decisión de arquitectura cambia, solo se amplía el alcance |
 | D10 | ¿`vat_breakdown` obligatorio u opcional en el esquema? | **Propuesta:** **opcional al leer** (los documentos v1 no lo tienen) y siempre escrito en los borradores v2 (REQ-010-01) | Obligatorio: exigiría reescribir todos los documentos v1 (`extracted` y `reviewed`), un cambio masivo de datos sin necesidad |
 | D11 | ¿Qué hacer con el resultado `skipped` (sin `rules`), que hoy se ve «ilegible»? | **Propuesta:** no tocarlo en esta spec; queda anotado como deuda preexistente (Diferencias) | Arreglarlo de paso con una tercera rama del esquema de lectura: obliga a cambiar el resumen de la bandeja y a ampliar tests fuera del alcance |
-| D12 | Si la compatibilidad v1 no se pudiera resolver en el servidor, ¿se acepta una migración aditiva (tratar la clave ausente como `null` en `review_document`)? | **Propuesta:** no hace falta ahora (REQ-010-28 lo resuelve en el servidor). Si el test RLS con base v1 la exigiera, la tarea para y te pregunta; se elegiría entonces entre `AGENTS.md:10` y ADR-0012 §2 | Migración desde ya: toca una función `security definer` crítica sin necesidad demostrada |
+| D12 | Si la compatibilidad v1 no se pudiera resolver en el servidor, ¿se acepta una migración aditiva (tratar la clave ausente como `null` en `review_document`)? | **Propuesta:** no hace falta ahora (REQ-010-28 lo resuelve en el servidor). La condición de parada es que el par de tests T6 (fixture del `reviewed` real) + T7 (RLS con base v1) no pueda pasar; entonces la tarea para y te pregunta, y se elegiría entre `AGENTS.md:10` y ADR-0012 §2 | Migración desde ya: toca una función `security definer` crítica sin necesidad demostrada |
 | D13 | ¿`lines[].amount` es total de línea o precio unitario? | **Propuesta:** total de línea, como lo lee el proveedor `local` (H17); si una factura da precio unitario, el aviso `lines_total` lo hará visible | Precio unitario × cantidad: el proveedor no lo calcula y habría que reinterpretar todos los datos existentes |
+| D14 | El plan tiene 17 tareas y el prompt maestro dice «máximo 10 por plan». ¿Vale un plan dividido en Fase 1 (10) y Fase 2 (7), con un único PR para toda la spec? | **Propuesta:** sí: un plan, dos fases de ≤ 10 tareas, revisión independiente al cierre de cada fase y un solo PR y merge al final (así `main` no queda con códigos de regla sin texto, N-4). Mover los textos `reglas.*` a la Fase 1 daría 11 tareas | Dos planes separados (`plan-fase-1.md` y `plan-fase-2.md`) o un PR por fase: obligan a partir la entrega de i18n o a fusionar `main` incoherente |
 
 ## Diferencias detectadas
 No resueltas aquí; se anotan para Vidal.
@@ -252,6 +259,8 @@ No resueltas aquí; se anotan para Vidal.
 | Numeración de ADR | `MEMORY.md` reserva el ADR-0016 para el VPS («se escribe cuando lo elija») | Esta spec no necesita ADR nuevo (D9) | Si Vidal prefiere ADR nuevo, el número debe asignarse con esa reserva en cuenta |
 | Resultado `skipped` | `lib/server/validation.ts:41`: `{schema_version, skipped, auto_approvable}` sin `rules` | `lib/validation/schema.ts:45` exige `rules`: la bandeja lo mostraría «ilegible» (H6) | Preexistente y fuera de alcance (D11): REQ-010-11 no lo cambia |
 | Spec 004 R3 | «Facturas mixtas darán `fail` y van a revisión» | ADR-0010: «darán `fail` hasta ampliar el esquema» | Esta spec es esa ampliación; al cerrarla se marca R3 como cerrado |
+| Resultado de validación v2 (coordinación con la spec 011) | Esta spec (REQ-010-11): `VALIDATION_SCHEMA_VERSION` 2 con **13** reglas (11 + `vat_breakdown` + `lines_total`) | Spec 011 (`REQ-011-19`): `VALIDATION_SCHEMA_VERSION` 2 con **17** reglas (11 + 6) | **Decisión de coordinación pendiente, no resuelta aquí.** Propuesta: esquema de lectura único, unión de versiones, y orden de aterrizaje: 010 primero (v2, 13 reglas); 011 después en v3 con 19 reglas (13 + 6) y lector v1\|v2\|v3; o a la inversa con los números cambiados. Ambas specs deben tocar `RULE_CODES`, `validationResult` y los dobles e2e en el mismo orden |
+| Ámbitos de `AGENTS.md` | `AGENTS.md`: `validation` = `lib/validation/**`, `api` = `app/api/**` y `lib/server/**`, `ui` = `app/(app)/**` y `components/**`, `security` = `docs/SECURITY.md` | El plan asigna T5 (`validation`) a `lib/review/corrections.ts`, T8 (`api`) a `lib/export/csv.ts`, T13 (`ui`) a `messages/*.json` y T15 (`security`) a `docs/qa/` | Fuera de la tabla de ámbitos. **No se decide aquí: se pide reparto a Vidal/coordinador** (señalado en `plan.md` y `tasks.md`) |
 | Confianza al guardar | `corrections.ts:77-86` y `motivo_aprobacion.sql:58-60`: todo campo enviado pasa a confianza 1 | REQ-010-28: en `lines` y `vat_breakdown` solo lo que cambió | Distinto tratamiento a propósito para no apagar `low_confidence`; la cabecera no se toca |
 
 ## Riesgos
@@ -291,6 +300,24 @@ No resueltas aquí; se anotan para Vidal.
 | m6 · D9 y numeración | Cerrado | D9 |
 | m7 · citas desfasadas H1/H3 | Cerrado | H1, H3 |
 | m8 · casos límite que faltan | Cerrado | Casos límite |
+
+### Segunda revisión (`qa-cierres.md`)
+| Hallazgo | Estado | Dónde |
+|---|---|---|
+| N-1 · `lines` null frente a `[]` | Cerrado | REQ-010-28, 27 |
+| N-2 · fixture compartido T6↔T7 y condición de parada de D12 | Cerrado | REQ-010-22, D12, T6, T7 |
+| N-3 · cubo único del proveedor | Propuesto (decide Vidal, D7); REQ-010-20/21 ya reformulados | REQ-010-20, 21, D7 |
+| N-4 · textos `reglas.*` entre fases | Cerrado en el texto (PR único); la elección es D14 | REQ-010-25, D14, plan |
+| N-5 · reasignación de revisores | Cerrado | tasks.md (cierres de fase) |
+| N-6 · equivalencia en REQ-010-28 | Cerrado | REQ-010-28 |
+| N-7 · confianza de `vat_rate` fijado | Cerrado | REQ-010-04 |
+| N-8 · vaciar el cubo derivado | Cerrado | REQ-010-28 |
+| N-9 · nombre del esquema de lectura | Cerrado | REQ-010-11, T4 |
+| N-10 · test de importaciones | Cerrado como tarea (T3 lo crea si falta) | REQ-010-12, T3 |
+| N-11 · espía de logs | Cerrado | REQ-010-23, T3, T8 |
+| N-12 · «clave desconocida» | Cerrado | REQ-010-27 |
+| N-13 · REQ-010-26 sin tarea, ciclo T11↔T12, 17 tareas, ámbitos | a, b: cerrados; c: decisión D14; d: señalado, **sin resolver** (pide reparto) | tasks.md, plan.md, Diferencias |
+| Coordinación con la spec 011 (v2 con 13 frente a 17 reglas) | **Pendiente** (decisión de coordinación) | Diferencias detectadas |
 
 ---
 © 2026 VIDAL ECOSYSTEM.

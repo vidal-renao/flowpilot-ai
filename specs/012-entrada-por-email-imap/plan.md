@@ -1,20 +1,20 @@
 # Plan · Spec 012 · Entrada de facturas por email (IMAP en n8n)
 
-Estado: **Borrador, pendiente de aprobación de Vidal** (spec y D1–D9). Sin implementar. Agente: `architect`.
+Estado: **Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal** (spec y D1–D9). Sin implementar. Agente: `architect`.
 
-El plan tiene **dos fases con una puerta**. La fase 1 averigua qué puede hacer n8n 2.46.2 y qué cuesta el buzón de test; con sus resultados, Vidal decide D1 (y confirma D7). La fase 2 solo empieza tras esa decisión. Total: 10 tareas (3 + 7), el máximo permitido.
+El plan tiene **dos fases con una puerta**. La fase 1 deja listo el buzón de test (T1) y averigua qué puede hacer n8n 2.46.2 contra él (T2); con el informe de T3, Vidal decide D1 y D7. La fase 2 solo empieza tras esa decisión. Total: 10 tareas (3 + 7), el máximo permitido.
 
-> **Alcance del plan:** vale para D1 = (a) o D1 = (d) **solo si** el firmador (d) cabe en las tareas de la fase 2 con ajustes menores. Si Vidal elige (b) o (d) con cambios mayores (endpoint nuevo, migración, contenedor nuevo con su imagen), el plan se **reabre** y se escribe un plan 012-bis: no se amplían las 10 tareas.
+> **Alcance del plan:** vale **solo para D1 = (a)**. Elegir (d) (firmador en contenedor aparte) o (b) (endpoint propio con migración) **reabre el plan como 012-bis**: hacen falta tareas propias para construir el firmador, probarlo y ponerlo en `compose.remote.yml`, o para la migración y los tests RLS, y no caben en las 10 de este plan. Los requisitos REQ-012-12 y -22 son neutrales respecto a D1; las tareas T4 a T7 se reescriben en 012-bis según la opción elegida.
 
 ## Piezas
 | Pieza | Contenido | Dónde |
 |---|---|---|
 | Workflow D | IMAP → filtrar → estado por adjunto → firmar → `POST /api/webhooks/[sourceId]`; inactivo por defecto; ajustes de retención por workflow | `n8n/workflows/email-d.json` |
-| Módulo puro de filtrado y estado | Parseo de `From`, allowlist, `Authentication-Results`, tamaño, dedupe por SHA-256, tope de ciclos y cuarentena | `n8n/lib/` (ubicación a confirmar en T1) |
-| Firmador | Según D1: (a) dentro de n8n, (d) contenedor mínimo, (b) endpoint propio (plan nuevo) | Por decidir |
+| Módulo puro de filtrado y estado | Parseo de `From`, allowlist, `Authentication-Results`, tamaño, dedupe, clave sin `Message-ID`, clasificación de fallos, plazo y cuarentena; el código embebido en el JSON se genera desde él | `n8n/lib/` (ubicación a confirmar en T2) |
+| Firmador | Según D1: (a) dentro de n8n (este plan); (d) contenedor mínimo o (b) endpoint propio (plan 012-bis) | Por decidir |
 | Buzón de test | Servicio GreenMail con perfil `mail-test`, solo dev | `docker/compose.dev.yml` |
 | Bootstrap | Variables de email opcionales, credenciales de D, D publicado inactivo | `scripts/n8n-bootstrap.mts` |
-| Pruebas | Estructura de JSON, módulo puro, bootstrap, compose en CI, e2e con doble de la app | `tests/unit/`, script `test:email-e2e` |
+| Pruebas | Estructura de JSON, módulo puro, sincronía módulo–JSON, bootstrap, compose en CI, e2e con doble de la app | `tests/unit/`, script `test:email-e2e` en `scripts/` (reparto) |
 | Documentación | ADR de D1, runbook de alta de buzón, amenazas, evidencias | `docs/adr/`, `docs/runbooks/`, `docs/SECURITY.md`, `docs/qa/` |
 
 ## Flujo previsto
@@ -32,8 +32,8 @@ flowchart LR
 ## Fases
 | Fase | Tareas | Puerta de salida |
 |---|---|---|
-| 1 · Estudio | T1, T2, T3 | Informe de T3 con resultados Verified/Unknown; **Vidal decide D1** y confirma D7 |
-| 2 · Implementación | T4 a T10 | Criterios de aceptación de REQ-012-01 a 24 con evidencia en `docs/qa/` |
+| 1 · Estudio | T1 (buzón de test), T2 (n8n, usa el buzón de T1), T3 | Informe de T3 con resultados Verified/Unknown; **Vidal decide D1 y D7** |
+| 2 · Implementación | T4 a T10 | Criterios de aceptación de REQ-012-01 a 26 con evidencia en `docs/qa/` |
 
 ## Base de datos
 Ninguna migración con D6-a (recomendado). Si Vidal elige D6-b o D1-b: tarea nueva de `db` con tests RLS primero, y se reabre el plan.

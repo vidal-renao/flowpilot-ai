@@ -1,18 +1,18 @@
 # Plan · Spec 010 · IVA mixto y líneas editables
 
-Estado: **Borrador, pendiente de aprobación de Vidal** (spec revisada tras QA; D1–D13 sin decidir). Sin implementar. Agente: `architect`.
+Estado: **Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal** (D1–D14 sin decidir). Sin implementar. Agente: `architect`.
 
-Rama: `feat/010-iva-mixto-y-lineas-editables`. Un PR por fase (Fase 1 y Fase 2), con CI en verde, revisión independiente y sin merge ni despliegue sin orden de Vidal (propuesta; Vidal puede preferir un solo PR).
+Rama: `feat/010-iva-mixto-y-lineas-editables`. **Un único PR para toda la spec** (D14, propuesta): la Fase 1 se cierra con revisión independiente y CI en verde pero sin merge; `main` solo cambia al fusionar la Fase 2, con orden de Vidal. Motivo: las validaciones v2 de la Fase 1 ya emiten `vat_breakdown` y `lines_total`, y sus textos `reglas.*` (T13) son de la Fase 2; con PR por fase `main` quedaría con códigos sin texto (N-4). Alternativa descartada: mover esos textos a la Fase 1 (11 tareas, supera el máximo de 10).
 
 ## Por qué dos fases
-La spec toca esquema, reglas, correcciones, servicio, CSV, proveedor, interfaz, i18n, accesibilidad y e2e: no cabe en 10 tareas. Cada fase deja `main` coherente y con tests en verde.
+La spec toca esquema, reglas, correcciones, servicio, CSV, proveedor, interfaz, i18n, accesibilidad y e2e: no cabe en 10 tareas. Cada fase deja la rama con tests en verde (`main` solo cambia al fusionar el PR único).
 
 | Fase | Contenido | Tareas |
 |---|---|---|
 | 1 · Datos y reglas | Esquema `vat_breakdown`, reglas y validación v1/v2, parseo y normalización de correcciones, servicio de revisión, CSV, proveedor `local`/simulado, test RLS con base v1, doble e2e | T1–T10 |
 | 2 · Pantalla | Formulario de líneas y desglose, Server Action, i18n DE/EN/ES, e2e con teclado y accesibilidad, revisión final, aceptación, cierre | T11–T17 |
 
-Tras la Fase 1 el servidor ya acepta líneas y desglose (probado con dobles y RLS) pero la pantalla no los ofrece; los documentos v1 y su CSV no cambian salvo la columna final.
+Tras la Fase 1 el servidor ya acepta líneas y desglose (probado con dobles y RLS) pero la pantalla no los ofrece; los documentos v1 y su CSV no cambian salvo la columna final. Los fixtures v2 de T10 llevan las reglas nuevas solo en `ok` (no se pintan); los avisos y errores con su texto se prueban en T14, tras T13.
 
 ## Pantallas (Fase 2)
 | Ruta | Cambio | Roles |
@@ -28,29 +28,41 @@ Tras la Fase 1 el servidor ya acepta líneas y desglose (probado con dobles y RL
 | Archivo | Contenido | Tarea |
 |---|---|---|
 | `lib/ai/schema.ts` | `vat_breakdown` opcional, `SCHEMA_VERSION` 2, línea con importe negativo, `doubtfulFields` | T2 |
-| `lib/validation/breakdown.ts` (nuevo) | Desglose real/derivado, canonización, coherencia, funciones puras | T3 |
-| `lib/validation/rules.ts`, `schema.ts`, `amounts.ts` | Reglas `vat_rate`, `vat_amount`, `vat_breakdown`, `lines_total`; esquema de validación v1\|v2 | T3, T4 |
-| `lib/review/corrections.ts` | Parseo de `lines.<i>.*` y `vat_breakdown.<i>.*`, centinelas, comparación con lo vigente | T5 |
-| `lib/server/review.ts`, `lib/server/validation.ts` | Normalización, no persistir sin cambio, recálculo, escritura v2 | T6 |
-| `lib/export/csv.ts`, `lib/server/exports.ts` | `iva_desglose` | T8 |
-| `lib/ai/providers/local.ts`, `simulated.ts`, `tests/eval/` | Sin desglose inventado; casos mixtos | T9 |
+| `lib/validation/breakdown.ts` (nuevo), `tests/validation/purity.test.ts` (nuevo si no existe) | Desglose real/derivado, canonización, coherencia, funciones puras; test de importaciones de `lib/validation/` | T3 |
+| `lib/validation/rules.ts`, `schema.ts`, `amounts.ts` | Reglas `vat_rate`, `vat_amount`, `vat_breakdown`, `lines_total`; esquema de validación: `validationResult` pasa a unión v1\|v2 y `validationWriteSchema` (v2 estricto) | T3, T4 |
+| `lib/review/corrections.ts` | Parseo de `lines.<i>.*` y `vat_breakdown.<i>.*`, centinelas, equivalencia `null ≡ [] ≡ ausente`, comparación con lo vigente | T5 (ámbito sin asignar, ver abajo) |
+| `lib/server/review.ts`, `lib/server/validation.ts` | Conservar el objeto vigente si no hay cambio, `vat_rate` fijado con su confianza, recálculo, escritura v2, fixture compartido del `reviewed` real | T6 |
+| `lib/export/csv.ts` (ámbito sin asignar), `lib/server/exports.ts` | `iva_desglose` | T8 |
+| `lib/ai/providers/local.ts`, `simulated.ts`, `tests/eval/` | No escriben cubo con un solo tipo; sin tipo ni desglose con ≥ 2 tipos; casos mixtos | T9 |
 | `app/(app)/panel/[id]/revision/[docId]/*`, `actions.ts` | Formulario y acción | T11, T12 |
-| `messages/{es,de,en}.json` | Textos nuevos | T13 |
+| `messages/{es,de,en}.json` (ámbito sin asignar) | Textos nuevos, incluidos `reglas.vat_breakdown` y `reglas.lines_total` | T13 |
 
 ## Validación
 | Nivel | Qué cubre |
 |---|---|
 | Unidad | Esquema v1/v2, reglas y casos límite, correcciones, servicio de revisión con dobles, CSV, proveedor y eval |
-| RLS | `review_document` con base v1: aceptar, auditar solo `{"fields":["lines"]}`, no miembro, versión antigua |
+| RLS | `review_document` con base v1 y el fixture compartido de T6 (el `reviewed` real de `saveReview`): no audita `vat_breakdown` ni `lines`; caso de contraste que sí audita; solo `{"fields":["lines"]}` al cambiar una descripción; no miembro; versión antigua |
 | E2E (Playwright) | Factura mixta, edición con teclado, conflicto, CSV, accesibilidad; doble de Supabase alineado antes |
 | Aceptación | En el PC de Vidal: una factura mixta de datos inventados, de la subida al CSV |
 
 ## Orden y dependencias
-T2 → T3 → T4; T5 depende de T2 y T3; T6 de T4 y T5; T7 de T6; T8 de T3; T9 de T2; T10 de T4. Fase 2: T11 de T6; T12 de T11; T13 en paralelo con T11; T14 de T12 y T13; T15 de todo; T16 y T17 al final.
+Fase 1: T2 → T3 → T4; T5 de T2 y T3; T6 de T4 y T5; T7 de T6 (usa su fixture); T8 de T3; T9 de T2; T10 de T4.
+Fase 2: T12 (acción) de T5 y T6; T13 (textos) en paralelo con T12; T11 (formulario) de T12 y T13; T14 de T11; T15 de todo; T16 y T17 al final. Se elimina el ciclo T11↔T12: la acción va antes que el formulario.
+
+## Ámbitos fuera de `AGENTS.md` (pedir reparto; no se decide aquí)
+| Tarea | Archivo | Agente propuesto | Problema |
+|---|---|---|---|
+| T5 | `lib/review/corrections.ts` | `validation` | `AGENTS.md` da a `validation` solo `lib/validation/**` |
+| T8 | `lib/export/csv.ts` | `api` | `api` tiene `app/api/**` y `lib/server/**`; `lib/export/` no figura |
+| T13 | `messages/*.json` | `ui` | `ui` tiene `app/(app)/**` y `components/**`; los catálogos no figuran |
+| T15 | `docs/qa/` | `security` | `security` entrega `docs/SECURITY.md` |
+
+## Coordinación con la spec 011 (pendiente, no resuelta)
+Ambas specs suben `VALIDATION_SCHEMA_VERSION` a 2 con reglas distintas (010: 13; 011: 17, REQ-011-19). Propuesta en la tabla «Diferencias detectadas» de `spec.md`: lector único como unión de versiones y orden de aterrizaje (010 en v2 con 13 reglas; 011 después en v3 con 19). Hasta que se decida, T4 no se implementa.
 
 ## Reglas del proceso
 - TDD en cada tarea: el test que falla se commitea antes que el código.
-- Quien implementa no revisa: cada tarea indica su revisor independiente. `security` no aprueba sus propios cambios.
+- Quien implementa no revisa: cada tarea indica su revisor independiente y el cierre de fase no lo reasigna. `security` no aprueba sus propios cambios.
 - Sin cambios en `supabase/migrations/` (comprobación al cierre de cada fase).
 - Sin IA ni servicios externos; datos de prueba inventados (ADR-0014).
 
