@@ -1,12 +1,12 @@
 # Spec 010 · IVA mixto y líneas editables
 
-- **Estado:** Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal. Primera QA: `qa-especificacion.md` (B1–B3, M1–M7, m1–m8). Segunda revisión independiente: `qa-cierres.md` (N-1 a N-13). Ver «Hallazgos de QA». Sin implementar.
+- **Estado:** Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal. Primera QA: `qa-especificacion.md` (B1–B3, M1–M7, m1–m8). Segunda revisión independiente: `qa-cierres.md` (N-1 a N-13). Tercera pasada: `qa-tercera-pasada.md` (M-1 a M-7). Ver «Hallazgos de QA». Sin implementar.
 - **Agente:** `architect`. **Fecha:** 2026-12-18 (revisión tras QA: 2026-12-18).
 - **Viene de:** Spec 004 (riesgo R3: facturas con varios tipos de IVA), spec 005 (D4: las líneas no se editan; REQ-B5-03, REQ-B5-06, REQ-B5-07). ADR-0010, ADR-0011, ADR-0012, ADR-0013, ADR-0014, ADR-0015; constitución §2, §3, §4, §5.
 - **Convención de evidencias:** `archivo:línea` = leído en esta sesión (Verified). Lo que no lleva cita es Proposed o Unknown y así se marca.
 
 ## Objetivo
-Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` solo por ser mixta: el documento lleva un desglose de IVA por tipo, las reglas lo validan y la persona que revisa puede corregir ese desglose y las líneas de la factura. Todo lo recalcula el servidor, sin IA y sin coste, y los documentos ya guardados con un solo tipo siguen funcionando sin tocarlos.
+Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` por ser mixta una vez corregida: el proveedor `local` no sabe leer el desglose (D7), así que una factura mixta llega a revisión con `vat_rate` en `fail`; la persona que revisa puede introducir el desglose y corregir las líneas, y tras guardar las reglas lo validan sin falso `fail`. Los documentos con desglose real se validan por tipo. Todo lo recalcula el servidor, sin IA y sin coste, y los documentos ya guardados con un solo tipo siguen funcionando sin tocarlos.
 
 ## Alcance
 | Entra | No entra |
@@ -64,6 +64,7 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 **REQ-010-04.** WHILE un documento tiene desglose real, THE servidor SHALL fijar él mismo el `vat_rate` de cabecera: el tipo común si todos los cubos lo comparten y `null` si hay dos o más tipos, descartando sin error cualquier `vat_rate` enviado por el formulario; la pantalla SHALL mostrar ese campo como solo lectura con el texto «calculado del desglose» (cierra M1, D2).
 - CA: un cubo a 2,6 con cabecera 8,1 enviada → se guarda 2,6; dos cubos con cabecera 8,1 enviada → se guarda `null`.
 - CA: el `vat_rate` fijado por el servidor lleva confianza 1 cuando el desglose cambió en esa petición, y conserva la confianza vigente si el desglose no cambió (N-7); así `low_confidence` no avisa de un valor ya confirmado por el desglose.
+- CA: si la persona vacía un desglose real guardado, `vat_rate` conserva el último valor fijado y su confianza (no se borra) y vuelve a ser editable (M-4).
 - CA: sin desglose real, `vat_rate` de cabecera sigue siendo editable como hoy.
 - CA: `vat_rate` aparece en `audit_log` solo si su valor efectivo cambió, aunque lo haya fijado el servidor (la persona no lo tocó pero cambió por su desglose; es el comportamiento esperado).
 - CA: la regla `vat_breakdown` (REQ-010-09) marca como `fail` un documento con desglose real y cabecera incoherente (p. ej. salido de un proveedor), de modo que ninguna incoherencia pasa sin aviso.
@@ -96,10 +97,11 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 - CA: las líneas sin importe no cuentan en la suma; la regla nunca da `fail` y nunca impide aprobar.
 - CA: 0 líneas → `ok`; 50 líneas → se evalúan igual; líneas duplicadas son válidas; línea con importe negativo y cantidad 0 es válida.
 
-**REQ-010-11.** THE resultado de validación SHALL escribirse siempre como `VALIDATION_SCHEMA_VERSION` 2 con 13 reglas (las 11 actuales más `vat_breakdown` y `lines_total`), y `validationResult` (el nombre actual) SHALL pasar a ser el único esquema de lectura, la unión v1 (11 reglas) | v2 (13 reglas), mientras un esquema `validationWriteSchema` (v2 estricto) valida lo que escribe `lib/server/validation.ts` (cierra M4, N-9).
+**REQ-010-11.** THE resultado de validación SHALL escribirse siempre como `VALIDATION_SCHEMA_VERSION` 2 con 13 reglas (las 11 actuales más `vat_breakdown` y `lines_total`), y `validationResult` (el nombre actual) SHALL pasar a ser el único esquema de lectura, la unión v1 (11 reglas) | v2 (13 reglas), mientras un esquema `validationWriteSchema` (v2 estricto) valida lo que escribe `lib/server/validation.ts`; el tipo `ValidationResult` (hoy `schema.ts:49`, usado por `rules.ts`) pasa a ser la unión, `validateInvoice` devuelve el tipo de escritura v2 y el recuento de reglas se valida **por versión** (v1 = 11, v2 = 13) en lugar de `.length(RULE_CODES.length)` (`schema.ts:45`) (cierra M4, N-9).
 - CA: un `validation` v1 guardado se sigue mostrando en bandeja y detalle (no «ilegible») hasta que alguien guarde la revisión, momento en que se recalcula en v2.
 - CA: todos los lectores (`revision/page.tsx`, `[docId]/page.tsx`, `lib/server/validation.ts`, `actions.ts`) usan ese esquema; `actions.ts` valida los `confirmed` contra los códigos v2 (superconjunto de v1).
-- CA: `RULE_CODES` incluye los dos códigos nuevos; el nombre de campo `vat_breakdown` se añade a los admitidos (`lib/validation/schema.ts`).
+- CA: `RULE_CODES` incluye los dos códigos nuevos y el nombre de campo `vat_breakdown` se añade a los admitidos (`lib/validation/schema.ts`); esta ampliación (con los tipos que la hacen compilar) va en T3, antes que la unión de lectura de T4 (M-1).
+- CA: consumidores comprobados: `revision/page.tsx:40`, `[docId]/page.tsx:75`, `lib/server/validation.ts`, `tests/validation/rules.test.ts` (39, 95, 96), `tests/e2e/datos.spec.ts:34` y el doble `tests/e2e/stub/fixtures.mts`; `tests/rls/*` no parsean con Zod.
 - CA: el doble e2e (`tests/e2e/stub/fixtures.mts`, que duplica `RULE_CODES`) y `tests/e2e/datos.spec.ts` se actualizan y siguen comprobando que coinciden con los reales.
 - CA: las páginas `revision/page.tsx` y `[docId]/page.tsx` no cambian de importación (`validationResult`).
 - CA: el resultado `skipped` preexistente NO se toca (D11); el `skipped` nuevo llevará `schema_version` 2 al subir la constante y seguirá viéndose «ilegible».
@@ -139,7 +141,7 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 - CA: `lines.100000.amount` rechaza la petición (`invalid_request`), sin guardar nada.
 - CA: descripción ≤ 200 caracteres; ≤ 50 × 3 + 4 × 3 campos; el cuerpo cabe en el límite de Server Actions (`next.config.ts:25`).
 
-**REQ-010-28.** WHEN se guarda una revisión, THE servidor SHALL normalizar `lines` y `vat_breakdown` y compararlos con lo vigente, tratando `null`, `[]` y ausencia como equivalentes; SHALL **conservar el objeto vigente tal cual** (valor, confianza y ausencia de clave) cuando el valor normalizado es equivalente, y SHALL escribir el grupo con confianza 1 solo cuando cambió (cierra B3, M2, N-1, N-6, N-8).
+**REQ-010-28.** WHEN se guarda una revisión, THE servidor SHALL normalizar `lines` y `vat_breakdown` y compararlos con lo vigente, tratando `null`, `[]` y ausencia como equivalentes; SHALL **conservar el objeto vigente tal cual** (valor, confianza y ausencia de clave) cuando el valor normalizado es equivalente (el cubo derivado se compara con el estado **previo a la petición**, no con los importes de cabecera enviados en ella, M-5), y SHALL escribir el grupo con confianza 1 solo cuando cambió (cierra B3, M2, N-1, N-6, N-8).
 - CA: guardar un v1 sin tocar nada deja `reviewed` sin clave `vat_breakdown`, con `lines` idéntico en valor y confianza y sin `lines` ni `vat_breakdown` en el audit.
 - CA: documento con `lines` = `{value: null, confidence: 0}` (caso habitual de `local`, H17) + centinela y cero filas → `reviewed.lines` idéntico, `fields` sin `lines` y `low_confidence` intacto.
 - CA: `vat_breakdown` `[]` frente a `null` o ausente = sin cambio.
@@ -168,7 +170,7 @@ Una factura con varios tipos de IVA (8,1 / 2,6 / 3,8 / 0 %) deja de dar `fail` s
 
 **REQ-010-22 (restricción de proceso, no comportamiento).** La implementación SHALL NOT modificar `supabase/migrations/`: `extracted`, `reviewed` y `validation` son `jsonb` y `review_document` ya guarda el objeto completo (H10, H11); la compatibilidad con v1 la resuelve el servidor (REQ-010-28), no la base (D12).
 - Comprobación: `git diff --stat main -- supabase/migrations` vacío en la revisión de cada fase.
-- Condición de parada (D12), alcanzable: el `reviewed` real que produce `saveReview` para una base v1 se serializa en un fixture compartido (test de T6) y se pasa a `review_document` en el test RLS de T7; si ese par de tests no puede pasar sin cambiar la base, la tarea para y se pregunta a Vidal. No se escribe migración por iniciativa propia.
+- Condición de parada (D12), alcanzable: el `reviewed` real que produce `saveReview` para una base v1 se serializa en un fixture compartido (test de T6, que además falla si el fixture guardado difiere de lo que `saveReview` produce hoy, M-2) y se pasa a `review_document` en el test RLS de T7, que lo importa sin copiarlo; si ese par de tests no puede pasar sin cambiar la base, la tarea para y se pregunta a Vidal. No se escribe migración por iniciativa propia.
 - CA (tests, sí verificable): añadido a `tests/rls/review-export.test.ts`, con una **base v1** (`extracted` sin `vat_breakdown`) y el fixture compartido de T6: `review_document` no audita `vat_breakdown` ni `lines`; un caso de contraste con `vat_breakdown: {value:null}` explícito **sí** lo audita (demuestra por qué el servidor debe omitirlo); rechaza a un no miembro y una versión antigua, y deja el audit `{"fields":["lines"]}` al cambiar solo una descripción.
 
 **REQ-010-23.** THE feature SHALL NOT llamar a ninguna IA ni servicio externo, y ningún valor de línea, desglose o importe SHALL aparecer en logs, en `audit_log` ni en el resultado de validación (constitución §5.1 y §5.4; ADR-0013).
@@ -247,6 +249,7 @@ Columna «Decisión» = **Propuesta** del agente `architect`; no es decisión de
 | D12 | Si la compatibilidad v1 no se pudiera resolver en el servidor, ¿se acepta una migración aditiva (tratar la clave ausente como `null` en `review_document`)? | **Propuesta:** no hace falta ahora (REQ-010-28 lo resuelve en el servidor). La condición de parada es que el par de tests T6 (fixture del `reviewed` real) + T7 (RLS con base v1) no pueda pasar; entonces la tarea para y te pregunta, y se elegiría entre `AGENTS.md:10` y ADR-0012 §2 | Migración desde ya: toca una función `security definer` crítica sin necesidad demostrada |
 | D13 | ¿`lines[].amount` es total de línea o precio unitario? | **Propuesta:** total de línea, como lo lee el proveedor `local` (H17); si una factura da precio unitario, el aviso `lines_total` lo hará visible | Precio unitario × cantidad: el proveedor no lo calcula y habría que reinterpretar todos los datos existentes |
 | D14 | El plan tiene 17 tareas y el prompt maestro dice «máximo 10 por plan». ¿Vale un plan dividido en Fase 1 (10) y Fase 2 (7), con un único PR para toda la spec? | **Propuesta:** sí: un plan, dos fases de ≤ 10 tareas, revisión independiente al cierre de cada fase y un solo PR y merge al final (así `main` no queda con códigos de regla sin texto, N-4). Mover los textos `reglas.*` a la Fase 1 daría 11 tareas | Dos planes separados (`plan-fase-1.md` y `plan-fase-2.md`) o un PR por fase: obligan a partir la entrega de i18n o a fusionar `main` incoherente |
+| D15 | ¿En qué orden aterrizan las specs 010 y 011, que ambas amplían el resultado de validación? (coincide con la D13 de la spec 011) | **Propuesta:** 010 primero: v2 con 13 reglas; 011 después: v3 con 19 y lector por versión. Con ese orden **no se bloquea ninguna tarea de la 010**; si Vidal elige el inverso, cambian la versión y el recuento en T3, T4, T6, T7 (si su fixture lleva `validation`) y T10 | 011 primero: obligaría a rehacer en la 010 la versión, el recuento y los fixtures ya preparados |
 
 ## Diferencias detectadas
 No resueltas aquí; se anotan para Vidal.
@@ -259,7 +262,7 @@ No resueltas aquí; se anotan para Vidal.
 | Numeración de ADR | `MEMORY.md` reserva el ADR-0016 para el VPS («se escribe cuando lo elija») | Esta spec no necesita ADR nuevo (D9) | Si Vidal prefiere ADR nuevo, el número debe asignarse con esa reserva en cuenta |
 | Resultado `skipped` | `lib/server/validation.ts:41`: `{schema_version, skipped, auto_approvable}` sin `rules` | `lib/validation/schema.ts:45` exige `rules`: la bandeja lo mostraría «ilegible» (H6) | Preexistente y fuera de alcance (D11): REQ-010-11 no lo cambia |
 | Spec 004 R3 | «Facturas mixtas darán `fail` y van a revisión» | ADR-0010: «darán `fail` hasta ampliar el esquema» | Esta spec es esa ampliación; al cerrarla se marca R3 como cerrado |
-| Resultado de validación v2 (coordinación con la spec 011) | Esta spec (REQ-010-11): `VALIDATION_SCHEMA_VERSION` 2 con **13** reglas (11 + `vat_breakdown` + `lines_total`) | Spec 011 (`REQ-011-19`): `VALIDATION_SCHEMA_VERSION` 2 con **17** reglas (11 + 6) | **Decisión de coordinación pendiente, no resuelta aquí.** Propuesta: esquema de lectura único, unión de versiones, y orden de aterrizaje: 010 primero (v2, 13 reglas); 011 después en v3 con 19 reglas (13 + 6) y lector v1\|v2\|v3; o a la inversa con los números cambiados. Ambas specs deben tocar `RULE_CODES`, `validationResult` y los dobles e2e en el mismo orden |
+| Resultado de validación v2 (coordinación con la spec 011) | Esta spec (REQ-010-11): `VALIDATION_SCHEMA_VERSION` 2 con **13** reglas (11 + `vat_breakdown` + `lines_total`) | Spec 011: condicional según el orden de aterrizaje (`011/spec.md`, su D13): si aterriza **después** de la 010, v3 con 19 reglas (13 + 6); si aterrizara **antes**, v2 con 17 (11 + 6) y entonces la 010 pasaría a v3 con 19 | **Decisión de coordinación pendiente (D15), no resuelta aquí.** Propuesta: lector único por versión y 010 primero (v2, 13 reglas), 011 después (v3, 19 reglas, lector v1\|v2\|v3). Ambas specs tocan `RULE_CODES`, `validationResult` y los dobles e2e |
 | Ámbitos de `AGENTS.md` | `AGENTS.md`: `validation` = `lib/validation/**`, `api` = `app/api/**` y `lib/server/**`, `ui` = `app/(app)/**` y `components/**`, `security` = `docs/SECURITY.md` | El plan asigna T5 (`validation`) a `lib/review/corrections.ts`, T8 (`api`) a `lib/export/csv.ts`, T13 (`ui`) a `messages/*.json` y T15 (`security`) a `docs/qa/` | Fuera de la tabla de ámbitos. **No se decide aquí: se pide reparto a Vidal/coordinador** (señalado en `plan.md` y `tasks.md`) |
 | Confianza al guardar | `corrections.ts:77-86` y `motivo_aprobacion.sql:58-60`: todo campo enviado pasa a confianza 1 | REQ-010-28: en `lines` y `vat_breakdown` solo lo que cambió | Distinto tratamiento a propósito para no apagar `low_confidence`; la cabecera no se toca |
 
@@ -318,6 +321,18 @@ No resueltas aquí; se anotan para Vidal.
 | N-12 · «clave desconocida» | Cerrado | REQ-010-27 |
 | N-13 · REQ-010-26 sin tarea, ciclo T11↔T12, 17 tareas, ámbitos | a, b: cerrados; c: decisión D14; d: señalado, **sin resolver** (pide reparto) | tasks.md, plan.md, Diferencias |
 | Coordinación con la spec 011 (v2 con 13 frente a 17 reglas) | **Pendiente** (decisión de coordinación) | Diferencias detectadas |
+
+### Tercera pasada (`qa-tercera-pasada.md`)
+| Hallazgo | Estado | Dónde |
+|---|---|---|
+| M-1 · orden T3/T4 y bloqueo por la 011 | Cerrado en el texto; el orden de aterrizaje es decisión de Vidal (D15) | REQ-010-11, T3, T4, plan |
+| N-9 (parcial) · tipo `ValidationResult` y recuento por versión | Cerrado | REQ-010-11, T3, T4 |
+| M-2 · fixture T6↔T7 desfasado | Cerrado | REQ-010-22, T6, T7 |
+| M-3 · T12 depende de textos de T13 | Cerrado | T12, T13, plan |
+| M-4 · `vat_rate` al vaciar el desglose | Cerrado | REQ-010-04 |
+| M-5 · estado con el que se compara el cubo derivado | Cerrado | REQ-010-28 |
+| M-6 · Objetivo frente a REQ-010-20 | Cerrado | Objetivo |
+| M-7 · texto «011: 17 reglas» | Cerrado | Diferencias detectadas, plan |
 
 ---
 © 2026 VIDAL ECOSYSTEM.

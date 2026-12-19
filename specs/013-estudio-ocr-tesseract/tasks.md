@@ -1,6 +1,6 @@
 # Tareas · Spec 013 · Estudio de OCR local con Tesseract
 
-- **Estado:** Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal. **10 tareas** (máximo permitido). Ninguna toca producción.
+- **Estado:** Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal. **10 tareas** (máximo permitido). Ninguna toca producción.
 - **Reglas:** un agente ejecuta y **otro distinto revisa** (revisión independiente); cada tarea sigue TDD cuando produce código (test que falla → código → verde → refactor); cada tarea deja un informe con etiquetas Verified/Implemented/Proposed/Pending/Unknown y distingue «revisión propia» de «revisión independiente».
 - **Ámbito:** la ejecución por `ai` en `scripts/ocr-study/**` depende de D9 (ampliación explícita y puntual, por nombre: `scripts/ocr-study/**` y cuatro líneas en `tsconfig.json`, `eslint.config.mjs` y `package.json` raíz); sin ella, se pide reparto antes de T2 y T2 no toca esos ficheros. `architect` escribe `docs/qa/`, journal y `MEMORY.md` por el rol docs-keeper (no están en su ámbito de `AGENTS.md`).
 
@@ -35,19 +35,19 @@
 
 ### T3 · Conjunto sintético y generador (Fase 1)
 - **Agente:** `ai`. **Revisor:** `qa`.
-- **Qué:** plantillas sintéticas (≥ 60 documentos base: ≥ 30 de desarrollo y ≥ 30 ciegos, ≥ 3 familias tipográficas, DE/EN/FR y ≥ 4 en IT, IVA mixto si Spec 010 lo define), verdad esperada en `scripts/ocr-study/fixtures/`, manifiesto con hashes **y los ids del ciego commiteados antes de cualquier OCR** (N7); el script rechaza esos ids salvo con `--final`; generador de degradaciones con semilla fija (150/200/300 dpi × limpia, ruido, rotación ±1,5°, JPEG 60, combinada); lista blanca de rutas; borrado de temporales también en error. Tests primero (determinismo, dimensiones, lista blanca, borrado).
+- **Qué:** plantillas sintéticas (≥ 60 documentos base: ≥ 30 de desarrollo y ≥ 30 ciegos, ≥ 3 familias tipográficas, DE/EN/FR y ≥ 4 en IT repartidos 2/2 entre desarrollo y ciego, 1 familia tipográfica o maquetación reservada al ciego, IVA mixto si Spec 010 lo define), verdad esperada en `scripts/ocr-study/fixtures/`, manifiesto con hashes **y los ids del ciego commiteados antes de cualquier OCR** (N7); el script rechaza esos ids salvo con `--final`; generador de degradaciones con semilla fija (150/200/300 dpi × limpia, ruido, rotación ±1,5°, JPEG 60, combinada); lista blanca de rutas; borrado de temporales también en error. Tests primero (determinismo, dimensiones, lista blanca, borrado).
 - **Hecho cuando:** dos ejecuciones producen los mismos hashes; los ids del ciego están en el manifiesto commiteado; las pruebas pasan; ningún PDF fuera de los dos directorios permitidos; `tests/eval/cases.json` intacto.
 - **Evidencia:** manifiesto, hashes, salida de pruebas.
 
 ### T4 · Imagen, OCR offline y adaptador (Fase 2)
 - **Agente:** `ai`. **Revisor:** `qa`.
-- **Qué:** vía base de imagen embebida (sin canvas) y vía de comparación con pdfjs + canvas; OCR con `langPath`/`corePath`/`workerPath` locales (modelos `best_int` y por defecto; `deu+eng`, `fra+eng`, `ita+eng`, `eng`); adaptador `lines.ts` que reconstruye líneas desde palabras con bbox (reglas documentadas); capa 1 (texto) y capa 2 (`extractFromLines` en solo lectura) separadas. Tests primero (adaptador con palabras sintéticas, ejecución con red cerrada).
+- **Qué:** vía base de imagen embebida (sin canvas, con el `maxImageSize` vigente de 011: 150 y 200 dpi; 300 dpi da «límite superado», no excepción) y vía de comparación con pdfjs + canvas (aquí sí 300 dpi, con límite elevado solo de estudio); OCR con `langPath`/`corePath`/`workerPath` locales (modelos `best_int` y por defecto; `deu+eng`, `fra+eng`, `ita+eng`, `eng`); adaptador `lines.ts` que reconstruye líneas desde palabras con bbox (reglas documentadas); capa 1 (texto) y capa 2 (`extractFromLines` en solo lectura) separadas. Tests primero (adaptador con palabras sintéticas, ejecución con red cerrada).
 - **Hecho cuando:** corre sin red en contenedor `--network none`; el adaptador tiene pruebas; el informe de la tarea atribuye errores a OCR o a extracción; ninguna importación modifica `lib/`.
 - **Evidencia:** salida con red cerrada, pruebas del adaptador.
 
 ### T5 · Métricas y estadística (Fase 2)
 - **Agente:** `ai`. **Revisores:** `qa` (estadística) y `security` (salidas sin texto).
-- **Qué:** reutilizar `tests/eval/evaluate.ts` sin modificarlo; error silencioso contra `lib/validation/`; intervalos de Wilson y regla de tres; campos clave y denominadores (REQ-013-25); calibración y mapeo de confianza con tope 0,79 sobre el subconjunto de desarrollo (el ciego solo en T7); procedencia línea → palabras y casado valor → palabras (REQ-013-29), peligroso-OCR con confianza cruda, intervalos de Wilson por documento (n = documentos); test de que ningún valor reconocido aparece en stdout/stderr ni en ficheros de salida. Tests primero.
+- **Qué:** reutilizar `tests/eval/evaluate.ts` sin modificarlo; error silencioso contra `lib/validation/`; intervalos de Wilson y regla de tres; campos clave y denominadores (REQ-013-25); calibración y mapeo de confianza con tope 0,79 sobre el subconjunto de desarrollo (el ciego solo en T7); procedencia línea → palabras y casado valor → palabras (REQ-013-29), peligroso-OCR con confianza cruda, intervalos de Wilson (U1/U2 por documento; U3/U4 por (documento, campo); base y mala nunca mezcladas en un n); normalización de fechas e importes al casar y derivados a 0,3 fuera de la curva; test de que ningún valor reconocido aparece en stdout/stderr ni en ficheros de salida. Tests primero.
 - **Hecho cuando:** las pruebas de cálculo pasan con casos conocidos; cada tabla lleva n y denominador; celdas con n < 30 documentos marcadas «indicativa»; el mapeo se aplica después de `extractFromLines`; salidas sin texto OCR (test verde).
 - **Evidencia:** pruebas y muestra de salida con marcadores ausentes.
 
@@ -79,7 +79,7 @@
 - **Agente:** `qa`. **Revisor:** `security`.
 - **Qué:** matriz REQ → evidencia contra los CA de todos los REQ (no vuelve a revisar el código ni los informes que ya revisó `qa`); repetir los comandos de CI raíz; verificar que el diff no toca producción; revisar que el PR cuenta con CI en verde. **No hace merge.**
 - **Hecho cuando:** tabla REQ → evidencia completa, hallazgos clasificados, PR listo y a la espera de la orden de Vidal.
-- **Evidencia:** matriz de trazabilidad; revisión de `security`. Límite declarado: `qa` ya revisó otras tareas (ver nota bajo la tabla).
+- **Evidencia:** matriz de trazabilidad; revisión de `security`. **Etiqueta obligatoria en el informe de T10: «revisión parcialmente independiente»** (`qa` ya revisó otras tareas y `security` revisó T2, T5 y T9; ver nota bajo la tabla). Vidal decide si la acepta.
 
 ---
 © 2026 VIDAL ECOSYSTEM.

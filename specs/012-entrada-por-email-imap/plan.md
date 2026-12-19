@@ -1,6 +1,6 @@
 # Plan · Spec 012 · Entrada de facturas por email (IMAP en n8n)
 
-Estado: **Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal** (spec y D1–D9). Sin implementar. Agente: `architect`.
+Estado: **Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal** (spec y D1–D9). Sin implementar. Agente: `architect`.
 
 El plan tiene **dos fases con una puerta**. La fase 1 deja listo el buzón de test (T1) y averigua qué puede hacer n8n 2.46.2 contra él (T2); con el informe de T3, Vidal decide D1 y D7. La fase 2 solo empieza tras esa decisión. Total: 10 tareas (3 + 7), el máximo permitido.
 
@@ -10,10 +10,10 @@ El plan tiene **dos fases con una puerta**. La fase 1 deja listo el buzón de te
 | Pieza | Contenido | Dónde |
 |---|---|---|
 | Workflow D | IMAP → filtrar → estado por adjunto → firmar → `POST /api/webhooks/[sourceId]`; inactivo por defecto; ajustes de retención por workflow | `n8n/workflows/email-d.json` |
-| Módulo puro de filtrado y estado | Parseo de `From`, allowlist, `Authentication-Results`, tamaño, dedupe, clave sin `Message-ID`, clasificación de fallos, plazo y cuarentena; el código embebido en el JSON se genera desde él | `n8n/lib/` (ubicación a confirmar en T2) |
+| Módulo puro de filtrado y estado | Parseo de `From`, allowlist, `Authentication-Results`, tamaño, dedupe dentro del correo, identidad en tres niveles y clave con tamaño, clasificación de fallos, plazo de 24 h con pausas, cerrojo con latido y cuarentena; el código embebido en el JSON se genera desde él | `n8n/lib/` (ubicación a confirmar en T2) |
 | Firmador | Según D1: (a) dentro de n8n (este plan); (d) contenedor mínimo o (b) endpoint propio (plan 012-bis) | Por decidir |
 | Buzón de test | Servicio GreenMail con perfil `mail-test`, solo dev | `docker/compose.dev.yml` |
-| Bootstrap | Variables de email opcionales, credenciales de D, D publicado inactivo | `scripts/n8n-bootstrap.mts` |
+| Bootstrap y entorno | Variables de email opcionales, credenciales de D, D publicado inactivo; variables nuevas documentadas | `scripts/n8n-bootstrap.mts`, `docker/.env.example`, `docker/README.md`, README |
 | Pruebas | Estructura de JSON, módulo puro, sincronía módulo–JSON, bootstrap, compose en CI, e2e con doble de la app | `tests/unit/`, script `test:email-e2e` en `scripts/` (reparto) |
 | Documentación | ADR de D1, runbook de alta de buzón, amenazas, evidencias | `docs/adr/`, `docs/runbooks/`, `docs/SECURITY.md`, `docs/qa/` |
 
@@ -28,6 +28,9 @@ flowchart LR
   A --> R[Bandeja de revisión]
   D -.->|cuarentena o fallo| C[Workflow C → /api/engine-errors]
 ```
+
+## Reintentos de entrada y ADR-0008
+D reintenta y pone en cuarentena **antes** de que exista ejecución o job, lo que no encaja con «la política de reintentos vive en un solo sitio» de ADR-0008. Se anota en «Diferencias detectadas» de la spec y el ADR de T10 lo justifica (reintento de entrada, previo a toda ejecución); no se resuelve aquí.
 
 ## Fases
 | Fase | Tareas | Puerta de salida |

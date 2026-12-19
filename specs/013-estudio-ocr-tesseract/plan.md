@@ -1,6 +1,6 @@
 # Plan · Spec 013 · Estudio de OCR local con Tesseract
 
-- **Estado:** Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal junto con `spec.md` (D1–D9; en especial D3 y D9). No se ejecuta nada hasta entonces.
+- **Estado:** Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal junto con `spec.md` (D1–D9; en especial D3 y D9). No se ejecuta nada hasta entonces.
 - **Agente:** `architect`. **Fecha:** 2026-12-18.
 - **Alcance del plan:** **solo el estudio y el ADR-0017 «Propuesto»**. Ningún código de OCR en producción, ningún cambio en `app/`, `lib/`, `supabase/`, `next.config.ts` ni `vercel.json`, ninguna migración, ningún despliegue. Implementar OCR requiere un OK expreso aparte de Vidal y una spec posterior.
 

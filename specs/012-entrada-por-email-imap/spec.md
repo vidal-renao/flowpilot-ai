@@ -1,7 +1,7 @@
 # Spec 012 · Entrada de facturas por email (IMAP en n8n)
 
-- **Estado:** Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal. Sin implementar.
-- **Agente:** `architect`. **Fecha:** 2026-12-18 (1.ª revisión tras `qa-especificacion.md`; 2.ª tras `qa-cierres.md`, veredicto «apto con cambios». Los hallazgos N-xx son los de `qa-cierres.md`).
+- **Estado:** Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal. Sin implementar.
+- **Agente:** `architect`. **Fecha:** 2026-12-18 (1.ª revisión tras `qa-especificacion.md`; 2.ª tras `qa-cierres.md`; 3.ª tras `qa-tercera-pasada.md`, veredicto «apto con cambios». Los N-xx son de `qa-cierres.md`; los F-xx, de `qa-tercera-pasada.md`).
 - **Viene de:** hoja de ruta Fase A (S012). ADR-0001, ADR-0006, ADR-0007, ADR-0008, ADR-0012, ADR-0013, ADR-0014; specs 002, 006 y 008; constitución §2.3, §4.2 a §4.4 y §5.1 a §5.4.
 - **Restricciones vigentes:** cero coste, sin VPS, sin desplegar; el buzón real queda **Pending** (lo aporta Vidal); nada se envía a terceros.
 - **Orden obligatorio:** los estudios T1 (buzón de test) y T2 (qué puede hacer n8n 2.46.2) van **antes** de que Vidal decida D1 y D7. Sin ellos no hay decisión informada.
@@ -67,7 +67,7 @@ Leídos en el repo el 2026-12-18 (citas comprobadas por el QA independiente); ni
 **REQ-012-05.** THE firmado SHALL seguir ADR-0007 (cabeceras `x-flowpilot-timestamp`, `x-flowpilot-signature: v1=<hmac>`, `x-flowpilot-filename`) con la marca de tiempo tomada justo antes de enviar.
 - CA: el doble de la app del e2e valida con `verifySignature` real de `lib/webhook/verify.ts`, no con una reimplementación.
 - CA: un reintento recalcula marca y firma; reenviar la misma firma daría 401 por `replay` (H2).
-- **H-02:** como la app responde 401 igual para `replay` y para firma mala, D **no puede** saber si un 401 fue replay. Por eso D (a) deduplica por SHA-256 dentro de un correo y de una pasada, y (b) espera ≥ 1,1 s entre envíos. CA e2e: el mismo PDF dos veces en el mismo correo y dos correos con el mismo PDF en ráfaga producen un solo envío por SHA-256, sin 401.
+- **H-02:** como la app responde 401 igual para `replay` y para firma mala, D **no puede** saber si un 401 fue replay. Por eso D (a) deduplica por SHA-256 **solo dentro de un correo**, y (b) espera ≥ 1,1 s entre envíos, lo que da marcas de tiempo, y por tanto firmas, distintas aunque el cuerpo sea idéntico. **Entre correos distintos no se deduplica** (F-07): el mismo PDF en dos correos se entrega dos veces y la regla `duplicate` lo marca en revisión. CA e2e: el mismo PDF dos veces en el mismo correo produce un solo envío; el mismo PDF en dos correos en ráfaga produce dos envíos, ambos 202.
 - Quién calcula la firma depende de D1.
 
 **REQ-012-06.** THE secreto de firma SHALL llegar a quien firme **sin figurar en el JSON del workflow ni en el repo**, y **sin aparecer en la salida de ningún nodo ni en las ejecuciones guardadas de n8n**, por el mecanismo que T2 demuestre y Vidal apruebe en D1.
@@ -77,26 +77,30 @@ Leídos en el repo el 2026-12-18 (citas comprobadas por el QA independiente); ni
 
 ### Idempotencia, estados y cuarentena
 **REQ-012-07.** THE workflow D SHALL llevar el estado **por adjunto** y SHALL entregar cada adjunto de forma idempotente, uno a uno.
-- **Clave del estado (N-01):** `hash(identidad del correo) + índice de adjunto + SHA-256 del adjunto`. La identidad del correo es el `Message-ID` **solo si existe, es único dentro del buzón y no se repite en el estado con otro contenido**; si falta, está vacío o ya figura con otro SHA-256, se usa en su lugar `UIDVALIDITY + UID` IMAP, o, si tampoco hay, un hash de cabeceras estables (`From`, `Date`, `Subject`, tamaño). Con la clave incluyendo el SHA-256 del adjunto, dos correos sin `Message-ID` no colisionan y no se descartan unos a otros.
-- Estados: `pendiente` · `entregado` (202) · `descartado` (ignorado por REQ-012-02/-10/-11, o duplicado por SHA-256 dentro del correo, N-09) · `rechazado` (413/415 definitivo) · `cuarentena`.
+- **Clave del estado (N-01, F-04, F-08):** `identidad del correo + índice de adjunto + tamaño declarado del adjunto`. La clave **no incluye el SHA-256**: el tamaño se lee de la estructura del mensaje sin descargar el adjunto. El SHA-256 se calcula tras descargar, se guarda en la entrada y sirve solo para deduplicar dentro del correo (REQ-012-05).
+- **Identidad del correo, con tres niveles y el nivel guardado en la entrada:** (1) `Message-ID`, si existe y **no figura ya en el estado con otro UID** («único» = único en el estado, no en todo el buzón); (2) `UIDVALIDITY + UID` IMAP, si falta el `Message-ID` o está repetido; (3) hash de cabeceras estables (`From`, `Date`, `Subject`, tamaño total), si tampoco hay UID. El nivel **se guarda con la entrada y no se recalcula**: expulsar otra entrada no cambia la clave de un correo `pendiente`. Si cambia `UIDVALIDITY` (buzón reiniciado), las entradas de nivel 2 dejan de valer: se avisa y los correos se reclasifican en nivel 3.
+- **Sin descarga innecesaria (F-04):** cada pasada lee UID, cabeceras y estructura de los correos no leídos y descarga el binario **solo** de los adjuntos `pendiente` cuya espera ya venció. Un adjunto en espera o en pausa por 401 no se vuelve a descargar. CA e2e: con un adjunto en espera de 60 min, los bytes descargados por pasada son cero (o solo cabeceras). **Unknown (T2):** si el nodo IMAP permite leer solo estructura; plan B: no lanzar pasada hasta que venza algún adjunto, más un barrido de baja frecuencia.
+- Estados: `pendiente` · `entregado` (202) · `descartado` (ignorado por REQ-012-02/-10/-11, o duplicado por SHA-256 dentro del correo) · `rechazado` (413/415 definitivo) · `cuarentena`.
 - WHEN todos los adjuntos del correo están en un estado terminal (`entregado`, `descartado`, `rechazado`, `cuarentena`), THE workflow D SHALL marcar el correo como leído.
-- Fallos de la app (N-02), con **dos clases**:
-  - **Transitorios** (5xx, sin respuesta, tiempo agotado) y **429**: el adjunto sigue `pendiente`. **429 no cuenta intento** y detiene la pasada hasta pasado el `retry-after`.
-  - **401** (secreto rotado, fuente desactivada, reloj desfasado): **no es transitorio ni permanente**: el adjunto sigue `pendiente` **sin contar intento** y, tras 3 pasadas seguidas con 401, D se **pausa** y avisa con `webhook_unauthorized`; reintenta cada 15 min. Nunca va a cuarentena por 401.
+- Fallos de la app (N-02), con tres clases:
+  - **Transitorios** (5xx, sin respuesta, tiempo agotado): el adjunto sigue `pendiente`, se anota `primer_fallo` y `proximo_intento` con espera creciente (1, 2, 4 … hasta 60 min) y **la pasada continúa con el siguiente adjunto** (F-03).
+  - **429**: no cuenta como fallo y detiene la pasada hasta pasado el `retry-after`.
+  - **401** (secreto rotado, fuente desactivada, reloj desfasado): **la pasada se corta al primer 401**; el adjunto sigue `pendiente` sin anotar fallo; tras 3 pasadas seguidas con 401, D se **pausa**, avisa **una vez** con `webhook_unauthorized` y prueba cada 15 min con **una sola petición** (el adjunto pendiente más antiguo); con el primer 202 se reanuda sola. Nunca va a cuarentena por 401.
   - **Permanentes** (413/415, `attachment_too_large`): `rechazado` o `cuarentena` sin reintento.
-- CA: con la app respondiendo 500 o sin respuesta, los adjuntos siguen `pendiente`, el correo sin marcar y solo los pendientes se reintentan (nunca uno ya `entregado`).
+- CA: con la app respondiendo 500 o sin respuesta, los adjuntos siguen `pendiente`, el correo sin marcar y solo los pendientes se reintentan (nunca uno ya `entregado`); un adjunto que falla **no impide** entregar los siguientes de la misma pasada.
 - CA: correo **sin** `Message-ID`: dos correos distintos sin él, con PDF distintos, se entregan ambos; el mismo correo reentregado se entrega una sola vez.
+- CA: expulsar la entrada de un correo con `Message-ID` M no cambia la clave de otro correo `pendiente` con el mismo M y otro UID (F-08).
 - CA: con n8n parado, el correo sigue en el buzón; al arrancar se procesa. Constitución §4.4: la app no depende de n8n para guardar; lo ya guardado se conserva, y lo que se retrasa es la llegada.
 - CA: los adjuntos excedentes del tope por pasada (REQ-012-03) quedan `pendiente` y se entregan en pasadas siguientes; nunca se marcan ni se pierden.
-- **Expulsión (N-03):** el estado se acota a 1 000 correos expulsando solo los más antiguos **con todos sus adjuntos terminales**; nunca se expulsa un `pendiente` (reiniciaría su contador de intentos).
+- **Expulsión (N-03):** el estado se acota a 1 000 correos expulsando solo los más antiguos **con todos sus adjuntos terminales**; nunca se expulsa un `pendiente`. Plazo en el tiempo (F-14): además, se expulsan las entradas terminales de más de **90 días** (alineado con ADR-0005; Proposed).
 - **Pasadas de barrido (N-05):** para que existan reintentos, D debe tener pasadas aunque no llegue correo nuevo (al arrancar y periódicas). Si el nodo IMAP nativo no re-emite correos pendientes, D7 **debe** ser «programación + lectura». Esto lo decide Vidal con los resultados de T2.
 - **Unknown (T2):** si el nodo IMAP marca como leído al leer, antes de entregar. Si solo marca al leer, se usa «no marcar» y el estado por adjunto es el que gobierna, con riesgo R2.
 
 **REQ-012-08.** WHERE un correo se reentrega (reinicio del trigger, correo marcado de nuevo, reintento), THE sistema SHALL no entregar dos veces el mismo adjunto, salvo en las fuentes de duplicado enumeradas aquí.
 - CA: reentregar el mismo correo 3 veces produce un solo documento por adjunto (el estado `entregado` lo corta).
-- **Fuentes de duplicado admitidas (N-03), todas detectadas luego por la regla `duplicate` en revisión (H3):** (1) caída de D o de n8n entre el 202 y la escritura del estado (la ventana es de un adjunto solo si el estado se persiste adjunto a adjunto, REQ-012-25); (2) pérdida o restauración del estado de n8n desde un backup anterior (hasta 7 días, H13) o borrado manual del estado; (3) ejecuciones solapadas, **excluidas** por REQ-012-25 y solo posibles si falla esa exclusión; (4) el mismo PDF llegando legítimamente en correos distintos (reenvío del proveedor), que no es un fallo de D. **Se elimina** la afirmación anterior «como máximo un duplicado» (QA H-01).
-- El estado guarda **hash** de la identidad del correo (SHA-256); el `Message-ID` en claro no se guarda ni se registra (QA H-09).
-- Reconocimiento (R8): ese estado vive en la base de n8n y en las copias de `backup-n8n.sh` (hasta 7 días, H13); contiene hashes y estados, nunca contenido.
+- **Fuentes de duplicado admitidas (N-03, F-06), todas detectadas luego por la regla `duplicate` en revisión (H3):** (1) caída de D o de n8n entre el 202 y la escritura del estado (la ventana es de un adjunto solo si el estado se persiste adjunto a adjunto, REQ-012-25); (2) pérdida o restauración del estado de n8n desde un backup anterior (hasta 7 días, H13) o borrado manual del estado; (3) ejecuciones solapadas, **excluidas** por REQ-012-25 y solo posibles si falla esa exclusión; (4) el mismo PDF llegando legítimamente en correos distintos, que no es un fallo de D; (5) **respuesta perdida tras guardar**: la app guardó el documento pero D no recibió el 202 (tiempo agotado o corte), así que reintenta; se asume por diseño (D no puede distinguirlo de un fallo real, H2). **Se elimina** la afirmación anterior «como máximo un duplicado» (QA H-01).
+- El estado guarda **hash** de la identidad del correo: HMAC-SHA-256 con una **sal propia de la instancia** (Proposed, F-14), no un SHA-256 sin sal; el `Message-ID` en claro no se guarda ni se registra (QA H-09). Un hash es seudónimo, no anónimo.
+- Reconocimiento (R8): ese estado vive en la base de n8n y en las copias de `backup-n8n.sh` (hasta 7 días, H13); contiene hashes, tamaños y estados, nunca contenido. Retención: la del REQ-012-07 (1 000 correos o 90 días), a fijar en el ADR de T10.
 
 **REQ-012-09.** *(Requisito documental, no verificable por test.)* THE buzón SHALL ser **dedicado** a FlowPilot, no el correo personal de nadie.
 - CA: el runbook lo exige. Motivo: si «leído» es parte del estado, una persona que abra el correo lo saca de la cola (R4).
@@ -124,13 +128,14 @@ Leídos en el repo el 2026-12-18 (citas comprobadas por el QA independiente); ni
 ### Privacidad (nDSG)
 **REQ-012-13.** THE datos que D envía a la app SHALL ser solo el PDF y su nombre de archivo; asunto, remitente, cuerpo y `Message-ID` no salen de n8n.
 - CA: el cuerpo de la petición del e2e es byte a byte el adjunto; las únicas cabeceras `x-flowpilot-*` son las tres de REQ-012-05.
-- Test (N-12 de cobertura): T4 comprueba por estructura que el nodo de envío usa el binario del adjunto como cuerpo y solo las tres cabeceras `x-flowpilot-*`; T8 lo comprueba byte a byte.
+- Test (cobertura, `qa-cierres.md` §4): T4 comprueba por estructura que el nodo de envío usa el binario del adjunto como cuerpo y solo las tres cabeceras `x-flowpilot-*`; T8 lo comprueba byte a byte.
 - Nota: el nombre del adjunto queda en `documents.original_name` sin plazo (ADR-0013) y puede contener datos personales; es lo que ya ocurre con subida manual y webhook (`lib/intake.ts:48`) (D3).
 
 **REQ-012-14.** THE logs de D y las ejecuciones guardadas de n8n SHALL contener solo ids, contadores y códigos de la lista fija; nunca remitente, asunto, nombre de adjunto, `Message-ID` en claro ni contenido (constitución §5.4).
 - La retención se fija **por workflow**, en los ajustes del JSON de D, y no con variables globales de n8n que cambiarían el diagnóstico de A y C (ADR-0008, «Consecuencias (−)»): `saveDataSuccessExecution: "none"`, `saveDataErrorExecution: "none"`, `saveManualExecutions: false`, `saveExecutionProgress: false`.
 - Si Vidal prefiere conservar ejecuciones fallidas de D para depurar: máximo **72 h**, con poda explícita, y sabiendo que el backup las conserva hasta 7 días (H13).
 - CA: test de estructura sobre esos cuatro ajustes en el JSON de D; test de estructura de que A y C no cambian.
+- **Canario de datos personales (F-14):** el e2e envía correos con asunto, remitente y nombre de adjunto **sintéticos y reconocibles** y busca esas cadenas, y el secreto, en la tabla de ejecuciones (copia de D con retención), en los logs del contenedor de n8n y en el estado de D. Solo pueden aparecer en el estado los hashes y tamaños de REQ-012-07; cualquier otra aparición es un fallo.
 - Cuerpo y adjuntos en memoria: T2 mide el modo de datos binarios (`N8N_DEFAULT_BINARY_DATA_MODE`) y si algún binario queda en disco; se documenta (Unknown).
 
 **REQ-012-15.** *(Requisito documental, no verificable por test.)* THE retención del correo original SHALL decidirla el dueño del buzón; el runbook recomienda mover o borrar el correo procesado a los 30 días.
@@ -143,6 +148,8 @@ Leídos en el repo el 2026-12-18 (citas comprobadas por el QA independiente); ni
 - Estos errores ocurren **antes** de que exista una ejecución, así que no pueden usar `/api/executions/{id}/failed` (H9). Se avisa por el workflow C vía `/api/engine-errors` con el código como nombre de nodo (el regex lo admite). No se añaden códigos ni rutas a la API (D5). Mecanismo exacto (p. ej. terminar la ejecución de D con error deliberado en un nodo cuyo nombre es el código para disparar C): Proposed, a confirmar en T2.
 - **Limitación declarada (QA N-10):** `/api/engine-errors` solo hace `console.error` del cuerpo (que incluye el nombre del nodo) y `notifyEngineError` envía por ntfy únicamente «ejecución X, workflow Y» (`lib/server/notify.ts:27-29`), **sin el nodo**. Por tanto el código solo es legible en el log de Vercel; el aviso ntfy dice que D falló, no por qué. D5 prohíbe cambiar la API aquí; si Vidal quiere el código en el aviso, es un cambio de API aparte.
 - **Orden (N-04):** D avisa **al final de la pasada, después de persistir el estado** y de haber procesado todos los adjuntos pendientes; el error deliberado que dispara C nunca corta entregas ni escritura de estado. Si el aviso falla, el estado conserva `quarantined` con marca de aviso pendiente y se reintenta en la pasada siguiente.
+- **CA del orden (F-10):** (i) con C caído o el aviso fallando, las entregas pendientes se completan y el estado persiste; (ii) el estado queda escrito aunque la ejecución de D termine con error deliberado (depende de R14, Unknown en T2); (iii) caso e2e en REQ-012-23.
+- **Avisos sin repetición (F-09):** se avisa **una vez por transición** (entrada en pausa por 401, paso a cuarentena); una pausa que sigue activa vuelve a avisar como máximo cada 24 h. C transmite **un solo código por pasada** (`lastNodeExecuted`): si coinciden varios, prioridad `imap_auth_failed` > `imap_connect_failed` > `webhook_unauthorized` > `quarantined`; los demás quedan en el estado y se avisan en la pasada siguiente.
 - Descartes silenciosos (`sender_not_allowed`, `attachment_not_pdf`): no avisan; se **cuentan** en el estado y el runbook dice cómo consultarlos y que una factura legítima de un proveedor que cambia de dominio se perdería de vista (QA H-10). Aviso opcional por ntfy queda fuera de alcance.
 
 **REQ-012-17.** *(Provisional hasta T2.)* IF el servidor IMAP no responde o rechaza las credenciales, THEN THE workflow D SHALL no saturar ni bloquear la cuenta, y SHALL avisar por C tras 3 fallos seguidos.
@@ -178,28 +185,35 @@ Leídos en el repo el 2026-12-18 (citas comprobadas por el QA independiente); ni
 - CA: A y C pasan intactos con las reglas actuales.
 
 **REQ-012-23.** THE prueba e2e SHALL ejecutarse sin red externa: GreenMail + n8n + un servidor HTTP local que implementa el contrato del webhook con `verifySignature` y registra solo longitud, SHA-256 y cabeceras.
-- Casos mínimos: correo **sin** `Message-ID` (dos distintos, y el mismo reentregado); **entrega colgada** (el doble tarda más que el intervalo de pasada: una sola entrega, REQ-012-25); **caída breve de la app** que no manda la cola a cuarentena y se recupera (REQ-012-24); **rescate desde cuarentena** (REQ-012-26); estado persistido tras reiniciar n8n; 1 PDF válido → 202; 3 PDF distintos; mismo PDF dos veces en el mismo correo; dos correos con el mismo PDF en ráfaga; sin PDF; adjunto no PDF; remitente no permitido; `From` con nombre visible falso; `Authentication-Results` fail/ausente/inyectada; PDF de 5 MB (cuarentena sin reintento); correo con PDF grande + PDF válido (el válido se entrega una vez y el grande no se reintenta); firma rechazada; servidor devolviendo 500 y 429; servidor caído y vuelto a levantar; GreenMail caído y vuelto a levantar; búsqueda del secreto en ejecuciones (copia de D con retención) y en logs del contenedor de n8n tras un fallo (REQ-012-06); cuerpo de la petición byte a byte igual al adjunto y solo las tres cabeceras `x-flowpilot-*` (REQ-012-13).
+- Casos mínimos: correo **sin** `Message-ID` (dos distintos, y el mismo reentregado); **entrega colgada** (el doble tarda 90 s por adjunto, con 5 adjuntos, y se lanza otra pasada a los 6 min: una sola entrega por adjunto, REQ-012-25); **reinicio de n8n con el cerrojo tomado**: la entrada se reanuda en menos del TTL del cerrojo; **caída breve de la app** que no manda la cola a cuarentena y se recupera (REQ-012-24); **pausa por 401 de más de 24 h** (fuente desactivada) y reanudación: ningún adjunto va a cuarentena (REQ-012-24); **orden aviso → estado** (REQ-012-16): C caído, entregas completas y estado persistido; **bytes descargados** con un adjunto en espera (REQ-012-07); **rescate** (REQ-012-26); estado persistido tras reiniciar n8n; **canario de datos personales** (REQ-012-14); 1 PDF válido → 202; 3 PDF distintos; mismo PDF dos veces en el mismo correo (un envío); dos correos con el mismo PDF en ráfaga (dos envíos, ambos 202); sin PDF; adjunto no PDF; remitente no permitido; `From` con nombre visible falso; `Authentication-Results` fail/ausente/inyectada; PDF de 5 MB (cuarentena sin reintento); correo con PDF grande + PDF válido (el válido se entrega una vez y el grande no se reintenta); firma rechazada; servidor devolviendo 500 y 429; servidor caído y vuelto a levantar; GreenMail caído y vuelto a levantar; búsqueda del secreto en ejecuciones (copia de D con retención) y en logs del contenedor de n8n tras un fallo (REQ-012-06); cuerpo de la petición byte a byte igual al adjunto y solo las tres cabeceras `x-flowpilot-*` (REQ-012-13).
 - El script de e2e vive en `scripts/`, ámbito que `AGENTS.md` no asigna a `qa` (`tests/**`): **requiere reparto**. Se lanza con `npm run test:email-e2e`, fuera del CI por defecto (necesita Docker y n8n). Incorporarlo a CI queda como decisión posterior. Nunca habla con Supabase, Vercel ni un buzón real.
 
-**REQ-012-24.** THE workflow D SHALL poner en **cuarentena** un adjunto solo cuando incumpla un límite no recuperable (`attachment_too_large`) o cuando falle de forma **transitoria** tras agotar a la vez **un mínimo de 5 intentos y un plazo mínimo de 24 h** desde su primer fallo (N-02).
-- Entre intentos de un mismo adjunto, espera creciente (1, 2, 4, 8 … hasta 60 min). Los intentos solo cuentan en fallos transitorios propios de ese adjunto; 429 y 401 no cuentan (REQ-012-07).
-- **Caída de la app (N-02):** si en una misma pasada fallan transitoriamente **3 adjuntos distintos**, D la considera caída de la app: detiene la pasada **sin contar intento a ninguno** (como el worker, que libera sin consumir intento, REQ-B2-03) y reintenta con la espera creciente. Una caída breve de Vercel o Supabase nunca manda la cola a cuarentena ni marca correos como leídos.
-- Cuarentena = el adjunto pasa a `cuarentena`, el correo se marca leído solo cuando todos sus adjuntos son terminales, se registra `quarantined` con el código de causa y se avisa por C (orden de REQ-012-16). El correo **sigue en el buzón**.
-- Valores de 5 intentos, 24 h, 60 min y 3 adjuntos: Proposed, a confirmar con Vidal en la aprobación.
+**REQ-012-24.** THE workflow D SHALL poner en **cuarentena** un adjunto solo cuando incumpla un límite no recuperable (`attachment_too_large`) o cuando lleve **24 h de fallos transitorios** desde su `primer_fallo` (N-02, F-02, F-03).
+- **El plazo no corre durante una pausa:** al salir de una pausa por 401 (primer 202 tras la pausa) y al rescatar (REQ-012-26), `primer_fallo` y la espera creciente de los adjuntos afectados se **reinician**. Así, una fuente desactivada 30 h y reactivada no manda a cuarentena un adjunto que ya tenía un fallo anotado.
+- Entre intentos de un mismo adjunto, espera creciente (1, 2, 4, 8 … hasta 60 min). 429 y 401 no anotan fallo (REQ-012-07).
+- **Se elimina la regla «3 adjuntos = caída de la app»** de la versión anterior (F-03): chocaba con persistir tras cada adjunto, no se podía evaluar con «un adjunto por ejecución» y, si fallaban 3 adjuntos por su propio contenido, dejaba sin entregar a los válidos. Una caída de menos de 24 h ya no manda nada a cuarentena por el plazo.
+- **Los «5 intentos» de la versión anterior se proponen eliminar** (F-03, simulación): con esas esperas se alcanzan en unos 15 min, así que nunca ataban y solo mandaba el plazo de 24 h. Queda como Propuesta (D10); la alternativa descartada es conservar «5 intentos y 24 h».
+- Cuarentena = el adjunto pasa a `cuarentena`, el correo se marca leído solo cuando todos sus adjuntos son terminales, se registra `quarantined` con el código de causa y se avisa por C (orden y límites de REQ-012-16). El correo **sigue en el buzón**.
+- Valores de 24 h y 60 min (y los 90 días del estado): Proposed, a confirmar con Vidal.
 - CA: un PDF grande + un PDF válido no generan bucle: el válido se entrega una vez, el grande va a cuarentena en la primera pasada, el correo se marca leído y no se vuelve a tocar.
-- CA: un 5xx persistente en un adjunto produce, como máximo, un intento por cada espera creciente (nunca más de 60/min por fuente) y solo llega a cuarentena pasadas 24 h y 5 intentos.
+- CA: un 5xx persistente en un adjunto produce un intento por cada espera creciente (nunca más de 60/min por fuente) y solo llega a cuarentena pasadas 24 h (en test, el plazo se reduce a segundos por configuración).
 - CA: app caída 10 min con 20 adjuntos pendientes: ninguno va a cuarentena y todos se entregan al volver.
+- CA: un adjunto con un fallo, pausa por 401 de 30 h, reanudación y 4 fallos rápidos **no** va a cuarentena.
 
-**REQ-012-25.** THE workflow D SHALL ejecutar **una sola pasada a la vez** por buzón y SHALL persistir el estado **tras cada adjunto entregado**, antes de enviar el siguiente (N-03).
-- La exclusión mutua la fija T2 (concurrencia 1 del workflow, cerrojo con caducidad mayor que el `timeout` de 300 s, o equivalente). Si T2 muestra que n8n solo persiste el estado al terminar la ejecución, D procesa **un adjunto por ejecución** para que «terminar» y «persistir» coincidan.
-- CA e2e: una entrega colgada (el doble responde tras 90 s) con una segunda pasada lanzada mientras tanto: el adjunto se entrega **una sola vez**.
-- CA e2e: reiniciar n8n entre dos adjuntos de un correo no reentrega el primero.
-- Unknown (T2): concurrencia, cuándo persiste n8n el estado estático, y si la persistencia ocurre en ejecuciones que terminan con error.
+**REQ-012-25.** THE workflow D SHALL ejecutar **una sola pasada a la vez** por buzón, **con cerrojo por la pasada completa** (lectura, filtrado, entrega, persistencia y aviso), y SHALL persistir el estado **tras cada adjunto** (entregado o fallo anotado), antes de enviar el siguiente (N-03).
+- **Cerrojo con latido (F-01):** caducidad (TTL) ≥ 300 s + margen (Proposed: 360 s), **renovada antes de cada envío y tras cada adjunto**. Si D muere, el cerrojo caduca en menos de un TTL y la entrada **no queda bloqueada** más que eso.
+- **Pasada acotada (F-01):** como máximo 10 adjuntos **y un presupuesto de 15 min** (Proposed); lo que no quepa queda `pendiente` para la pasada siguiente. Con el `timeout` de 300 s por llamada, 10 adjuntos podrían tardar unos 50 min si no se acotara.
+- La exclusión mutua concreta la fija T2 (concurrencia 1 del workflow o cerrojo en el estado). Si T2 muestra que n8n solo persiste el estado al terminar la ejecución, D procesa **un adjunto por ejecución**; entonces el cerrojo de la pasada completa se sustituye por un cerrojo por ejecución y el presupuesto aplica entre ejecuciones.
+- CA e2e: pasada de 5 adjuntos con respuesta de 90 s cada uno y una segunda pasada lanzada a los 6 min: ningún adjunto se entrega dos veces.
+- CA e2e: reiniciar n8n con el cerrojo tomado no bloquea la entrada más de un TTL y no reentrega lo ya entregado.
+- Unknown (T2): concurrencia, cuándo persiste n8n el estado estático, y si lo persiste en ejecuciones que terminan con error.
 
-**REQ-012-26.** THE sistema SHALL permitir **rescatar desde cuarentena** un adjunto o una pausa por 401 sin tocar la base de la app.
-- Mecanismo: el runbook describe cómo devolver un adjunto a `pendiente` con el contador a cero (editando el estado de D, o marcando el correo no leído y borrando su entrada, según lo que T2 confirme posible) y cómo reanudar una pausa.
-- CA e2e: un adjunto en cuarentena por fuente desactivada, tras reactivar la fuente y rescatar, se entrega una vez.
-- Mientras tanto, la vía manual: subir el PDF desde `/panel/[id]` (propietario y editor).
+**REQ-012-26.** THE sistema SHALL permitir **rescatar desde cuarentena** un adjunto y **reanudar una pausa por 401** sin tocar la base de la app.
+- **Cuarentena por tamaño o por plazo agotado:** rescate = devolver el adjunto a `pendiente` con `primer_fallo` y espera reiniciados (REQ-012-24). Una cuarentena por tamaño solo se rescata si ha subido el tope efectivo; si no, la vía es subir el PDF desde `/panel/[id]` (propietario y editor).
+- **Pausa por 401:** se reanuda **sola** con la prueba cada 15 min en cuanto la app responde 202 (REQ-012-07); el rescate manual solo **adelanta** esa prueba. Una pausa **no** produce cuarentena (se corrige la contradicción de la versión anterior, F-05).
+- **Mecanismo (Unknown hasta T2):** editar el estado estático de D. **Plan B:** una ejecución manual de D con parámetro `rescatar` y la lista de claves, si T2 muestra que el estado no es editable. El runbook indica **pausar o desactivar D antes de editar** el estado, porque si una pasada escribe a la vez gana la última escritura (F-11).
+- CA e2e (a): un adjunto en cuarentena por plazo agotado (plazo de test de segundos y app caída), con la app ya recuperada y tras rescatar, se entrega **una sola vez**.
+- CA e2e (b): con la fuente desactivada, D entra en pausa por 401 y avisa una vez; al reactivar la fuente, se reanuda sola sin rescate y sin cuarentena.
 
 ## Qué se necesita del buzón real (Pending, lo aporta Vidal)
 Nada de esto se pide ni se guarda en el repo. Los valores van solo a `docker/.env` (permisos `600`) o al mecanismo de configuración que fije T2, y se importan a n8n con `n8n:bootstrap`.
@@ -237,10 +251,11 @@ Fuera de alcance con D6-a. Coste conocido (QA H-12): la lista de documentos most
 | Caso | Comportamiento |
 |---|---|
 | Correo sin adjuntos | Terminal al leerlo; se marca leído; nada se entrega |
-| Correo sin `Message-ID` o con uno repetido | Identidad por `UIDVALIDITY + UID` o por cabeceras estables más el SHA-256 del adjunto (REQ-012-07) |
-| Caída breve de la app (minutos) | Pasada detenida sin contar intentos; sin cuarentena (REQ-012-24) |
-| Entrega colgada mientras llega otra pasada | Una sola pasada a la vez (REQ-012-25) |
-| Mismo PDF dos veces en un correo, o en ráfaga | Un solo envío por SHA-256 (REQ-012-05); el resto `descartado`. Si el original va a cuarentena, el duplicado no se entrega: es el mismo contenido y se rescata con el original (N-09) |
+| Correo sin `Message-ID` o con uno repetido | Identidad por `UIDVALIDITY + UID` o por cabeceras estables, con el nivel guardado en la entrada (REQ-012-07) |
+| Caída de la app (minutos u horas, < 24 h) | Cada adjunto sigue `pendiente` con espera creciente; sin cuarentena (REQ-012-24) |
+| Entrega colgada mientras llega otra pasada | Cerrojo con latido; una sola pasada a la vez (REQ-012-25) |
+| Mismo PDF dos veces **en un correo** | Un solo envío por SHA-256 (REQ-012-05); el resto `descartado`. Si el original va a cuarentena, el duplicado no se entrega y se rescata con el original (N-09) |
+| Mismo PDF en dos correos distintos | Se entregan los dos, con firmas distintas; `duplicate` lo marca en revisión (REQ-012-05) |
 | PDF protegido o corrupto | Se entrega; la app lo reintenta 4 veces y termina `fallido` (H10). Visible en Ejecuciones |
 | PDF escaneado sin texto | Se entrega; revisión con `no_text_layer` (spec 006) |
 | PDF > tope + PDF válido en el mismo correo | El válido se entrega; el grande a cuarentena; correo marcado; sin bucle |
@@ -249,7 +264,7 @@ Fuera de alcance con D6-a. Coste conocido (QA H-12): la lista de documentos most
 | Correo >20 MB en total | Unknown el límite de memoria de n8n; T2 fija un tope de bytes por pasada |
 | Reloj de n8n desfasado más de 300 s | 401; `webhook_unauthorized` y aviso |
 | Secreto rotado en el panel | 401 hasta actualizar el secreto donde lo guarde quien firme; el runbook lo cubre |
-| Fuente desactivada o secreto rotado | 401: el adjunto sigue `pendiente` sin contar intento; tras 3 pasadas D se pausa y avisa; se reanuda al corregir (REQ-012-07, -26); nunca cuarentena por 401 |
+| Fuente desactivada o secreto rotado | 401: la pasada se corta; tras 3 pasadas D se pausa, avisa una vez y prueba cada 15 min; se reanuda sola al corregir (REQ-012-07, -26); ni cuarentena ni plazo corriendo durante la pausa (REQ-012-24) |
 | Dos instancias de n8n sobre el mismo buzón | Prohibido por runbook (R5) |
 | Proveedor legítimo que cambia de IBAN | La app marca `iban_changed`; D no lo evalúa |
 | Proveedor que cambia de dominio | `sender_not_allowed` silencioso; se cuenta (REQ-012-16) |
@@ -273,7 +288,7 @@ Fuera de alcance con D6-a. Coste conocido (QA H-12): la lista de documentos most
 8. **Buzón real:** nada hasta que Vidal lo pida; prueba manual con un correo propio.
 
 ## Decisiones de Vidal
-La columna «Decisión» es **Propuesta**: no vale hasta que Vidal la apruebe. **D1 y D7 no se deciden hasta tener los resultados de T1 y T2.**
+La columna «Decisión» es **Propuesta**: no vale hasta que Vidal la apruebe. **D1 y D7 no se deciden hasta tener los resultados de T1 y T2.** D10 (cuarentena) y D9 también son de Vidal.
 
 | # | Pregunta | Decisión | Alternativa descartada |
 |---|---|---|---|
@@ -285,6 +300,7 @@ La columna «Decisión» es **Propuesta**: no vale hasta que Vidal la apruebe. *
 | D6 | ¿Tipo de fuente `email` y remitentes en la base? | **Propuesta: no.** `kind='webhook'`, remitentes en la configuración de n8n, cero migraciones; coste conocido: origen «Webhook» en la lista | Migración aditiva con `kind='email'`, columna de remitentes y selector DE/EN/ES |
 | D7 | ¿Cómo se lanza la lectura? | **Propuesta: depende de T2.** Programación + lectura es **obligatoria** si el nodo IMAP nativo no re-emite correos pendientes (sin pasadas de barrido no hay reintentos, REQ-012-07); nodo nativo solo si T2 demuestra que cumple REQ-012-07, -17 y -25 | Fijarlo ya sin conocer el nodo |
 | D8 | ¿OAuth para Microsoft 365 o Gmail? | **Propuesta: fuera de alcance**; contraseña de aplicación; si el buzón real lo exige, nueva decisión | Implementar OAuth sin buzón real que probar |
+| D10 | ¿Cuándo va un adjunto a cuarentena por fallos transitorios? | **Propuesta: solo por plazo de 24 h de fallos desde el primer fallo, que no corre durante pausas; sin mínimo de intentos y sin la regla «3 adjuntos = caída»** | Mantener «5 intentos y 24 h» más la regla de 3 adjuntos: los 5 intentos nunca atan (~15 min) y la regla de 3 deja sin entregar a los válidos |
 | D9 | ¿Qué hacer con las ejecuciones fallidas de D? | **Propuesta: no guardarlas** (`none`); diagnóstico por códigos y C | Guardarlas ≤ 72 h para depurar: más cómodo, más datos personales y 7 días en backups |
 
 ### Trade-offs de D1
@@ -310,27 +326,34 @@ Anotadas, **no resueltas**; Vidal decide.
 | Migraciones aditivas | ADR-0012 §2 (`docs/adr/0012-mvp-orquestado.md:11`): Claude aplica en Zúrich, sin preguntar, las que «solo añaden objetos», e informa después | `AGENTS.md` regla 5 (línea 10): nunca aplicar migraciones en remoto sin petición explícita. Además, ampliar un CHECK no es solo añadir. **Se reconoce la contradicción y no se elige**: con D6-a no hace falta migración | D6 |
 | Test de estructura de workflows | `tests/unit/n8n-workflows.test.ts:38-43`: todo nodo HTTP de cualquier workflow usa el token de servicio | D llama a un webhook con firma | REQ-012-22 |
 | «Errores con código de lista fija» | ADR-0008:14-15 y `failureCodes` (`orchestration.ts:8`): 3 códigos ligados a una ejecución | Los fallos de entrada ocurren antes de que exista ejecución | REQ-012-16, D5 |
+| Reintentos en un solo sitio | ADR-0008:4 y «Consecuencias (+)»: «reintenta la cola» y la política de reintentos «vive en un solo sitio»; sin reintentos dentro de n8n | D reintenta y pone en cuarentena **antes** de que exista ejecución ni job en la cola (REQ-012-07, -24); no hay cola de la app que lo haga. No se resuelve: se justifica en el ADR de T10 (reintento de entrada, previo a toda ejecución) | REQ-012-24 |
 | Constitución §4.4 | La app no depende de n8n para guardar datos | Aquí n8n es la **entrada**: sin n8n no entra nada nuevo; el correo espera en el buzón | REQ-012-07 |
 | Comentario de `pdf-text.ts:46` | «el proveedor lo trata como documento sin texto» | `MEMORY.md:78` y spec 006: la excepción se propaga y reintenta (confirmada por el QA, H-17) | Solo documental; lo corrige quien toque ese archivo |
 | Límite de tamaño | `WEBHOOK_MAX_FILE_MB` por defecto 10 y bucket de 10 MB (`document_intake.sql:322`) | Tope efectivo en Vercel: 4 MB (`lib/env.ts:68`) | REQ-012-04 usa 4 MB |
 
-## Cierre de la 2.ª revisión (`qa-cierres.md`)
-Solo se marca «Corregido en el texto» lo que ya está escrito arriba; todo lo que dependa de n8n 2.46.2 sigue **Unknown hasta T2**.
+## Cierre de la 2.ª revisión (`qa-cierres.md`) y 3.ª pasada (`qa-tercera-pasada.md`)
+Solo se marca «Corregido en el texto» lo que ya está escrito arriba; todo lo que dependa de n8n 2.46.2 sigue **Unknown hasta T2**. Las etiquetas N-xx son las de `qa-cierres.md`.
 
 | Hallazgo | Estado | Dónde |
 |---|---|---|
-| N-01 `Message-ID` ausente o repetido | Corregido en el texto | REQ-012-07 (clave), caso límite y CA |
-| N-02 5 ciclos ≈ 5 min, 401 y 429, recuperación | Corregido en el texto; los valores (5 intentos, 24 h, 3 adjuntos) son Propuesta | REQ-012-07, -24, -26 |
-| N-03 solapamiento, persistencia y fuentes de duplicado | Corregido en el texto; mecanismo y persistencia de n8n, Unknown | REQ-012-08 (4 fuentes), -25 |
-| N-04 orden aviso por C y estado | Corregido en el texto | REQ-012-16 |
+| N-01 `Message-ID` ausente o repetido; F-04, F-08 | Corregido en el texto: clave con tamaño (sin SHA-256), tres niveles guardados con la entrada, sin descarga de adjuntos en espera | REQ-012-07 |
+| N-02 plazo, 401 y 429, recuperación; F-02, F-03 | Corregido en el texto: plazo de 24 h que no corre durante pausas, sin regla de 3 adjuntos; los valores son **Propuesta** (D10) | REQ-012-07, -24 |
+| N-03 solapamiento y fuentes de duplicado; F-01, F-06 | Corregido en el texto: cerrojo con latido por pasada completa, pasada acotada, cinco fuentes de duplicado. Mecanismo y persistencia de n8n, Unknown | REQ-012-08, -25 |
+| N-04 orden aviso por C y estado; F-10 | Corregido en el texto con CA y caso e2e (el CA (ii) depende de R14, Unknown) | REQ-012-16, -23 |
 | N-05 «ciclo» presupone sondeo | Corregido en el texto: «pasada» y D7 dependiente de T2 | Vocabulario, REQ-012-07, -17, -18, D7 |
-| D1 (d) sin tarea; REQ-12 y -22 presuponían (a) | Corregido en el texto: CA neutrales; elegir (d) o (b) **reabre el plan como 012-bis** | REQ-012-12, -22, D1, `plan.md` |
 | N-06 CA vacuo con retención `none` | Corregido en el texto | REQ-012-06 |
-| N-07 y N-08 test de estructura y `WORKFLOW_IDS` | Corregido en el texto | REQ-012-21, -22 |
-| N-09 dedupe intra-correo | Documentado | REQ-012-07, caso límite |
-| N-10 el aviso por C no lleva el código | **Limitación declarada**, no resuelta (D5 prohíbe tocar la API) | REQ-012-16 |
-| N-11 orden T1/T2 y sincronía del módulo | Corregido en el texto: buzón de test primero, test de sincronía | Validación, `tasks.md` |
+| N-07 REQ-12 y -22 presuponían (a); (d) sin tarea | Corregido en el texto: CA neutrales; elegir (d) o (b) **reabre el plan como 012-bis** | REQ-012-12, -22, D1, `plan.md` |
+| N-08 test de estructura y `WORKFLOW_IDS` | Corregido en el texto | REQ-012-21, -22 |
+| N-09 dedupe y contradicción REQ-05 frente a REQ-07/08; F-07 | Corregido en el texto: dedupe solo dentro del correo | REQ-012-05, -07, -23, casos límite |
+| N-10 el aviso por C no lleva el código | **Limitación declarada**, no resuelta (D5 prohíbe tocar la API); F-09 limita avisos repetidos | REQ-012-16 |
+| N-11 orden T1/T2 y sincronía del módulo | Corregido en el texto | Validación, `tasks.md` |
 | N-12 varias `Authentication-Results` | Corregido en el texto | REQ-012-11 |
+| F-05 REQ-26 contradice REQ-07 | Corregido en el texto: pausa 401 sin cuarentena, CA en dos casos; mecanismo de rescate **Unknown** con plan B | REQ-012-26 |
+| F-11 rescate mientras corre una pasada | Corregido en el texto (runbook: pausar D antes de editar) | REQ-012-26 |
+| F-12 ADR-0008 reintentos en un solo sitio | Anotado en «Diferencias detectadas», sin resolver | Diferencias, ADR de T10 |
+| F-13 tareas | Corregido en `tasks.md` | `tasks.md` |
+| F-14 canario de datos personales, plazo y sal del estado | Corregido en el texto; sal y 90 días son Propuesta | REQ-012-08, -14 |
+| F-15 referencias N-xx | Corregidas | Esta tabla y REQ-012-13 |
 | REQ-012-12, -13, -19 sin test; T8 en `scripts/` | Corregido en el texto | Validación punto 7, REQ-012-23, `tasks.md` |
 
 ## Cierre de hallazgos del QA (1.ª revisión)
@@ -345,7 +368,7 @@ Solo se marca «Corregido en el texto» lo que ya está escrito arriba; todo lo 
 | H-07 | REQ-012-21: variables opcionales, D inactivo, regresión |
 | H-08 | REQ-012-16 (`imap_auth_failed` añadido, lista cerrada) y -17 (provisional hasta T2) |
 | H-09 | REQ-012-08: hash del `Message-ID`, acotado, reconocido en backups |
-| H-10 a H-18 | Descartes silenciosos y tope de bytes por ciclo (REQ-012-16, -18); bytes decodificados (-04); coste de UI en D6; EARS: REQ-012-09 y -15 marcados documentales; REQ-012-12 complementado; «segundo buzón» sin CA; citas `route.ts:56-57` y `service-auth.ts:29` corregidas |
+| H-10 a H-18 | Descartes silenciosos y tope de bytes por pasada (REQ-012-16, -18); bytes decodificados (-04); coste de UI en D6; EARS: REQ-012-09 y -15 marcados documentales; REQ-012-12 complementado; «segundo buzón» sin CA; citas `route.ts:56-57` y `service-auth.ts:29` corregidas |
 
 ## Riesgos
 | # | Riesgo | Estado | Respuesta |
@@ -364,11 +387,13 @@ Solo se marca «Corregido en el texto» lo que ya está escrito arriba; todo lo 
 | R12 | Spec sin implementar ni ejecutar | Verified | Todo es diseño; nada se ha corrido |
 | R14 | n8n persiste el estado estático solo al terminar la ejecución, o no en ejecuciones con error | Unknown | REQ-012-25: un adjunto por ejecución si T2 lo confirma |
 | R15 | Pasadas solapadas duplican entregas | Unknown (concurrencia de n8n) | REQ-012-25 y e2e de entrega colgada |
-| R16 | Valores de reintento y plazo (5 intentos, 24 h) mal calibrados | Proposed | Vidal los confirma al aprobar; configurables |
+| R16 | Valores de plazo y espera (24 h, 60 min), del presupuesto de pasada (15 min), del TTL del cerrojo (360 s) y del estado (90 días) mal calibrados | Proposed | Vidal los confirma al aprobar; configurables; en test se reducen |
+| R17 | n8n no permite leer solo la estructura del mensaje: cada pasada descargaría adjuntos en espera (≈ 5,7 GB/día con un PDF de 4 MB y una pasada por minuto) | Unknown | REQ-012-07: plan B de pasadas solo cuando vence un adjunto |
+| R18 | El latido del cerrojo depende de poder escribir el estado a mitad de ejecución | Unknown | T2; si no, un adjunto por ejecución (REQ-012-25) |
 | R13 | El cuerpo del correo pasa por memoria de n8n | Unknown | T2; documentado como limitación (REQ-012-01) |
 
 ## Plan y tareas
-Ver `plan.md` y `tasks.md` (10 tareas en dos fases; la fase 2 no empieza hasta que Vidal decida D1).
+Ver `plan.md` y `tasks.md` (10 tareas en dos fases; la fase 2 no empieza hasta que Vidal decida D1 y D7).
 
 ---
 © 2026 VIDAL ECOSYSTEM.

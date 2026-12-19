@@ -1,9 +1,9 @@
 # Spec 011 · QR-factura suiza: leer y cruzar
 
-- **Estado:** Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal. Sin implementar.
-- **Agente:** `architect`. **Fecha:** 2026-12-18 (revisión tras `qa-especificacion.md` y `qa-cierres.md`).
+- **Estado:** Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal. Sin implementar.
+- **Agente:** `architect`. **Fecha:** 2026-12-19 (revisión tras `qa-especificacion.md`, `qa-cierres.md` y `qa-tercera-pasada.md`).
 - **Viene de:** Hoja de ruta Fase A (S011). Spec 004 (reglas, `iban_qr`, REQ-B4-06), spec 005 (revisión, REQ-B5-03/04), spec 006 (fallo técnico ≠ sin datos), ADR-0005, ADR-0008, ADR-0010, ADR-0012, ADR-0014; constitución §4.1, §4.2, §5. **Comparte `lib/validation/schema.ts` con la spec 010** (ver §7, D13).
-- **Estudio técnico:** [`estudio-tecnico.md`](./estudio-tecnico.md). **QA independiente:** [`qa-especificacion.md`](./qa-especificacion.md) (1.ª) y [`qa-cierres.md`](./qa-cierres.md) (2.ª). Cierre de hallazgos en §12.
+- **Estudio técnico:** [`estudio-tecnico.md`](./estudio-tecnico.md). **QA independiente:** [`qa-especificacion.md`](./qa-especificacion.md) (1.ª) y [`qa-cierres.md`](./qa-cierres.md) (2.ª) y [`qa-tercera-pasada.md`](./qa-tercera-pasada.md) (3.ª). Cierre de hallazgos en §12.
 - **Etiquetas:** Verified · Implemented · Proposed · Pending · Unknown.
 
 ## 1. Objetivo
@@ -15,7 +15,7 @@ Lo que el sistema afirma con `absent` es solo: «ningún QR `SPC` decodificado e
 
 | Opción | Coste 0 | nDSG | Vercel Hobby | Mantenimiento | Veredicto |
 |---|---|---|---|---|---|
-| A1 · Servidor, imágenes embebidas, `pdfjs-dist` + `jsqr`, sin canvas | Sí | Sí | **Sí** en teoría (+0,4 MB); Unknown medido en Vercel | Bajo | **Recomendada**, con límites forzables (REQ-011-03) y aislamiento (REQ-011-44, D11) |
+| A1 · Servidor, imágenes embebidas, `pdfjs-dist` + `jsqr`, sin canvas, con prefiltro `pdf-lib` (D14) | Sí | Sí | **Sí** en teoría (+0,4 MB de `jsqr`; `pdf-lib` 19,4 MB desempaquetados); Unknown medido en Vercel | Bajo-medio | **Recomendada**, con límites forzables (REQ-011-03, 46) y aislamiento (REQ-011-44, D11) |
 | A2 · Rasterizar con `@napi-rs/canvas` (ya en `package-lock.json` como opcional de `pdfjs-dist`, v1.1.1) | Sí | Sí | Unknown (35 MB nativos) | Medio | Opción de D4 |
 | A3 · Pintar rectángulos vectoriales a mano (JS puro) | Sí | Sí | Sí en teoría | Medio-alto | Opción de D4 |
 | A4 · Rasterizador WASM `@hyzyla/pdfium` (MIT, 14 MB; `mupdf` descartado por AGPL-3.0) | Sí | Sí | Unknown | Medio | Opción de D4; no medida |
@@ -25,9 +25,10 @@ Lo que el sistema afirma con `absent` es solo: «ningún QR `SPC` decodificado e
 
 - **Verified (spike y repetición independiente de QA):** jsQR decodifica el payload sintético desde PNG y desde un PDF con imagen embebida sin canvas (74 ms spike; 24–95 ms QA), con UTF-8/ECI y cruz aproximada. Un QR vectorial no produce imagen en pdf.js.
 - **Verified (QA 1.ª y 2.ª, medido):** `maxImageSize: 4_000_000` evita decodificar una imagen de 12000×12000 (2 010 ms y 944 MB sin límite → 60 ms y 102 MB con límite). **Pero** una imagen omitida por `maxImageSize` **no aparece** en la lista de operadores (QA 2.ª, R2).
-- **Verified (esta revisión, `n1.mjs` en `/tmp/claude-0/s/847178001754/scratchpad/qa011b/`, pdfjs-dist 6.5.438):** con `maxImageSize: -1` la imagen produce `save, transform, dependency, paintImageXObject, restore` (5 operadores); con `maxImageSize: 4_000_000` y una imagen mayor, pdf.js deja `save, transform, restore` (3 operadores): **un «hueco» observable** sin paint. En los 10 PDFs de `tests/eval/fixtures` se cuentan 0 huecos (`n1b.mjs`). El patrón es comportamiento interno de pdf.js: lo fija un test de comportamiento (REQ-011-03) y puede cambiar con otra versión.
+- **Verified (2.ª y 3.ª pasada):** una imagen omitida por `maxImageSize` no emite su operador. Con `q cm /I Do Q` pelado pdf.js deja `save, transform, restore` (un «hueco»), pero el hueco **no es fiable**: sin `q`, con `gs`, con color de relleno, con un segundo `cm` o con `clip` la imagen de más de 4 Mpx desaparece **sin dejar rastro**, y un `q cm Q` vacío legítimo da un falso hueco (3.ª pasada, `t1.mjs` y `t2.mjs` en `/tmp/claude-0/s/847178001754/scratchpad/qa011c/`). **El hueco se descarta como mecanismo** (REQ-011-46).
+- **Verified (3.ª pasada, repetido en esta revisión con `pre.mjs`):** un prefiltro con `pdf-lib` lee `Width` y `Height` de los XObject de imagen antes de abrir pdf.js (4–11 ms, ≈ 60–67 MB de RSS por PDF) y detecta una imagen de 5000×5000 se pinte como se pinte (casos `huge`, `bare`, `gs`, `a12k`, `a4k`). Con `zlib.inflateSync(buf, { maxOutputLength })` y un tope de 1 MB inflado también marca los PDFs vectoriales de 100 000 y 300 000 operadores; el de 50 000 pasa (832 KB inflado) y cuesta 185 MB.
 - **Verified (QA 2.ª, R4):** jsQR es síncrono y su coste depende del contenido: 4 Mpx en blanco 123 ms; ruido aleatorio 9,2 s; damero de 1 px **43,1 s** (2 Mpx: 7,3 s; 1 Mpx: 2,8 s). El modelo «≈ 0,05 s/Mpx» de la primera versión era **falso** y se elimina.
-- **Verified (QA 2.ª, R5):** `getOperatorList` sin tope en un PDF vectorial: 683 KB → 300 000 operadores, 1,6 s, **415 MB**; 3,4 MB → 1 500 000 operadores, **7,7 s y 1,57 GB**. El mismo PDF con `getTextContent` (lo que ya hace `local`) cuesta 0,8 s y 174 MB. Un tope de bytes no acota esto (un contenido repetitivo comprime mucho).
+- **Verified (2.ª y 3.ª pasada, R5):** `getOperatorList` sin tope en un PDF vectorial: 117 KB (50 000 operadores) → 0,31 s y 185 MB; 231 KB (100 000) → 233 MB; **687 KB (300 000) → 1,46 s y 432 MB** (la 2.ª pasada midió 415 MB con 683 KB; vale la cifra de la 3.ª); 3,4 MB (1 500 000) → 7,7 s y 1,57 GB. El mismo PDF con `getTextContent` cuesta 0,8 s y 174 MB. Un tope de bytes comprimidos no lo acota; un tope de bytes **inflados** sí (REQ-011-46).
 - **Unknown:** Vercel Hobby (tiempo, memoria, `maxDuration`, bundle); disponibilidad de `worker_threads` y si `resourceLimits` cubre la memoria de `ArrayBuffer`; QR de generadores reales, JPX/JBIG2, QR girados; cruz suiza oficial; todo lo normativo de SIX (§4).
 - **Recomendación:** A1 con límites forzables y aislamiento del lector (D11), con «no se pudo comprobar» como estado visible. Si T1/T2/T10 miden que no cabe o que el vectorial es habitual: A3, luego A4 (D4).
 
@@ -79,29 +80,40 @@ Texto UTF-8, un elemento por línea, separador `LF` o `CRLF` (un `CR` suelto no)
 - CA: un formato no soportado (p. ej. un fixture JPX o JBIG2; comportamiento Unknown hasta T6) nunca produce `absent`: produce `unreadable/unsupported_image`.
 - CA: ninguna dependencia nueva de producción incluye binarios nativos.
 
-**REQ-011-03.** THE lector SHALL imponer límites **antes de decodificar** y SHALL contar como «no examinado» todo lo que no pudo mirar. Mecanismos (todos Verified salvo lo indicado):
+**REQ-011-03.** THE lector SHALL imponer límites **antes de decodificar** y SHALL tratar como no examinado todo lo que no pudo mirar. **Regla explícita: toda imagen que supere el presupuesto, toda página, operador o recurso no examinado, y todo límite alcanzado dan `unreadable`, nunca `absent`.** Mecanismos (Verified salvo lo indicado):
 1. **Bytes:** PDF de más de 10 MB → no se abre; `unreadable/limit`.
-2. **Memoria de decodificación:** `getDocument({ maxImageSize: 4_000_000 })`. Pdf.js omite las imágenes mayores y **no emite su operador** (QA 2.ª R2).
-3. **Detección de imágenes omitidas (hueco):** la secuencia consecutiva `save, transform, restore` sin operador de pintura es el rastro que pdf.js deja de una imagen omitida (Verified en pdfjs-dist 6.5.438, §2). Cada hueco cuenta como candidato no examinado → `unreadable/limit`. La detección depende de comportamiento interno de pdf.js: un test de comportamiento (fixture 12000×12000, QR-imagen de 5000×5000 como único contenido) la ancla, y falla si una actualización la cambia. Un `q cm Q` vacío legítimo daría un falso aviso: se mide en T6/T10 (R11).
-4. **Imágenes decodificadas:** solo las casi cuadradas (relación 0,8–1,25) de al menos 100 px de lado, según los argumentos `[id, ancho, alto]` del operador; las demás no son candidatas (logos, banners).
-5. **Coste de jsQR (síncrono):** antes de llamar a jsQR, toda candidata de más de 1 Mpx se reescala (promedio de bloques) a ≤ 1 Mpx; ≤ 4 candidatas y ≤ 2 Mpx en total tras reescalar. Cifras medidas del peor caso (QA 2.ª R4): damero de 1 px, **2,8 s a 1 Mpx y 7,3 s a 2 Mpx**; ruido, 9,2 s a 4 Mpx. El presupuesto de reloj de 3 s solo se comprueba **entre** candidatas; lo que corta una llamada colgada es REQ-011-44. Sin aislamiento disponible, el tope total baja a 1 Mpx (peor caso medido 2,8 s). Las cifras son Proposed (D10).
+2. **Prefiltro previo a pdf.js (REQ-011-46):** dimensiones de todas las imágenes y tamaño inflado de los streams.
+3. **Memoria de decodificación:** `getDocument({ maxImageSize: 4_000_000 })` como segunda barrera dentro de pdf.js. Las imágenes que omite no emiten operador y **no se detectan por ahí**: las detecta el prefiltro.
+4. **Imágenes decodificadas:** solo las casi cuadradas (relación 0,8–1,25) de al menos 100 px de lado, según los argumentos `[id, ancho, alto]` del operador; las demás no son candidatas (logos y banners) salvo que superen el tope de 4 Mpx, que lo decide el prefiltro (REQ-011-46).
+5. **Coste de jsQR (síncrono) y reescalado (T-4):** una candidata de hasta 1 Mpx se decodifica tal cual. Una de más de 1 Mpx se reescala **una vez** (promedio de bloques) a ≤ 1 Mpx; **si no decodifica, el estado es `unreadable/not_decoded`, nunca `absent`**: un QR de 3 px/módulo en 2000×2000 se rompe al reducirlo a la mitad (3.ª pasada, `t3.mjs`) y no puede acabar como «sin QR». ≤ 4 candidatas y ≤ 2 Mpx totales tras reescalar (1 Mpx sin aislamiento). Cifras medidas del peor caso: damero de 1 px, 2,5–2,9 s a 1 Mpx y 7,3–7,8 s a 2 Mpx; ruido 9,2–10,8 s a 4 Mpx. El presupuesto de reloj de 3 s se comprueba **entre** candidatas, así que el peor caso real sin aislamiento es **≈ 3 s + una candidata ≈ 6 s** (dos candidatas de 1 Mpx: 5,2 s medidos), no 3 s. Lo que corta una llamada colgada es REQ-011-44.
 6. **Páginas e imágenes:** ≤ 20 páginas, ≤ 40 imágenes por documento; más → `unreadable/limit`.
-7. **Operadores:** el lector corta al superar 300 000 operadores acumulados (`unreadable/limit`). Este tope se evalúa **después** de que pdf.js construya la lista de la página: **no** protege la memoria de esa llamada (Reproduced: 683 KB → 415 MB; 3,4 MB → 1,57 GB); eso lo trata REQ-011-44.
-- CA: los PDFs de 4000×4000 px (47 KB) y 12000×12000 px (420 KB) dan `unreadable/limit` en < 1 s (el de 12000×12000, por el hueco del punto 3).
-- CA: un PDF cuyo único contenido es un QR-imagen de 5000×5000 px da `unreadable/limit`, no `absent`.
-- CA: los fixtures «ruido 2000×2000» y «damero 2000×2000» terminan con `unreadable/limit` en el tiempo fijado y sin 500.
-- CA: los 10 PDFs actuales de `tests/eval/` no producen huecos.
+7. **Operadores:** el lector corta al superar 300 000 operadores acumulados (`unreadable/limit`), evaluado **después** de construir la lista de la página. Lo que acota la memoria de esa llamada es el tope de bytes inflados del prefiltro (REQ-011-46): con el tope de 1 MB, el peor caso medido es ≈ 185 MB (832 KB inflados); extrapolado a 1 MB ≈ 230 MB (Proposed).
+- CA: los PDFs de 4000×4000 px (47 KB) y 12000×12000 px (420 KB) dan `unreadable/limit` en < 1 s.
+- CA: un PDF cuyo único contenido es un QR-imagen de 5000×5000 px da `unreadable/limit`, no `absent`, **con cada una de las formas de pintarlo**: `bare` (sin `q`), `gs`, `fill`, `two_cm`, `clip` y envuelta en `q cm Q`.
+- CA: un PDF con un `q cm Q` vacío y sin imágenes grandes **no** da `unreadable` por ello.
+- CA: los fixtures «ruido 2000×2000» y «damero 2000×2000» terminan con `unreadable/limit` o `unreadable/not_decoded` en el tiempo fijado y sin 500; una candidata de 2000×2000 con QR de 3 px/módulo da `unreadable/not_decoded`.
+- CA: los 10 PDFs actuales de `tests/eval/` pasan el prefiltro sin aviso. **Límite del CA:** son 10 documentos generados a mano (14–30 operadores, ningún `constructPath`); no dicen nada sobre PDFs de Word, LibreOffice o bancos (R11, T-5): la calibración con PDFs reales anonimizados es T10 y la aportan Vidal (Pending).
 
 **REQ-011-04.** IF el lector lanza una excepción, THEN THE API SHALL atraparla dentro del lector, registrar solo el código `qr_reader_error` y devolver `unreadable` con causa `reader_error`; la extracción SHALL continuar.
 - CA: un fallo del lector no cambia el resultado de `runExtraction` y no dispara el reintento de la cola.
 - CA: nunca se confunde con `absent`.
 
-**REQ-011-44.** THE lector SHALL estar aislado de un fallo de recursos y un fallo de recursos SHALL NOT reintentarse como transitorio (ADR-0008: 4 intentos). *(N3)*
-1. **Aislamiento (D11, Proposed; Unknown en Vercel Hobby):** el lector corre en un `worker_threads` con `resourceLimits` y `terminate()` por tiempo (3 s por candidata decodificada, 5 s por documento); si el hilo muere o se corta, estado `unreadable/limit`. Cautela: `maxOldGenerationSizeMb` limita el heap de V8, **no** la memoria de `ArrayBuffer`; que cubra la de pdf.js es Unknown y se mide en T10.
-2. **Sin reintento:** el lector solo se ejecuta en el **primer intento** del paso (`attempt = 1`). En intentos ≥ 2 el estado es `unreadable/retry_skipped` y no se abre el PDF. Así, un OOM o un corte por tiempo de la función no se repite hasta 4 veces. Coste aceptado: un fallo transitorio ajeno al lector deja ese documento con un aviso visible de «no se pudo comprobar» en vez de la lectura.
-- CA: con `attempt = 2` el lector no se invoca y `qr_payload` es `warn`.
-- CA: el lector no lee `reviewed` ni la base; recibe los bytes del PDF y el número de intento.
-- Alternativa descartada para no repetir: marcar el documento con una columna antes de leer (exige migración, §8).
+**REQ-011-44.** THE lector SHALL estar aislado de un fallo de recursos y un fallo de recursos SHALL NOT reintentarse como transitorio (ADR-0008: 4 intentos).
+1. **Aislamiento (D11, Proposed; Unknown en Vercel Hobby):** el lector (prefiltro incluido) corre en un `worker_threads` con `resourceLimits` y `terminate()` por tiempo (3 s por candidata decodificada, 5 s por documento); si el hilo muere o se corta, estado `unreadable/limit`. `maxOldGenerationSizeMb` limita el heap de V8, **no** la memoria de `ArrayBuffer`; que cubra la de pdf.js es Unknown (T10).
+2. **Sin reintento, y solo si el lector llegó a ejecutarse (T-3):** `runExtraction` registra hoy la llamada del proveedor en `ai_calls` (`recordAiCall`, `status = 'ok'`) **antes** de guardar el borrador (`lib/server/extraction.ts`: tras el proveedor y su validación Zod). El orden propuesto es: proveedor → `recordAiCall(ok)` → **lector** → `save_extraction`. En un intento ≥ 2 el lector se salta con `unreadable/retry_skipped` **solo si** existe, para esa ejecución, una fila de `ai_calls` con `status = 'ok'` de un intento anterior (`flowpilot.ai_calls` tiene `execution_id`, `attempt` y `status`, Verified en `20261106200802_ai_extraction.sql:12-26`; lectura con `service_role`, sin migración): significa que el intento anterior llegó al lector o más allá. Si el intento anterior falló antes (almacenamiento, `provider_error`, `invalid_output`, sin consentimiento), el lector **aún no se había ejecutado** y corre con normalidad.
+3. **Coste aceptado:** un fallo posterior al lector (p. ej. al guardar) deja ese documento sin lectura en el reintento y con aviso visible de «no se pudo comprobar»; no se pierde en silencio. Alternativa descartada: marcar el documento con una columna antes de leer (exige migración, §8).
+- CA: con un intento anterior sin fila `ai_calls` `ok` (falló el proveedor o el almacenamiento) el lector **se ejecuta** en el intento 2; con una fila `ok` de un intento anterior **no se invoca** y `qr_payload` es `warn`.
+- CA: el lector no lee `reviewed` ni la base; recibe los bytes del PDF y el indicador de «ya se ejecutó» calculado por `runExtraction`.
+
+**REQ-011-46.** THE lector SHALL ejecutar, antes de abrir el PDF con pdf.js, un **prefiltro** con `pdf-lib` (`PDFDocument.load(buf, { updateMetadata: false, throwOnInvalidObject: false })`) que (D14, Proposed):
+1. Lea `Width` y `Height` de **todos** los XObject de imagen del PDF, se pinten o no y por la vía que sea (`bare`, `gs`, `fill`, `two_cm`, `clip`, formularios, máscaras, imágenes en línea no incluidas: estas últimas siguen cubiertas por `maxImageSize` y el recuento de REQ-011-03.6). Cualquier imagen de más de 4 Mpx → `unreadable/limit`.
+2. Infle cada stream de contenido con `zlib.inflateSync(buf, { maxOutputLength })` y sume; excluye imágenes, fuentes (`Length1`) y, tras calibrar en T10, perfiles ICC y `XRef`/`ObjStm`. Un total de más de 1 MB inflado → `unreadable/limit` (cifra Proposed; Verified que `ERR_BUFFER_TOO_LARGE` se lanza antes de reservar la memoria, con un stream de 50 MB).
+3. Trate un filtro que no sea Flate (en streams no imagen), un PDF cifrado o un fallo de carga como `unreadable/unsupported_pdf`, nunca `absent`.
+- Regla: lo que el prefiltro no pudo medir cuenta como no examinado.
+- CA: los fixtures `huge`, `bare`, `gs`, `fill`, `two_cm`, `clip`, `a4k`, `a12k` (imagen de más de 4 Mpx) → `unreadable/limit`; `v300000` y `v100000` (vectorial) → `unreadable/limit`; `v50000`, `normalQR`, `logo` y `empty` pasan.
+- CA: el prefiltro tarda < 50 ms y < 100 MB de RSS en los PDFs sintéticos (medido 4–11 ms y 58–65 MB).
+- Unknown (T10): cómo se comporta con PDFs reales (ICC, fuentes embebidas, `ObjStm`), con un `ObjStm` hostil y con el cifrado; el tope de 1 MB se calibra allí. Falsos positivos posibles: dan `unreadable` (aviso), nunca `absent`.
+- Verified: el prefiltro **no** acota todo (un PDF de 10 MB sigue siendo cargado por `pdf-lib`): por eso se ejecuta dentro del aislamiento de REQ-011-44.
 
 ### 5.2 Parser y validación estricta
 **REQ-011-05.** THE parser SHALL aceptar solo un texto que empiece por `SPC`, línea 2 `0200` y línea 3 `1`; separadores `CRLF` o `LF`.
@@ -132,9 +144,9 @@ Texto UTF-8, un elemento por línea, separador `LF` o `CRLF` (un `CR` suelto no)
 - CA: el objeto devuelto y lo persistido no contienen esos campos (constitución §5.1).
 
 ### 5.3 Estados del lector
-Estados: `skipped`, `absent`, `read`, `invalid`, `unreadable`, `multiple`. Causas: `skipped` → `simulated`; `invalid` → `header`, `version`, `charset`, `size`, `structure`, `iban`, `amount`, `currency`, `reference`, `address_type`; `unreadable` → `limit`, `unsupported_image`, `vector_suspected`, `not_decoded`, `reader_error`, `retry_skipped`. `stored_invalid` no es un estado guardado: lo calcula la validación al leer un `qr_bill` que no cumple su esquema (REQ-011-26) y se trata como `unreadable` (REQ-011-43).
+Estados: `skipped`, `absent`, `read`, `invalid`, `unreadable`, `multiple`. Causas: `skipped` → `simulated`; `invalid` → `header`, `version`, `charset`, `size`, `structure`, `iban`, `amount`, `currency`, `reference`, `address_type`; `unreadable` → `limit`, `unsupported_image`, `unsupported_pdf`, `vector_suspected`, `not_decoded`, `reader_error`, `retry_skipped`. `stored_invalid` no es un estado guardado: lo calcula la validación al leer un `qr_bill` que no cumple su esquema (REQ-011-26) y se trata como `unreadable` (REQ-011-43).
 
-**REQ-011-13.** THE lector SHALL devolver `absent` **solo si** se cumplen todas: el PDF se abrió; se recorrieron todas las páginas (≤ 20); no hubo huecos de imagen (REQ-011-03.3), imágenes no soportadas, candidatas no examinadas ni límite alcanzado; no hubo `vector_suspected` (REQ-011-45); no hubo excepción ni `retry_skipped`; y ningún QR `SPC` se decodificó. «Absent» significa «ningún SPC decodificado en lo examinado y nada quedó sin examinar» (N5).
+**REQ-011-13.** THE lector SHALL devolver `absent` **solo si** se cumplen todas: el PDF se abrió; el prefiltro (REQ-011-46) no marcó nada; se recorrieron todas las páginas (≤ 20); no hubo imágenes no soportadas, candidatas no examinadas, reescalados sin decodificar ni límite alcanzado; no hubo `vector_suspected` (REQ-011-45); no hubo excepción ni `retry_skipped`; y ningún QR `SPC` se decodificó. «Absent» significa «ningún SPC decodificado en lo examinado y nada quedó sin examinar» (N5).
 - CA: las 10 facturas actuales de `tests/eval/` (sin QR) dan `absent` y el mismo `auto_approvable` y las mismas reglas anteriores.
 - CA: cualquier candidato no examinado da `unreadable`, **con o sin** encabezados de pago en el texto.
 - CA: un PDF escaneado cuya imagen de página supera 4 Mpx (p. ej. 8,7 Mpx a 300 ppp) da `unreadable/limit`, no `absent` (más honesto que antes, R7).
@@ -166,11 +178,12 @@ Estados: `skipped`, `absent`, `read`, `invalid`, `unreadable`, `multiple`. Causa
 - `invalid` / `unreadable` / `skipped`: `cause` de la lista de §5.3. `absent`: sin `data` ni `cause`.
 - CA: lo que no cumple el esquema no se guarda; el valor leído de la base se vuelve a validar al usar (REQ-011-26).
 
-**REQ-011-45.** THE lector SHALL marcar `unreadable/vector_suspected` una página cuyo recuento de operadores `constructPath` de relleno de rectángulo (módulos dibujados como vectores) alcance **500** (umbral Proposed; se calibra en T6/T10 con los fixtures 18, 19 y 23). *(N5)*
-- CA: el fixture 18 (QR vectorial con encabezados) y el 19 (vectorial sin encabezados) dan `unreadable/vector_suspected`.
-- CA: el fixture 23 (logo vectorial grande, sin QR) mide la tasa de falsos avisos; si supera la aceptable que fije Vidal, se sube el umbral o se pasa a D4(b) (R11).
-- CA: un QR vectorial por debajo del umbral y sin encabezados puede dar `absent` (R9): el resultado esperado de cada fixture está declarado en §6.1.
-- Unknown: cómo representan los generadores reales el QR (rectángulos sueltos, un único trazado, formas con transformaciones).
+**REQ-011-45.** THE lector SHALL marcar `unreadable/vector_suspected` una página cuyo **tamaño total de datos de ruta** (suma de la longitud de los `Float32Array` de datos de los operadores `constructPath` de relleno, `args[1]`) alcance **10 000 valores** (umbral Proposed, ≈ 770 módulos a ≈ 13 valores por módulo; se calibra en T10 con los fixtures 18, 19, 23, `batched` y `svgpath`). *(T-2)*
+- Motivo: pdf.js agrupa todos los rectángulos de un mismo relleno en **un** `constructPath`; el recuento de operadores da 1 para un QR dibujado por lotes o con un trazado único (Verified por la 3.ª pasada con `vec2.mjs` y `vec3.mjs`: 19 500 valores para 1 500 módulos). Se cuenta el tamaño de los datos, no los operadores.
+- CA: los fixtures 18 (vectorial con encabezados), 19 (sin encabezados), `batched` (rectángulos por lotes) y `svgpath` (trazado único) dan `unreadable/vector_suspected`.
+- CA: el fixture 23 (logo vectorial grande, sin QR) mide la tasa de falsos avisos; si supera la que acepte Vidal, se sube el umbral o se pasa a D4(b) (R11).
+- CA: un QR vectorial por debajo del umbral y sin encabezados puede dar `absent` (R9); el resultado esperado de cada fixture está en §6.1.
+- Unknown: cómo representan los generadores reales el QR.
 
 ### 5.4 Reglas de validación nuevas
 Seis reglas añadidas a `RULE_CODES`. Todas devuelven código, estado y **campo**, nunca valores (REQ-B4-06).
@@ -186,8 +199,9 @@ Seis reglas añadidas a `RULE_CODES`. Todas devuelven código, estado y **campo*
 
 **REQ-011-43.** THE tabla estado × regla SHALL ser: las cinco reglas de cruce se calculan **solo** cuando el estado es `read`; en `skipped`, `absent`, `invalid`, `unreadable`, `multiple` y `stored_invalid` valen `ok` y es `qr_payload` quien avisa o falla.
 - CA: test de tabla completo, 7 estados × 6 reglas (42 combinaciones), incluida la fila `stored_invalid` (`qr_payload` en `warn`).
+- **Estado explícito «no evaluada» (T-6):** un `ok` de una regla de cruce en un estado distinto de `read` significa «no evaluada», no «comprobada». No se persiste ningún estado nuevo (el esquema sigue `ok`/`warn`/`fail`, `lib/validation/schema.ts:34`): la pantalla lo **deriva** del estado de `qr_bill` (REQ-011-33).
 
-**REQ-011-19.** THE validación SHALL ampliar `RULE_CODES` con las seis reglas y SHALL leer **por versión** de `schema_version`, cada una con su recuento de reglas (no con `RULE_CODES.length`). El número de versión que escribe esta spec y el recuento exacto dependen de **cuál de las specs 010 o 011 aterriza primero** (D13): la spec 010 (REQ-010-11) escribe v2 con 13 reglas; con ese orden esta spec escribiría v3 con 19 reglas. Esta spec **no** fija «v2 con 17» como antes.
+**REQ-011-19.** THE validación SHALL ampliar `RULE_CODES` con las seis reglas y SHALL leer **por versión** de `schema_version`, cada una con su recuento de reglas (no con `RULE_CODES.length`). El número de versión que escribe esta spec y el recuento exacto dependen de **cuál de las specs 010 o 011 aterriza primero** (D13): la spec 010 (REQ-010-11) escribe v2 con 13 reglas; con ese orden esta spec escribiría v3 con 19 reglas (13 + 6). La spec 011 ya **no** propone «v2 con 17»; la spec 010 aún la describe así y se corrige allí al cerrar D13 (fuera de esta carpeta).
 - CA: los documentos guardados con cualquier versión anterior se siguen leyendo; `revision/page.tsx:40` y `[docId]/page.tsx:75` (`validationResult.safeParse`) muestran todas las versiones (test de pantalla, R10).
 - CA: `tests/rls/*` y `tests/unit/validation-step.test.ts` (fijan `schema_version: 1`) siguen en verde.
 - CA: el doble de Supabase de e2e (`tests/e2e/stub/fixtures.mts:26-27`, copia de `RULE_CODES`) y `tests/e2e/datos.spec.ts:13` (exige igualdad con el real) se actualizan en la misma tarea (T5) para que Playwright siga en verde.
@@ -243,6 +257,7 @@ Seis reglas añadidas a `RULE_CODES`. Todas devuelven código, estado y **campo*
 ### 5.6 Interfaz de revisión
 **REQ-011-33.** WHEN alguien abre un documento con alguna regla `qr_*` distinta de `ok`, THE app SHALL mostrar junto a la regla el valor del campo y el valor del QR (solo en pantalla, bajo RLS), el motivo en lenguaje claro y, si el campo es editable, «Usar valor del QR».
 - CA: textos en DE, EN y ES (`messages/*.json`), exigidos por el test de mensajes.
+- CA (T-6): solo se muestran las reglas `qr_*` distintas de `ok`; **nunca** se muestra una regla de cruce `qr_*` en `ok` como «comprobada» si el estado del QR no es `read`: se muestra «No evaluada» (estado derivado) o nada.
 - Textos propuestos (ES): `qr_iban_match.fail`: «El IBAN del texto no coincide con el del código QR de pago. Confírmalo con el proveedor antes de aprobar.»; `qr_amount_match.fail`: «El importe del código QR no coincide con el total de la factura.»; `qr_currency_match.fail`: «La moneda del código QR no coincide con la de la factura.»; `qr_reference.fail`: «La referencia de pago del código QR no es válida o no corresponde al tipo de IBAN.»; `qr_creditor_match.warn`: «El nombre del acreedor del código QR no se parece al del proveedor.»; `qr_payload.warn`: «No se pudo comprobar el código QR de pago de esta factura. Compara el IBAN y el importe con el PDF.»; `qr_payload.fail`: «La factura contiene varios códigos QR de pago distintos. No se ha elegido ninguno.» DE/EN los redacta `ui` y los revisa una persona de habla alemana antes de la demo (como PR #53).
 
 **REQ-011-34.** THE pantalla SHALL mostrar los valores del QR como texto escapado por React, sin `dangerouslySetInnerHTML`, truncados a la longitud máxima del campo.
@@ -273,11 +288,11 @@ Seis reglas añadidas a `RULE_CODES`. Todas devuelven código, estado y **campo*
 ### 6.1 Fixtures sintéticos (Proposed)
 - **Generador:** ampliar `scripts/build-eval-fixtures.mts` con un campo opcional `qrBill` por caso. Dependencia de desarrollo `qrcode` (MIT, `devDependencies`) para los módulos; el PDF se escribe a mano con la imagen como XObject (RGB sin comprimir o Flate con `node:zlib`; gris 1 bit; `ImageMask`; imagen en línea) o con rectángulos `re f` para el vectorial. Determinista.
 - **Casos, con el resultado esperado declarado, datos inventados («Muster AG», IBAN de ejemplo):**
-  1. Coincidente, IBAN normal con `SCOR` → `read`, reglas `ok`. 2. QR-IBAN con `QRR` → `read`. 3. IBAN distinto → `qr_iban_match` `fail`. 4. Importe distinto → `fail`. 5. Moneda distinta → `fail`. 6. `QRR` con control erróneo → `invalid/reference`. 7. QR-IBAN con `NON` → `qr_reference` `fail`. 8. Importe abierto → `read`. 9. Sin QR (los 10 actuales) → `absent`. 10. QR de URL → `absent`. 11. Dos `SPC` distintos → `multiple`. 12. Mismo QR en dos páginas → `read`. 13. `SPC` válido + `SPC` inválido → `multiple`. 14. Cabecera `0100` → `invalid/version`; con U+202E → `invalid/charset`. 15. Payload de 4.000 caracteres → `invalid/size`. 16. Nombre `=HYPERLINK(...)` → `read`, texto neutralizado. 17. Acreedor «Müller–Meier» con `’` → `read`. 18. QR vectorial con encabezados → `unreadable/vector_suspected`. 19. QR vectorial **sin** encabezados → `unreadable/vector_suspected` (si supera el umbral; si no, `absent`, R9). 20. QR como imagen de 90×90 (no candidata) → `absent`; imagen de 5000×5000 como único contenido → `unreadable/limit`. 21. **Bomba de imagen:** 4000×4000 (47 KB) y 12000×12000 (420 KB) → `unreadable/limit` en < 1 s. 22. QR en página 21 → `unreadable/limit`; «Zahlteil» sin QR decodificable → `unreadable/not_decoded`. 23. Logo vectorial grande sin QR (calibra el umbral). 24. **Ruido** 2000×2000 y **damero** 2000×2000 (peor caso de jsQR) → `unreadable/limit` en el tiempo fijado. 25. **Vectorial denso:** ≥ 300 000 `re` → `unreadable/limit` sin 500 (la memoria se mide con arnés). 26. JPX y JBIG2 → `unreadable/unsupported_image` (comportamiento Unknown hasta T6). 27. PDF con `/OpenAction` + `/JS`. 28. Uno por formato de REQ-011-02 y uno con cruz suiza dibujada.
+  1. Coincidente, IBAN normal con `SCOR` → `read`, reglas `ok`. 2. QR-IBAN con `QRR` → `read`. 3. IBAN distinto → `qr_iban_match` `fail`. 4. Importe distinto → `fail`. 5. Moneda distinta → `fail`. 6. `QRR` con control erróneo → `invalid/reference`. 7. QR-IBAN con `NON` → `qr_reference` `fail`. 8. Importe abierto → `read`. 9. Sin QR (los 10 actuales) → `absent`. 10. QR de URL → `absent`. 11. Dos `SPC` distintos → `multiple`. 12. Mismo QR en dos páginas → `read`. 13. `SPC` válido + `SPC` inválido → `multiple`. 14. Cabecera `0100` → `invalid/version`; con U+202E → `invalid/charset`. 15. Payload de 4.000 caracteres → `invalid/size`. 16. Nombre `=HYPERLINK(...)` → `read`, texto neutralizado. 17. Acreedor «Müller–Meier» con `’` → `read`. 18. QR vectorial con encabezados → `unreadable/vector_suspected`. 19. QR vectorial **sin** encabezados → `unreadable/vector_suspected` (si el tamaño de datos de ruta supera el umbral; si no, `absent`, R9). 20. QR como imagen de 90×90 (no candidata) → `absent`; imagen de 5000×5000 como único contenido → `unreadable/limit`, **en seis variantes de pintado**: `q cm Do Q`, `bare` (sin `q`), `gs`, `fill`, `two_cm` y `clip`; y un `q cm Q` vacío sin imágenes grandes → sin aviso. 21. **Bomba de imagen:** 4000×4000 (47 KB) y 12000×12000 (420 KB) → `unreadable/limit` en < 1 s. 22. QR en página 21 → `unreadable/limit`; «Zahlteil» sin QR decodificable → `unreadable/not_decoded`. 23. Logo vectorial grande sin QR (calibra el umbral). 24. **Ruido** 2000×2000 y **damero** 2000×2000 (peor caso de jsQR) → `unreadable/limit` en el tiempo fijado. 25. **Vectorial denso:** 50 000, 100 000 y 300 000 `re` en Flate (≈ 117, 231 y 687 KB) → 50 000 pasa el prefiltro (832 KB inflados); 100 000 y 300 000 → `unreadable/limit`; sin 500 (la memoria se mide con arnés). **Vectorial por lotes** (`batched`) y **trazado único** (`svgpath`) → `unreadable/vector_suspected`. QR de 3 px/módulo en una imagen de 2000×2000 → `unreadable/not_decoded`. 26. JPX y JBIG2 → `unreadable/unsupported_image` (comportamiento Unknown hasta T6). 27. PDF con `/OpenAction` + `/JS`. 28. Uno por formato de REQ-011-02 y uno con cruz suiza dibujada.
 - Los 10 PDFs actuales no cambian.
 
 ### 6.2 TDD
-Parser (tabla) → tabla estado × regla (7×6) → reglas (`tests/validation`) → lector con fixtures → `runExtraction` con lector inyectado (patrón `ExtractionDeps`), incluido `attempt = 2` → RLS y purga → mensajes DE/EN/ES → pantalla con todas las versiones del esquema → e2e. Cada requisito tiene un test que falla antes del código. Las mediciones de memoria y tiempo se hacen con un arnés aparte (no dentro de vitest, poco fiable). `eval:extraction` añade: cero lecturas inventadas y cero `absent` con candidatos no examinados.
+Parser (tabla) → tabla estado × regla (7×6) → reglas (`tests/validation`) → lector con fixtures → `runExtraction` con lector inyectado (patrón `ExtractionDeps`), incluido `attempt = 2` → RLS y purga → mensajes DE/EN/ES → pantalla con todas las versiones del esquema → e2e. Cada requisito tiene un test que falla antes del código. Las mediciones de memoria y tiempo se hacen con un arnés aparte (no dentro de vitest, poco fiable). `eval:extraction` y los 10 PDFs generados a mano no representan PDFs de Word, LibreOffice o bancos; esa calibración es T10 con PDFs reales anonimizados que aporte Vidal (Pending). `eval:extraction` añade: cero lecturas inventadas y cero `absent` con candidatos no examinados.
 
 ### 6.3 Criterio de «terminado»
 CA cumplidos y evidencia en `docs/qa/`: `npm test`, `npm run test:rls`, `npm run eval:extraction`, tamaño de bundle, tiempo y memoria del lector en un despliegue Preview (**Pending**, requiere permiso de Vidal).
@@ -312,10 +327,12 @@ Columna «Decisión» = **Propuesta** hasta aprobación.
 | D7 | ¿Varios QR de pago distintos? | **`fail`, sin elegir** | `warn` cruzando con el primero |
 | D8 | ¿Dependencia de desarrollo para fixtures? | **`qrcode` (MIT) en `devDependencies`** | Codificador QR propio |
 | D9 | ¿Dirección `K` (combinada)? | **Leerla con esquema propio** (vigencia Unknown, T1) | Rechazarla como `invalid/address_type`: falsos avisos con facturas antiguas |
-| D10 | ¿Presupuesto de recursos del lector? | **10 MB de PDF; 20 páginas; 40 imágenes; `maxImageSize` 4 Mpx; jsQR sobre candidatas reescaladas a ≤ 1 Mpx, ≤ 4 candidatas y ≤ 2 Mpx totales (1 Mpx sin aislamiento); 300 000 operadores; 3 s por candidata y 5 s por documento con `terminate()`.** Cifras medidas del peor caso en §2; el pico de memoria **no** es acotable sin aislamiento (415 MB con 683 KB; 1,57 GB con 3,4 MB), por lo que la cifra de 300 MB de la versión anterior se retira hasta T10 | Cifras sin medir («≈ 0,05 s/Mpx», 300 MB): la medición las desmiente |
+| D10 | ¿Presupuesto de recursos del lector? | **10 MB de PDF; 20 páginas; 40 imágenes; imágenes ≤ 4 Mpx (prefiltro `pdf-lib` + `maxImageSize` 4 Mpx); 1 MB inflado de streams de contenido; jsQR sobre candidatas de hasta 1 Mpx (las mayores se reescalan una vez y, si no decodifican, `unreadable/not_decoded`), ≤ 4 candidatas y ≤ 2 Mpx totales (1 Mpx sin aislamiento); 300 000 operadores; reloj de 3 s entre candidatas y 5 s por documento con `terminate()`.** Peor caso medido sin aislamiento: **≈ 6 s** (3 s de presupuesto + una candidata de 1 Mpx ≈ 2,5–2,9 s; dos candidatas = 5,2 s medidos), no 3 s. Memoria: ≈ 185 MB medidos a 832 KB inflados (≈ 230 MB extrapolado a 1 MB, Proposed); ≈ 432 MB si no hubiera tope (687 KB, 300 000 operadores). Todas Proposed hasta calibrar con PDFs reales (T10) | Cifras sin medir («≈ 0,05 s/Mpx», «3 s», 300 MB, 415 MB): la medición las desmiente |
 | D11 | ¿Aislar el lector en `worker_threads` con `resourceLimits` y `terminate()`? | **Sí si T2/T10 confirman que funciona en Hobby y que `resourceLimits` acota la memoria real**; y siempre **leer solo en el intento 1** (REQ-011-44) | Sin aislamiento y reintentando como transitorio: un PDF hostil repite el OOM en los 4 intentos (ADR-0008) |
 | D12 | ¿`invalid` y `unreadable` dan `warn` o `fail`? | **`warn`**, destacado en pantalla y sin bloquear la aprobación: quien controla el PDF puede evadir el cruce de todas formas dibujando el QR de modo que no se lea (R13) | `fail` para un `SPC` reconocible pero inválido: más fricción, y el atacante pasa a usar un QR no reconocible |
 | D13 | ¿Cómo se coordinan los esquemas de validación de las specs 010 y 011? | **010 aterriza primero (v2 = 13 reglas); 011 escribe v3 = 19 reglas; un único esquema de lectura por versión con su propio recuento** | Dos «v2» divergentes (13 y 17): un resultado de una no pasaría el lector de la otra. O fusionar en una sola v2 de 19: acopla dos entregas. **Decisión de coordinación de Vidal** |
+
+| D14 | ¿Se añade `pdf-lib` como **dependencia de producción** para el prefiltro de REQ-011-46? | **Propuesta: sí.** MIT, 1.17.1, 19,5 MB desempaquetados (`npm view pdf-lib license dist.unpackedSize`), JS puro, dependencias `pako`, `tslib`, `@pdf-lib/standard-fonts`, `@pdf-lib/upng`. **Mantenimiento: la última publicación en npm es de 2022-05-12 (`npm view pdf-lib time.modified`), sin versiones nuevas desde entonces: riesgo de seguridad y de PDFs modernos Unknown.** Medido en el sandbox: 4–11 ms y ≈ 60 MB de RSS en los PDFs sintéticos. Nota: ya estaba instalado en el scratchpad para fixtures, pero **no** está en `package.json` | **(a) Rasterizar con `@hyzyla/pdfium` (WASM, MIT, 14 MB):** cubriría imagen y vectorial y puede acotar memoria dentro del WASM, pero es otro motor de PDF, no medido y más pesado. **(b) Mantener solo el «hueco» `save, transform, restore`:** evadible (Verified: `bare`, `gs`, `fill`, `two_cm`, `clip`) y con falso positivo (`q cm Q` vacío). **(c) Parser PDF propio mínimo:** código de seguridad propio sin ventaja clara. Ninguna se decide aquí |
 
 **Pregunta abierta, sin propuesta (Vidal decide):** Q1 · `AGENTS.md:10` («Nunca … apliques migraciones en remoto sin petición explícita de Vidal») contradice el ADR-0012 §2 («aditivas sin preguntar»). Esta spec no necesita migración con D2, pero afecta al resto de las specs de Fase A y B.
 
@@ -324,14 +341,14 @@ Columna «Decisión» = **Propuesta** hasta aprobación.
 |---|---|---|---|
 | Migraciones en remoto | `AGENTS.md:10`, regla 5: nunca sin petición explícita de Vidal | ADR-0012 §2: aditivas sin preguntar, informando después. **Sí hay contradicción** | Q1 (no se resuelve aquí) |
 | Función de purga | Alternativa de D2 la describía como aditiva | `create or replace` de una función crítica no lo es; si es «destructivo» lo decide Vidal | §8 |
-| Versión del esquema de validación | Spec 010 REQ-010-11: v2 con 13 reglas | Spec 011 (1.ª revisión): v2 con 17 | D13 (no se resuelve aquí) |
+| Versión del esquema de validación | Spec 010 REQ-010-11: v2 con 13 reglas | Spec 011 (propuesta actual): v3 con 19 (13 + 6). **La spec 010 aún describe a la 011 como «v2 con 17»** (`010/spec.md:262, 320`, `010/plan.md:61`): desactualizada, se corrige en la 010 | D13 (no se resuelve aquí) |
 | Copia de `RULE_CODES` en e2e | `tests/e2e/stub/fixtures.mts:26-27` | `tests/e2e/datos.spec.ts:13` exige igualdad con el real | REQ-011-19, T5 |
 | Límite de función | Encargo: 1024 MB y 250 MB | `vercel.json` no fija memoria ni duración; los 250 MB están en la documentación; Hobby sin confirmar | T2 |
 | Worker | Encargo: decodificar en el worker | ADR-0008 §1: sin credenciales; el worker no descarga PDFs | D1 |
 | `iban_qr` | Spec 004 D4: aviso «requiere referencia QR» | Con QR leído la referencia ya se conoce | D6 |
 | `META_KEYS` | `lib/server/validation.ts:23` | `lib/review/corrections.ts:45`: copia duplicada | REQ-011-30 |
 | `@napi-rs/canvas` | Estudio v1: coste nuevo de 35 MB | Ya en `package-lock.json` (1.1.1, `"optional": true`, l.595) como opcional de `pdfjs-dist` | Estudio, D4 |
-| `maxImageSize` | 1.ª revisión: «se mira ancho y alto del operador» | La imagen omitida no emite operador (Verified) | REQ-011-03 |
+| `maxImageSize` y el «hueco» | 2.ª revisión: la imagen omitida deja `save, transform, restore` | Solo con `q cm Do Q` pelado; con `gs`, color, 2.º `cm`, `clip` o sin `q` no deja rastro, y `q cm Q` vacío da un falso hueco (3.ª pasada, Verified) | REQ-011-03, 46; D14 |
 | Ámbitos de `AGENTS.md` | Tabla de ámbitos | Esta spec toca `scripts/`, `package.json`, `next.config.ts`, `lib/review/`, `messages/`, `docs/qa/` y acciones en `app/(app)/**`, que no figuran o figuran en otro agente. **No se decide aquí**: lista en `plan.md` para que Vidal reasigne o acepte | `plan.md` |
 
 ## 10. Riesgos
@@ -347,13 +364,14 @@ Columna «Decisión» = **Propuesta** hasta aprobación.
 | R8 | nDSG: nombre del acreedor (posible persona física); deudor no guardado | Proposed | REQ-011-12/31 |
 | R9 | Evasión del cruce: imagen cuadrada que jsQR no lee, o vectorial bajo el umbral y sin encabezados | **Parcialmente mitigado; no cerrado** (la 1.ª versión decía «mitigado») | REQ-011-13/45; el sistema nunca promete «no hay QR» (§1) |
 | R10 | Esquema nuevo rompe pantallas con versiones anteriores | Pending | Test de pantalla con todas las versiones (REQ-011-19) |
-| R11 | Falsos `unreadable`: logos vectoriales densos, `q cm Q` vacíos legítimos, escaneos > 4 Mpx | Unknown | Fixtures 23 y escaneo; medir en T6/T10 |
-| R12 | DoS por PDF de terceros: imágenes (mitigado, medido), jsQR adversarial (acotado por reescalado, 2,8–7,3 s peor caso), `getOperatorList` vectorial (415 MB–1,57 GB, **sin cota sin aislamiento**) | **Abierto** hasta T10 | REQ-011-03/44, D10, D11 |
+| R11 | Falsos `unreadable`: logos vectoriales densos, escaneos > 4 Mpx, perfiles ICC o fuentes bajo el tope de 1 MB inflado, QR legibles que el reescalado rompe. Los 10 PDFs de `tests/eval/` no representan PDFs de Word, LibreOffice o bancos | Unknown | Fixtures 23 y escaneo; T10 con 3–5 PDFs reales anonimizados que aporte Vidal (Pending) |
+| R12 | DoS por PDF de terceros: imágenes (mitigado con el prefiltro, medido), jsQR adversarial (acotado por reescalado; peor caso sin aislamiento ≈ 6 s), `getOperatorList` vectorial (432 MB con 687 KB; 1,57 GB con 3,4 MB) | **Mitigado en el sandbox por el prefiltro de bytes inflados; abierto con PDFs reales y en Vercel (Unknown)** hasta T10 | REQ-011-03/44/46, D10, D11, D14 |
+| R15 | `pdf-lib` sin versión nueva desde 2022 y carga el PDF entero antes del tope | Unknown | D14; el prefiltro corre dentro del aislamiento; alternativas descartadas en D14 |
 | R13 | Quien controla el PDF puede degradar un `fail` a `warn` haciendo ilegible el QR | Proposed (aceptado en D12) | Aviso destacado; no es una garantía |
 | R14 | `worker_threads`/`resourceLimits` no disponibles o sin efecto sobre `ArrayBuffer` en Hobby | Unknown | T10; si no, D10 con 1 Mpx y riesgo R12 aceptado por Vidal, o plan B |
 
 ## 11. Siguiente paso
-Aprobación de Vidal (spec + plan + D1–D13 y Q1). Después, T1 (estándar) y T2 (límites de Hobby, solo lectura, con su permiso) antes de congelar tests.
+Aprobación de Vidal (spec + plan + D1–D14 y Q1). Después, T1 (estándar) y T2 (límites de Hobby, solo lectura, con su permiso) antes de congelar tests.
 
 ## 12. Cierre de hallazgos de la QA independiente
 Solo se marca «Cerrado» lo corregido en el texto de esta versión.
@@ -365,7 +383,7 @@ Solo se marca «Cerrado» lo corregido en el texto de esta versión.
 | QA-3 a QA-8 | Cerrados (ver 1.ª revisión) | REQ-011-02, 26, 41–43, 06–08, 14; Diferencias |
 | QA-9 a QA-15 | Cerrados | REQ-011-10, 24, 28, 29, 30, 31, 36–38 |
 | QA-16 (nota de `qrcode`) | Cerrado: se **quita** la cita inexistente; el tamaño de `qrcode` es irrelevante (es `devDependency`) | — |
-| N1 Bloqueante · imagen omitida invisible | Cerrado en el texto (mecanismo del hueco, Verified en pdfjs-dist 6.5.438) | REQ-011-03.2–3, CA; §2 |
+| N1 Bloqueante · imagen omitida invisible | Cerrado en la 2.ª revisión con el «hueco»; **sustituido por T-1** (el hueco es evadible; ver fila T-1) | REQ-011-03, 46 |
 | N2 Bloqueante · coste de jsQR | Cerrado en el texto (reescalado y cifras medidas; se elimina «0,05 s/Mpx»); el corte por tiempo depende de D11 (Unknown) | REQ-011-03.5, 44, D10 |
 | N3 Bloqueante · `getOperatorList` sin tope | **Cerrado a medias**: tope de operadores posterior y no reintento (REQ-011-44.2) sí; la memoria de una sola llamada solo se acota con aislamiento (D11, Unknown) | REQ-011-03.7, 44, D10, R12, R14 |
 | N4 · conflicto con la spec 010 | Señalado y propuesto (D13); **no resuelto**, decisión de coordinación | REQ-011-19, §7, Diferencias |
@@ -379,6 +397,17 @@ Solo se marca «Cerrado» lo corregido en el texto de esta versión.
 | N13 · ámbitos fuera de AGENTS.md | Señalado, **no decidido** | `plan.md`, Diferencias |
 | N14 · T12 | Cerrado en `tasks.md` | T12 |
 | N15 · REQ-011-39 | Cerrado (CA de comportamiento) | REQ-011-39 |
+| **3.ª pasada** (`qa-tercera-pasada.md`) | | |
+| T-1 Bloqueante · el «hueco» es evadible | Cerrado en el texto con un prefiltro de dimensiones de imagen (REQ-011-03, 46); **depende de D14** (`pdf-lib`, Propuesta, Unknown con PDFs reales) | REQ-011-03, 13, 46, D14, §2 |
+| T-2 Mayor · `vector_suspected` cuenta mal | Cerrado en el texto: se cuenta el tamaño de datos de ruta, no operadores; umbral Proposed | REQ-011-45 |
+| T-3 · intento ≥ 2 | Cerrado en el texto: salta solo si un intento anterior dejó `ai_calls.ok`; el orden proveedor → `recordAiCall` → lector → guardado es Proposed (Verified que existe la tabla y sus columnas) | REQ-011-44.2 |
+| T-4 · reescalado rompe QR legítimos | Cerrado en el texto: reescalada sin decodificar ⇒ `unreadable/not_decoded`; peor caso sin aislamiento ≈ 6 s corregido en D10 | REQ-011-03.5, D10 |
+| N3 · memoria vectorial | **Mitigado, no cerrado:** 432 MB (cifra corregida); el tope de 1 MB inflado la acota a ≈ 185–230 MB en el sandbox; calibración con PDFs reales y Vercel Unknown | REQ-011-46, R12, D10 |
+| T-5 · eval no habla de PDFs reales | Señalado en el texto; la calibración es T10 con PDFs que aporte Vidal (**Pending**) | REQ-011-03 (límite del CA), §6.2, R11 |
+| T-6 · `ok` en reglas no evaluadas | Cerrado: estado derivado «no evaluada», sin cambiar el esquema | REQ-011-43, 33 |
+| T-7 · `plan.md` | Cerrado (42 combinaciones; todas las versiones) | `plan.md` |
+| T-8 · spec 010 desactualizada | **Señalado, no corregido** (otra carpeta): fila de «Diferencias detectadas» | §9 |
+| T-9 · T6 anclado al hueco | Cerrado | `tasks.md` T6 |
 | Sigue **abierto** | Normativa de SIX (R2), límites reales de Vercel (R1, R14), generadores reales (R3), cruz oficial (R5), memoria de `getOperatorList` (R12) | T1, T2, T6, T10 |
 
 ---

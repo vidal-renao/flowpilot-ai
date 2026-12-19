@@ -1,6 +1,6 @@
 # Spec 013 · Estudio de OCR local con Tesseract (go/no-go)
 
-- **Estado:** Borrador revisado (2.ª revisión: `qa-especificacion.md` y `qa-cierres.md`, ambas «Apto con cambios»), pendiente de aprobación de Vidal. **Implementar OCR requiere OK aparte**: esta spec solo autoriza (cuando Vidal la apruebe) *medir y decidir*, nunca integrar.
+- **Estado:** Borrador revisado (3.ª pasada: `qa-especificacion.md`, `qa-cierres.md` y `qa-tercera-pasada.md`, todas «Apto con cambios»), pendiente de aprobación de Vidal. **Implementar OCR requiere OK aparte**: esta spec solo autoriza (cuando Vidal la apruebe) *medir y decidir*, nunca integrar.
 - **Agente:** `architect`. **Fecha:** 2026-12-18.
 - **Viene de:** Spec 006 (dejó el OCR fuera, §4), ADR-0003, ADR-0005, ADR-0009, ADR-0012 (proveedor `local`), ADR-0014 (planes gratuitos, solo datos de prueba), Specs 007 y 008 (worker y plano de automatización), constitución §1.2, §4.1, §4.2, §5.
 - **Relacionada:** Spec 011 (`specs/011-qr-factura-suiza/`, con `estudio-tecnico.md`: recomienda leer la imagen **embebida** del PDF sin canvas, opción A1) y Spec 010 (`specs/010-iva-mixto-y-lineas-editables/`: `vat_breakdown`, `SCHEMA_VERSION` 2). Ambas existen ya como borradores; esta spec no las modifica. Los límites de imagen (`maxImageSize`, «PDF bomba», S8 de 011) los fija la Spec 011; esta spec los usa tal cual y no duplica la decisión (REQ-013-13).
@@ -82,12 +82,15 @@ Entorno: sandbox Linux x64, Node v22.23.5, `npm install tesseract.js @napi-rs/ca
 - CA: `npm run study:ocr` solo lee PDF de esos dos directorios (lista blanca por ruta) y aborta antes de procesar nada si encuentra otro origen o un PDF cuyo hash no está en el manifiesto del conjunto. *(m6.)*
 
 **REQ-013-05.** THE generador SHALL producir versiones «escaneadas» reproducibles (semilla fija) con esta matriz: resolución {150, 200, 300} dpi × degradación {limpia; ruido gaussiano; rotación ±1,5° (ambos sentidos); JPEG calidad 60; combinada «mala» = 150 dpi + ruido + rotación + JPEG 60}. La **vía base** para obtener la imagen es la **imagen embebida del PDF** (la misma que usa Spec 011 A1, sin canvas); **rasterizar con pdfjs + canvas** se mide como comparación (Spec 011 A2). *(m1.)*
+- CA (P1, 3.ª pasada): un A4 a 300 dpi son 2480×3508 = **8 699 840 px**, y 200 dpi = 1654×2339 = 3 868 706 px (cabe por poco; un papel mayor ya no), 150 dpi = 2 174 960 px, frente al `maxImageSize` de 4 Mpx de la Spec 011 (D10, REQ-011-39), que hace que pdf.js **omita** la imagen sin emitir operador. Por tanto, **con el límite de 011 la vía embebida solo se evalúa a 150 y 200 dpi**; a 300 dpi devuelve «límite superado» (resultado esperado, igual que `unreadable/limit` en 011), **no excepción**, y los 300 dpi se miden **solo con la vía canvas (A2)**, cuyo entorno de estudio usa un límite elevado o sin límite, anotado en el informe como «solo estudio: 011 lo rechazaría en producción». No se redefine el límite de 011 ni se propone cambiarlo aquí.
+- CA: el generador empaqueta cada imagen degradada en un PDF de una página (la «imagen embebida» es la degradada), con semilla fija.
 - CA: con la semilla fija, dos ejecuciones producen imágenes idénticas (SHA-256 de cada una en el informe).
 - CA: el informe lista el número exacto de imágenes (≥ 60 documentos base × 3 dpi × 5 degradaciones = 900).
 
-**REQ-013-06.** THE conjunto SHALL tener **al menos 60 documentos base (≥ 30 de desarrollo y ≥ 30 ciegos)**, generados por plantillas con variación de proveedor, números, importes, tipos de IVA y **al menos 3 familias tipográficas** distintas, e incluir al menos 4 facturas en **italiano** (datos inventados, UID con dígito de control válido, IBAN de ejemplo), además de DE, EN y FR; y 1 caso con QR-factura sintético si Spec 011 ya dispone de uno. *(M3: tamaño y diversidad.)*
+**REQ-013-06.** THE conjunto SHALL tener **al menos 60 documentos base (≥ 30 de desarrollo y ≥ 30 ciegos)**, generados por plantillas con variación de proveedor, números, importes, tipos de IVA y **al menos 3 familias tipográficas** distintas, e incluir al menos 4 facturas en **italiano** (datos inventados, UID con dígito de control válido, IBAN de ejemplo; **2 en desarrollo y 2 en el ciego**), además de DE, EN y FR, con el ciego estratificado por idioma (cada idioma representado en ambos subconjuntos); y 1 caso con QR-factura sintético si Spec 011 ya dispone de uno. *(M3: tamaño y diversidad.)*
 - CA: los casos nuevos se añaden en `scripts/ocr-study/fixtures/` con su verdad esperada; `tests/eval/cases.json` no se modifica.
 - CA: se reserva un **subconjunto ciego de ≥ 30 documentos** que no se usa para ajustar el mapeo de confianza, el preprocesado ni los umbrales (REQ-013-24). *(N1: con 10 documentos el límite superior con 0 errores sería ≈ 28–30 %, no ≈ 10 %.)*
+- CA (P4): el ciego **no comparte todo con desarrollo**: **al menos 1 de las 3 familias tipográficas (o 1 plantilla de maquetación) se reserva en exclusiva al ciego**, para medir algo de generalización a un diseño no visto. Aun así la ceguera es **parcial** (mismas plantillas generadoras, solo cambian datos y una familia), y con 2 documentos italianos en el ciego la exactitud en italiano es **indicativa**; ambos límites se declaran en el informe y en R3.
 - CA (N7): los **ids del subconjunto ciego se fijan en el manifiesto y se commitean antes de la primera pasada de OCR**; T3–T6 solo ejecutan OCR sobre el subconjunto de desarrollo (el script rechaza los ids ciegos salvo con `--final`); las métricas del ciego se calculan **una sola vez, en T7**. Una repetición exacta (mismo commit, mismos datos) solo para comprobar la reproducibilidad no cuenta como segunda pasada de ajuste.
 
 **REQ-013-07.** THE imágenes intermedias SHALL NOT persistirse tras la ejecución, salvo su hash y las métricas.
@@ -107,13 +110,14 @@ Entorno: sandbox Linux x64, Node v22.23.5, `npm install tesseract.js @napi-rs/ca
 - CA: para cada error de IBAN y CHE, el informe indica si el dígito de control lo detectó; para importes, si lo detectó la aritmética. Se reporta la tasa de detección y la lista de errores no detectados.
 
 **REQ-013-12.** THE estudio SHALL medir por opción y por página: tiempo de arranque, de obtención de la imagen y de OCR (p50 y p95), **memoria pico** (RSS), tamaño de despliegue (total y añadido) y fallos de obtención de imagen.
-- CA (N2, N4): el tamaño se mide con un **`next build` real en la copia desechable de REQ-013-01** (o con `@vercel/nft` sobre el directorio aislado, si basta) y el trazado resultante, no con la suma de `du` (el trazado nft incluye y excluye distinto). Se mide primero la **línea base sin OCR** y después con OCR; U7 se evalúa sobre el **total trazado** de la función frente a 250 MB, y se informa también lo añadido, sin contar dos veces el canvas que `pdfjs-dist` ya trae como opcional.
+- CA (N2, N4): el tamaño se mide con un **`next build` real en la copia desechable de REQ-013-01** (o con `@vercel/nft` sobre el directorio aislado, si basta) y el trazado resultante, no con la suma de `du` (el trazado nft incluye y excluye distinto). Se mide primero la **línea base sin OCR** y después con OCR; U7 se evalúa sobre el **total trazado** de la función frente a 250 MB, y se informa también lo añadido, sin contar dos veces el canvas que `pdfjs-dist` ya trae como opcional. **Es una estimación local (P6):** el trazado de `next build` local no es el empaquetado de Vercel (puede incluir y excluir distinto); el valor definitivo queda `Pending` con OK de Vidal. Si se usa `git worktree`, se crea en HEAD detached (sin rama propia) y no se empuja.
 - CA: los tiempos p50/p95 se calculan sobre **≥ 30 documentos distintos** por celda crítica, no sobre repeticiones de las mismas páginas (las repeticiones solo miden ruido de CPU y se informan aparte).
 - CA: la memoria de A se mide también con el límite emulado (`docker run --memory`); **limitación declarada:** esa emulación no reproduce Fluid compute de Vercel; el valor definitivo requiere la prueba real, que queda `Pending` y solo con OK de Vidal.
 
 **REQ-013-13.** THE estudio SHALL comparar las dos vías de obtención de imagen: (i) imagen embebida, sin canvas (vía base, alineada con Spec 011 A1) y (ii) rasterización con pdfjs + `@napi-rs/canvas` (Spec 011 A2). *(m1.)*
 - CA: % de PDF escaneados sintéticos para los que la imagen embebida basta, y diferencia de exactitud, tiempo y tamaño frente a (ii); si Spec 011 cambia de opción, el informe lo refleja.
-- CA (N9): la vía embebida se mide con el límite de imagen que fije la Spec 011 (`maxImageSize`, protección frente al «PDF bomba», S8), sin redefinirlo aquí; el valor usado consta en el informe y en el ADR.
+- CA (N9): la vía embebida se mide con el límite de imagen que fije la Spec 011 (`maxImageSize`, protección frente al «PDF bomba», S8), sin redefinirlo aquí; el valor usado consta en el informe y en el ADR. 011 está cambiando su diseño de límites (prefiltro con `pdf-lib`): se toma el límite **vigente en 011 al congelar esta spec** y, si 011 pasa a admitir imágenes mayores de 4 Mpx, los 300 dpi vuelven a la vía embebida sin tocar nada más.
+- CA (P1): «% de PDF para los que la imagen embebida basta» se calcula **por resolución** y separa «omitida por límite» (a 300 dpi con el límite actual de 011, esperada) de «falló la extracción»; solo lo segundo cuenta contra U8. El informe lo comunica a 011: **un escaneo A4 a 300 dpi queda hoy fuera de su lector** (011 ya lo trata como `unreadable/limit`, R7).
 
 **REQ-013-14.** THE estudio SHALL medir Tesseract con los modelos `best_int` y con los modelos por defecto (4.0.0) en DE, FR, IT y EN, informando de la diferencia de exactitud frente al tamaño y del efecto de mezclar idiomas (`deu+eng`, `fra+eng`) frente a un solo idioma.
 - CA: tabla idioma × modelo × exactitud de dígitos y de campos de texto.
@@ -132,7 +136,7 @@ Entorno: sandbox Linux x64, Node v22.23.5, `npm install tesseract.js @napi-rs/ca
 - Nota: si hay go, el mapeo deberá cubrir también `schema_version` 2 de Spec 010 (`vat_breakdown`).
 
 **REQ-013-29.** THE adaptador SHALL conservar la **procedencia línea → palabras** (bbox y confianza de Tesseract) para poder atribuir cada valor extraído a sus palabras, y la métrica de campo peligroso SHALL definirse para el OCR sin depender de las confianzas fijas de `local.ts`. *(N6.)*
-- CA (casado valor → palabras): el valor extraído se normaliza (espacios, `'`, separadores de IBAN/CHE) y se busca como secuencia de tokens dentro de la línea de origen; la confianza cruda del campo es el **mínimo** de las confianzas de las palabras casadas. Un valor sin palabras identificables recibe confianza **0,3** y se informa el número de casos.
+- CA (casado valor → palabras): el valor extraído se normaliza (espacios, `'`, separadores de IBAN/CHE) y se busca como secuencia de tokens dentro de la línea de origen; la confianza cruda del campo es el **mínimo** de las confianzas de las palabras casadas. Antes de casar se normalizan **fechas** (formatos DE/FR/IT/EN → ISO, y a la inversa para buscar en la línea) e **importes** (separadores `'`, `.` y `,`, decimales); los campos **derivados o no literales** (`net_amount`/`vat_amount` deducidos por aritmética, `vat_rate`, `currency` inferidos) reciben 0,3, se **informan aparte y quedan fuera de la curva de calibración** para no sesgarla (P5). Un valor sin palabras identificables recibe confianza **0,3** y se informa el número de casos.
 - CA (peligroso-OCR): campo **peligroso-OCR** = valor incorrecto (`wrong` o `invented`) cuya confianza cruda de Tesseract (mínimo de sus palabras, antes del tope) es ≥ 90. Como `evaluate.ts` fija 0,9 y no se modifica, se llama dos veces a `evaluateCase`: con la confianza cruda/100 (métrica peligroso-OCR) y con la confianza mapeada (comprobación de que el tope 0,79 se aplica). La primera responde si la confianza de Tesseract engaña; la segunda no mide calidad.
 
 **REQ-013-16.** THE ADR SHALL establecer que, si hay go, todo documento leído por OCR va a la bandeja de revisión y que no existe aprobación automática por OCR.
@@ -141,11 +145,11 @@ Entorno: sandbox Linux x64, Node v22.23.5, `npm install tesseract.js @napi-rs/ca
 
 ### Rigor estadístico (M3)
 **REQ-013-24.** THE criterios U1–U8 SHALL **congelarse antes de ver cifras** (commit de la spec aprobada) y evaluarse sobre el subconjunto ciego (REQ-013-06), calculado una sola vez (N7); el informe SHALL dar, junto a cada tasa, el **intervalo de confianza al 95 %** (Wilson; «regla de tres» cuando haya 0 observados) con **n = número de documentos del ciego**, no de variantes ni de imágenes (N1: las variantes del mismo texto no son muestras independientes; se agrupan por documento).
-- CA: «0 errores observados» se presenta como **evidencia débil** con su límite superior: con n = 10 documentos ≈ 28 % (Wilson 27,8 %; regla de tres 30 %) y con n = 30 ≈ 11 % (Wilson 11,4 %; regla de tres 10 %). Una exactitud del 100 % tiene un límite inferior de Wilson ≈ 72 % con n = 10 y ≈ 89 % con n = 30. U2 ≤ 1 % no es demostrable con n = 30 (haría falta del orden de 300 observaciones independientes).
+- CA: «0 errores observados» se presenta como **evidencia débil** con su límite superior: con n = 10 documentos ≈ 28 % (Wilson 27,8 %; regla de tres 30 %) y con n = 30 ≈ 11 % (Wilson 11,4 %; regla de tres 10 %). Una exactitud del 100 % tiene un límite inferior de Wilson ≈ 72 % con n = 10 y ≈ 89 % con n = 30. U2 ≤ 1 % no es demostrable con n = 30 (haría falta del orden de 300 observaciones independientes) y, evaluada por documento, **solo admite 0 documentos con error** (1 de 30 = 3,3 % > 1 %; tampoco cabe en el ≤ 3 % de la variante mala): se declara así para no aparentar una tolerancia que no existe (P3).
 - CA: por eso **U1–U4 son umbrales de alarma, no pruebas** (D3): si el valor observado los incumple, es motivo de no-go o de pregunta a Vidal; si los cumple, **no demuestra** el umbral, y la decisión de go la toma Vidal con el intervalo delante (regla 5).
 - Limitación declarada: las 900 imágenes son variantes de 60 textos, no 900 muestras independientes; el generador usa fuentes limpias, lo que favorece el sí; un escaneo real (manchas, sombras, foto de móvil) puede ser peor (D8).
 
-**REQ-013-25.** THE informe SHALL definir y aplicar estos términos: **campos clave** = CHE, IBAN, `total_amount`, `invoice_date` (emisión), `invoice_number`; **denominador** de cada tasa = campos con valor esperado no nulo en la verdad; **n** de cada intervalo = documentos; una celda con n < 30 documentos (p. ej. un solo idioma dentro del ciego) se marca «indicativa» y no decide por sí sola, y la decisión se toma sobre el agregado del ciego (n ≥ 30) y por variante (base / mala).
+**REQ-013-25.** THE informe SHALL definir y aplicar estos términos: **campos clave** = CHE, IBAN, `total_amount`, `invoice_date` (emisión), `invoice_number`; **denominador** de cada tasa = campos con valor esperado no nulo en la verdad; **unidad estadística = documento (P3)**: U1 y U2 se evalúan **por documento** (un documento cuenta 1 si tiene ≥ 1 error silencioso en el grupo de campos; n = documentos del ciego); U3 y U4 se evalúan **por campo**, con una observación por (documento, campo) y n = documentos con valor esperado para ese campo; las variantes base y mala se evalúan por separado y **nunca se mezclan en un mismo n**; las tasas de campos agregadas son descriptivas y no entran en un IC; una celda con n < 30 documentos (p. ej. un solo idioma dentro del ciego) se marca «indicativa» y no decide por sí sola, y la decisión se toma sobre el agregado del ciego (n ≥ 30) y por variante (base / mala).
 - CA: toda tabla del informe lleva su n (documentos) y su denominador (campos).
 
 ### Verificación de límites de Vercel (M4)
@@ -192,13 +196,14 @@ Se evalúan sobre el **subconjunto ciego (≥ 30 documentos)**, en la variante *
 | U5+U5b | Prioridad (N3) | **Se aplica el más estricto**: el límite efectivo de A es el menor de 15 s y el 50 % del timeout verificado; el informe publica ambos y cuál manda | A |
 | U6 | Memoria pico | ≤ 70 % de la memoria verificada* en A; ≤ 1 GB en B | A, B |
 | U7 | **Tamaño total trazado** de la función de extracción (existente + OCR: JS, un núcleo WASM, modelos, canvas si se usa), medido con `next build` real en copia desechable y comparado con la línea base sin OCR (N2) | Total ≤ 50 % de 250 MB = **≤ 125 MB** en A (250 MB es Verified); además se informa lo añadido. La suma de piezas sueltas (≈ 112 MB en el peor caso) no discrimina y no se usa | A |
-| U8 | Fiabilidad y privacidad | 100 % de imágenes obtenidas sin excepción; medición completa sin red; 0 valores en logs y ficheros de salida (REQ-013-09/18/28) | A, B |
+| U8 | Fiabilidad y privacidad | 100 % de las imágenes **no omitidas por el límite de 011** (150/200 dpi en la vía embebida; todas en la vía canvas) obtenidas sin excepción; medición completa sin red; 0 valores en logs y ficheros de salida (REQ-013-09/18/28) | A, B |
 
 **Regla de decisión (Propuesta):**
 1. Si ninguna opción **medida** cumple U1, U8 y U3 → **no-go** (se queda la opción D). Resultado válido; el ADR explica qué se aprendió.
-2. Si A cumple todo lo que le aplica (U1–U8) → **go para A**.
+2. Si A cumple todo lo que le aplica (U1–U8) → **recomendación de go para A**; la decisión es de Vidal con el intervalo delante (REQ-013-24).
 3. Si solo B cumple todo lo que le aplica (U1–U6 y U8; U7 no aplica a B) → **go condicionado a B**: exige una spec de arquitectura (cómo llega el PDF al contenedor, qué pasa con el PC apagado, ADR-0006 y spec 008), que este estudio no da por aprobada. Si B no pudo medirse (Unknown, plan P1), **B no puede ganar**: el resultado es go para A o no-go, y el ADR dice que B quedó sin medir.
-4. Si A cumple por idioma (p. ej. DE y EN sí, IT no) → **go acotado por idioma**; el resto va a revisión como hoy.
+4. **Go acotado por idioma** solo si cada idioma evaluado tiene n ≥ 30 documentos (REQ-013-25). Con el ciego previsto no se alcanza por idioma: la decisión se toma sobre el agregado y la exactitud por idioma se informa como **indicativa**, sin habilitar por sí sola la regla 4; Vidal puede pedir acotar con ese dato delante o ampliar el ciego por idioma.
+6. Si ninguna de las reglas 2–4 aplica pero la opción medida cumple U1, U3 y U8 e incumple otros (p. ej. U5, U6 o U7 en A con B sin medir) → **recomendación de go condicionado**: el ADR enumera los U incumplidos y qué habría que cambiar o verificar (p. ej. un límite de Vercel aún Unknown); decide Vidal. No es no-go por defecto.
 5. Un umbral incumplido por poco no se «redondea» ni se reajusta tras ver cifras: lo decide Vidal con el dato delante.
 
 ## Interacciones con otras specs (sin decidir)
@@ -208,7 +213,7 @@ Se evalúan sobre el **subconjunto ciego (≥ 30 documentos)**, en la variante *
 
 ## Casos límite
 - PDF mixto (páginas con texto y páginas escaneadas): decidir por página si se aplica OCR y qué diagnóstico se muestra.
-- PDF escaneado con imagen enorme (> 4 MB en Vercel, `MEMORY.md`) o «PDF bomba»: se mide hasta A4 a 300 dpi con el `maxImageSize` de Spec 011 y se registra qué pasa con tamaños mayores (se rechazan, no se procesan).
+- PDF escaneado con imagen enorme (> 4 MB en Vercel, `MEMORY.md`) o «PDF bomba»: se mide con el `maxImageSize` de Spec 011: lo que lo supera (p. ej. A4 a 300 dpi, 8,7 Mpx) se registra como «límite superado», no como fallo, y se rechaza en producción; no se redefine el límite aquí.
 - Páginas múltiples: tiempo y memoria crecen por página; se miden 1, 3 y 10 páginas y se propone un tope.
 - Imagen en blanco o ilegible: el OCR devuelve vacío o basura; no puede producir `invented` con confianza ≥ 0,8.
 - Documento con capa de texto basura sobre una imagen: hoy `local` lo leería mal sin avisar; se anota como riesgo, no se resuelve aquí.
@@ -259,7 +264,7 @@ Recomendación del `architect`, marcada **Propuesta**. Pendiente de respuesta; n
 |---|---|---|---|
 | R1 | Memoria (1024 MB) y timeout de Vercel Hobby sin contrastar (solo 250 MB es Verified) | Unknown | REQ-013-26; U5/U6 como fracción del valor verificado |
 | R2 | El binario nativo de canvas o el WASM fallan en el runtime serverless como ya pasó con el «fake worker» de pdfjs | Pending | Vía base sin canvas; emulación local; prueba real solo con OK |
-| R3 | Escaneos sintéticos demasiado limpios y 60 textos base dan una exactitud engañosa | Proposed (mitigado) | Degradación combinada, ≥ 3 tipografías, ciego de ≥ 30 documentos, intervalos de confianza por documento, U1–U4 como alarma; el informe declara el límite |
+| R3 | Escaneos sintéticos demasiado limpios y 60 textos base dan una exactitud engañosa; el ciego comparte plantillas con desarrollo | Proposed (mitigado) | Degradación combinada, ≥ 3 tipografías con 1 reservada al ciego, ciego de ≥ 30 documentos, intervalos por documento, U1–U4 como alarma; el informe declara que la ceguera es parcial |
 | R13 | La ceguera del subconjunto no es verificable si el mismo agente genera, ajusta y mide | Proposed (mitigado) | REQ-013-06: ids commiteados antes de la primera pasada, `--final` y métricas del ciego una sola vez en T7; lo revisa `qa` |
 | R4 | Confianza de Tesseract mal calibrada: errores con confianza alta | Pending | REQ-013-15, curva de calibración sobre el subconjunto ciego; el tope 0,79 y las reglas deterministas son la red |
 | R5 | El dígito de control no detecta todos los errores (transposiciones en el UID) | Pending | REQ-013-11 mide la tasa real; U1 exige 0 observados con su límite superior |
@@ -282,12 +287,24 @@ Recomendación del `architect`, marcada **Propuesta**. Pendiente de respuesta; n
 | N6 · confianza por campo y métrica «peligroso» | Cerrado | REQ-013-15 (orden), 29 (procedencia, peligroso-OCR) |
 | N7 · ceguera verificable | Cerrado | REQ-013-06; R13; T3, T7 |
 | N8 · REQ-013-03 huérfano; regla 3; T10 | REQ-013-03 → T9 y regla 3 cerrados; **T10 queda mitigado, no resuelto del todo** (ver `tasks.md`) | REQ-013-03; regla de decisión 3 |
-| N9 · «PDF bomba» (`maxImageSize` de 011) | Cerrado por referencia (011 fija el límite) | REQ-013-13; Casos límite; Interacciones |
+| N9 · «PDF bomba» (`maxImageSize` de 011) | **Parcial en la 2.ª ronda** (la referencia produjo la contradicción P1); cerrado en la 3.ª pasada al reescribir REQ-013-05/13 y el caso límite | REQ-013-05, 13; Casos límite; Interacciones |
 | N10 · `.dockerignore` innecesario | Cerrado (eliminado) | REQ-013-01, 22; Contexto verificado |
 | m2 (2.ª) · autonomía del estudio, «cuatro» líneas | Cerrado | REQ-013-01, 22 |
 | m3 (2.ª) · ámbito `AGENTS.md` | Propuesta en D9, **pendiente de Vidal** | D9; Diferencias; R12 |
 | nDSG (2.ª) · salida de vitest con el valor real | Cerrado | REQ-013-18 |
 | (c) techo medido con el agrupador de pdf.js | Cerrado | REQ-013-23 |
+
+## Trazabilidad de la tercera pasada (`qa-tercera-pasada.md`)
+| Hallazgo | Estado | REQ / sección que lo cierra |
+|---|---|---|
+| P1 · 300 dpi frente a `maxImageSize` de 011 | Cerrado en el texto (300 dpi solo por canvas; «límite superado» no es fallo; U8 ajustado); depende de lo que 011 fije al congelar | REQ-013-05, 13; U8; Casos límite |
+| P2 · huecos de la regla de decisión | Cerrado en el texto (reglas 2, 4 y nueva 6) | Regla de decisión |
+| P3 · unidad estadística y U2 | Cerrado en el texto (unidad = documento para U1/U2; U2 solo admite 0 con n = 30) | REQ-013-24, 25 |
+| P4 · ciego con plantillas y fuentes compartidas; IT 2–4 | **Parcial**: tipografía reservada y IT 2/2 en el texto; la ceguera sigue siendo parcial y se declara | REQ-013-06; R3 |
+| P5 · casado valor → palabras | Cerrado en el texto | REQ-013-29 |
+| P6 · trazado local ≠ Vercel; worktree | Cerrado en el texto (estimación local, valor Vercel Pending) | REQ-013-12 |
+| P7 · trazabilidad sobrestimaba N9 | Cerrado (corregida arriba) | Esta tabla |
+| T10 · independencia | Etiquetada «revisión parcialmente independiente»; la decisión de aceptarla es de Vidal | `tasks.md` T10 |
 
 ## Trazabilidad de la primera revisión QA (`qa-especificacion.md`)
 | Hallazgo | Estado | REQ / sección que lo cierra |

@@ -1,6 +1,6 @@
 # Tareas · Spec 011
 
-Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea; **el revisor independiente nunca es quien implementó**. Todo sin hacer; nada se ejecuta antes de la aprobación de Vidal (spec, plan, D1–D13, Q1). Revisión 2.ª: `Borrador revisado (2.ª revisión), pendiente de aprobación de Vidal`.
+Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Un agente por tarea; **el revisor independiente nunca es quien implementó**. Todo sin hacer; nada se ejecuta antes de la aprobación de Vidal (spec, plan, D1–D14, Q1). Estado: `Borrador revisado (3.ª pasada), pendiente de aprobación de Vidal`.
 
 Formato por tarea: ID · agente · requisitos · **test que falla primero** · archivos · criterio de hecho · revisor independiente. Los ámbitos fuera de `AGENTS.md` están en `plan.md` (asignación provisional).
 
@@ -23,7 +23,7 @@ Formato por tarea: ID · agente · requisitos · **test que falla primero** · a
 - [ ] **T3** `qa` · **Fixtures de QR-facturas sintéticas y generador** · REQ-011-02, 03, 13 a 18, 45; spec §6.1
   - Test primero: `tests/eval/qr-fixtures.test.ts` comprueba que cada caso de §6.1 existe, es determinista y cumple el resultado esperado declarado en `cases.json`; falla porque no existe ninguno.
   - Archivos: `scripts/build-eval-fixtures.mts`, `tests/eval/cases.json`, `tests/eval/fixtures/*.pdf`, `tests/eval/README.md`, `package.json` (`qrcode` en `devDependencies`, D8).
-  - Hecho: los 28 grupos de casos de §6.1 con su resultado esperado, incluidos bomba de imagen, ruido y damero 2000×2000, vectorial denso (≥ 300 000 `re`), imagen única de 5000×5000, logo vectorial, JPX/JBIG2, JavaScript embebido y cruz suiza dibujada; los 10 PDFs actuales no cambian de bytes; `npm run eval:fixtures` los regenera idénticos.
+  - Hecho: los 28 grupos de casos de §6.1 con su resultado esperado, incluidos bomba de imagen, ruido y damero 2000×2000, vectorial denso (50 000, 100 000 y 300 000 `re`), `batched` y `svgpath`, imagen única de 5000×5000 **en seis formas de pintado** (`q cm Do Q`, `bare`, `gs`, `fill`, `two_cm`, `clip`), un `q cm Q` vacío, un QR de 3 px/módulo en 2000×2000, logo vectorial, JPX/JBIG2, JavaScript embebido y cruz suiza dibujada; los 10 PDFs actuales no cambian de bytes; `npm run eval:fixtures` los regenera idénticos.
   - Revisor: `validation`.
 
 - [ ] **T4** `validation` · **Parser Swiss QR y esquema `qr_bill`** · REQ-011-05 a 12, 17, 18, 42
@@ -40,19 +40,19 @@ Formato por tarea: ID · agente · requisitos · **test que falla primero** · a
   - Revisor: `qa`.
 
 - [ ] **T6** `api` · **Lector de QR con pdf.js y `jsqr`** · REQ-011-02, 03, 04, 13 a 16, 39, 40, 41, 44, 45; R9, R11, R12
-  - Test primero: `tests/unit/qr-reader.test.ts` con los fixtures de T3: decodifica cada formato de imagen; detecta el hueco `save, transform, restore` (12000×12000 y 5000×5000 únicos ⇒ `unreadable/limit`, no `absent`); ruido y damero 2000×2000 ⇒ `unreadable/limit` en el tiempo fijado; vectorial (fixtures 18, 19, 25) ⇒ `unreadable`; precedencia; sin red ni escritura a disco (espías); JavaScript embebido inerte; `attempt = 2` ⇒ no se invoca y `retry_skipped`. Un test ancla el comportamiento del hueco (falla si pdf.js lo cambia). La memoria **no** se mide dentro de vitest: arnés aparte.
-  - Archivos: `lib/server/qr-reader.ts`, `package.json` (`jsqr`), `next.config.ts` solo si el trazado de Vercel lo exige (tras T2).
+  - Test primero: `tests/unit/qr-reader.test.ts` con los fixtures de T3: decodifica cada formato de imagen; el prefiltro `pdf-lib` (D14) detecta imágenes > 4 Mpx en las seis formas de pintado ⇒ `unreadable/limit`, no `absent`, y un `q cm Q` vacío no avisa; QR de 3 px/módulo en 2000×2000 ⇒ `unreadable/not_decoded`; 100 000 y 300 000 `re` ⇒ `unreadable/limit` por tope de bytes inflados; ruido y damero 2000×2000 ⇒ `unreadable/limit` en el tiempo fijado; vectorial (fixtures 18, 19, 25) ⇒ `unreadable`; precedencia; sin red ni escritura a disco (espías); JavaScript embebido inerte; `attempt = 2` con `ai_calls ok` de un intento anterior ⇒ no se invoca y `retry_skipped`; `attempt = 2` sin ese registro (el intento 1 falló antes del lector) ⇒ el lector **sí** corre. Un test ancla el prefiltro (falla si `pdf-lib` o pdf.js cambian). La memoria **no** se mide dentro de vitest: arnés aparte.
+  - Archivos: `lib/server/qr-reader.ts`, `package.json` (`jsqr`, y `pdf-lib` si D14 = sí), `next.config.ts` solo si el trazado de Vercel lo exige (tras T2).
   - Hecho: todos los estados y causas de §5.3 cubiertos; aislamiento en `worker_threads` solo si T2 lo confirma disponible (si no, D10 con 1 Mpx y R12 queda abierto para Vidal); ningún `console.*` con contenido; sin dependencias nativas nuevas.
   - Revisor: `security`.
 
 - [ ] **T7** `api` · **Integración en extracción, validación y revisión** · REQ-011-01, 26, 29, 30, 36, 37, 38, 44
-  - Test primero: ampliar `tests/unit/extraction.test.ts` (lector inyectado vía `ExtractionDeps`): `simulated` ⇒ `skipped`; sin borrador no se lee; un fallo del lector no cambia el resultado ni reintenta; intento ≥ 2 no invoca el lector; ampliar los tests de `review`/`validation`: corregir con `reviewed` existente mantiene el `fail` de IBAN (fail-open de QA-4); `qr_bill` inválido en la base ⇒ `warn`; la Server Action «Usar valor del QR» ignora el valor del cliente y responde 403 sin permiso; sincronía de `META_KEYS`.
+  - Test primero: ampliar `tests/unit/extraction.test.ts` (lector inyectado vía `ExtractionDeps`): `simulated` ⇒ `skipped`; sin borrador no se lee; un fallo del lector no cambia el resultado ni reintenta; orden proveedor → `recordAiCall(ok)` → lector → `save_extraction`; intento ≥ 2 no invoca el lector solo si hay `ai_calls` ok previo (lectura de `ai_calls`, sin migración; comprobar columnas y vía de lectura); ampliar los tests de `review`/`validation`: corregir con `reviewed` existente mantiene el `fail` de IBAN (fail-open de QA-4); `qr_bill` inválido en la base ⇒ `warn`; la Server Action «Usar valor del QR» ignora el valor del cliente y responde 403 sin permiso; sincronía de `META_KEYS`.
   - Archivos: `lib/server/extraction.ts`, `lib/server/validation.ts`, `lib/server/review.ts`, `lib/review/corrections.ts`, acción en el archivo de acciones de `app/(app)/panel/[id]/revision/[docId]/`.
   - Hecho: `extracted.iban/total_amount/currency/supplier_name` idénticos a los del proveedor tras leer un QR; `audit_log` solo con nombre de campo.
   - Revisor: `qa`.
 
 - [ ] **T8** `ui` · **Pantalla de revisión, textos DE/EN/ES y accesibilidad** · REQ-011-33, 34, 35
-  - Test primero: test de mensajes que exige las claves `qr_*` en `de`, `en` y `es`; test de pantalla con todas las versiones del esquema; test de DOM con `creditor_name` hostil (texto, no elemento); test de ausencia de `dangerouslySetInnerHTML`; e2e de teclado con nombre accesible del botón; ancho a 1280 y 360 px; `theme.test.ts` sin regresión.
+  - Test primero: test de mensajes que exige las claves `qr_*` en `de`, `en` y `es`; ninguna regla `qr_*` en `ok` se muestra como «comprobada» si `qr_bill` no es `read` (estado derivado «no evaluada»); test de pantalla con todas las versiones del esquema; test de DOM con `creditor_name` hostil (texto, no elemento); test de ausencia de `dangerouslySetInnerHTML`; e2e de teclado con nombre accesible del botón; ancho a 1280 y 360 px; `theme.test.ts` sin regresión.
   - Archivos: `app/(app)/panel/[id]/revision/**`, `components/**`, `messages/{de,en,es}.json`.
   - Hecho: valor del campo y del QR lado a lado, botón con nombre accesible; traducciones alemanas marcadas para revisión humana antes de la demo.
   - Revisor: `qa`.
@@ -67,7 +67,7 @@ Formato por tarea: ID · agente · requisitos · **test que falla primero** · a
 
 - [ ] **T10** `devops` · **Medir el lector en un despliegue Preview** · REQ-011-03, 39, 44, 45; R1, R3, R11, R12, R14, D4, D10, D11 · *requiere permiso explícito de Vidal*
   - Entorno: **solo PDFs sintéticos** (los fixtures de T3); **no escribe en el Supabase compartido de Zúrich** (compartido con apps de clientes, constitución §3): se invoca el lector con un arnés sin base ni Storage, o con un entorno desechable; las variables del Preview las fija Vidal antes de desplegar; no es producción.
-  - Test primero: no aplica. Entregable: tamaño de bundle, tiempo y pico de memoria de `/api/steps/extract` con fixtures normales, bomba, ruido, damero y vectorial denso; si `worker_threads` con `resourceLimits` funciona y acota la memoria real; frecuencia de `vector_suspected` y tasa de falsos avisos con logos vectoriales.
+  - Test primero: no aplica. Entregable: tamaño de bundle, tiempo y pico de memoria de `/api/steps/extract` con fixtures normales, bomba, ruido, damero y vectorial denso; si `worker_threads` con `resourceLimits` funciona y acota la memoria real; frecuencia de `vector_suspected` y tasa de falsos avisos con logos vectoriales; **calibrar tope de 1 MB inflado y umbral de REQ-011-45 con 3–5 PDFs reales anonimizados que aporte Vidal (Pending; sin ellos, Unknown)**.
   - Archivos: `docs/qa/` (evidencia); ajustes de `next.config.ts` solo si lo exige el trazado.
   - Hecho: cifras reales para D10 y D11, umbral de REQ-011-45 calibrado y decisión D4 con datos; si no caben, se corta y se propone el plan B (spec nueva).
   - Revisor: `security`.
