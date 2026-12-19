@@ -39,7 +39,7 @@ Formato por tarea: ID · agente · requisitos · **test que falla primero** · a
   - Depende de: decisión D13 de Vidal sobre el orden con la spec 010.
   - Revisor: `qa`.
 
-- [ ] **T6** `api` · **Lector de QR con pdf.js y `jsqr`** · REQ-011-02, 03, 04, 13 a 16, 39, 40, 41, 44, 45; R9, R11, R12
+- [ ] **T6** `api` · **Lector de QR con pdf.js y `jsqr`** · REQ-011-02, 03, 04, 13 a 16, 39, 40, 41, 44, 45, 46; R9, R11, R12
   - Test primero: `tests/unit/qr-reader.test.ts` con los fixtures de T3: decodifica cada formato de imagen; el prefiltro `pdf-lib` (D14) detecta imágenes > 4 Mpx en las seis formas de pintado ⇒ `unreadable/limit`, no `absent`, y un `q cm Q` vacío no avisa; QR de 3 px/módulo en 2000×2000 ⇒ `unreadable/not_decoded`; 100 000 y 300 000 `re` ⇒ `unreadable/limit` por tope de bytes inflados; ruido y damero 2000×2000 ⇒ `unreadable/limit` en el tiempo fijado; vectorial (fixtures 18, 19, 25) ⇒ `unreadable`; precedencia; sin red ni escritura a disco (espías); JavaScript embebido inerte; `attempt = 2` con `ai_calls ok` de un intento anterior ⇒ no se invoca y `retry_skipped`; `attempt = 2` sin ese registro (el intento 1 falló antes del lector) ⇒ el lector **sí** corre. Un test ancla el prefiltro (falla si `pdf-lib` o pdf.js cambian). La memoria **no** se mide dentro de vitest: arnés aparte.
   - Archivos: `lib/server/qr-reader.ts`, `package.json` (`jsqr`, y `pdf-lib` si D14 = sí), `next.config.ts` solo si el trazado de Vercel lo exige (tras T2).
   - Hecho: todos los estados y causas de §5.3 cubiertos; aislamiento en `worker_threads` solo si T2 lo confirma disponible (si no, D10 con 1 Mpx y R12 queda abierto para Vidal); ningún `console.*` con contenido; sin dependencias nativas nuevas.
